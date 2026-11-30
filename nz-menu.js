@@ -12,6 +12,7 @@
   ];
   var css = '' +
     '#nzMb{all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-right:6px}' +
+    '#nzTheme>button{display:none!important}header .bar>a{white-space:nowrap}@media(max-width:380px){header .bar>a:not(.logo){font-size:13px}header .logo{font-size:20px!important}}' +
     '#nzMb:hover{background:rgba(0,0,0,.06)}#nzMb:focus-visible{outline:3px solid #16a34a}' +
     '#nzMb i{display:block;height:2.3px;background:#0f1b3d;border-radius:2px;width:20px}#nzMb span{display:flex;flex-direction:column;gap:4.5px}#nzMb i:nth-child(2){width:13px}' +
     '#nzMb.fl{position:fixed;left:10px;top:10px;z-index:900;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}' +
