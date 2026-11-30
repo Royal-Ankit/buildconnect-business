@@ -65,6 +65,7 @@
       if (t.closest('[data-s]')) return settings();
       if (t.closest('[data-c]')) { location.href = 'contact.html'; return; }
       if (t.closest('[data-chat]')) { var u = chatUrl(); if (u.indexOf('http') === 0) window.open(u, '_blank', 'noopener'); else location.href = u; return; }
+      var lg = t.closest('[data-lg]'); if (lg && window.NZ_I18N) { NZ_I18N.set(lg.getAttribute('data-lg')); return; }
       var th = t.closest('[data-th]'); if (th) { setTheme(th.getAttribute('data-th')); close(); return; }
       if (t.closest('[data-out]')) { var b = document.getElementById('logoutBtn') || document.getElementById('logoutLink'); if (b) { b.click(); close(); } else { try { Object.keys(localStorage).forEach(function (k) { if (/^sb-/.test(k)) localStorage.removeItem(k); }); } catch (er) { } location.href = 'index.html'; } return; }
       if (!t.closest('.st') && !t.closest('.bt')) document.getElementById('nzSt').classList.remove('on');
@@ -76,6 +77,7 @@
     var s = document.getElementById('nzSt'), th = curTheme();
     if (s.classList.contains('on')) { s.classList.remove('on'); return; }
     s.innerHTML = '<h4>Settings</h4><div class="row"><button type="button" data-th="fresh" class="' + (th === 'fresh' ? 'on' : '') + '">Fresh Light</button><button type="button" data-th="sand" class="' + (th === 'sand' ? 'on' : '') + '">Warm Sand</button></div>' +
+      '<h4>Language</h4><div class="row" data-noi18n>' + Object.keys((window.NZ_I18N && NZ_I18N.langs) || { en: 'English' }).map(function (k) { return '<button type="button" data-lg="' + k + '" class="' + (((window.NZ_I18N && NZ_I18N.lang) || 'en') === k ? 'on' : '') + '">' + NZ_I18N.langs[k] + '</button>'; }).join('') + '</div>' +
       '<div class="row">' + (loggedIn() ? '<button type="button" data-out>Logout</button>' : '<a href="login.html">Login</a><a href="signup.html">Sign up</a>') + '</div>';
     s.classList.add('on');
   }
