@@ -1114,5 +1114,15 @@ window.NZ_HI={
 "Grey":"ग्रे",
 "Linen":"लिनन",
 "The room is an illustration. Prices are indicative and real quotes come from businesses.":"कमरा केवल चित्र है। कीमतें अनुमानित हैं और असली कोटेशन व्यवसायों से मिलते हैं।",
-"Look saved. You can keep up to three.":"लुक सेव हुआ। आप तीन तक रख सकते हैं।"
+"Look saved. You can keep up to three.":"लुक सेव हुआ। आप तीन तक रख सकते हैं।",
+"Use my photo":"मेरी फ़ोटो इस्तेमाल करें",
+"Use sample room":"नमूना कमरा इस्तेमाल करें",
+"Your photo":"आपकी फ़ोटो",
+"Tap a wall in your photo, then pick a colour":"अपनी फ़ोटो में दीवार पर टैप करें, फिर रंग चुनें",
+"Match strictness (raise it if the wall is only part coloured)":"मिलान की सख़्ती (दीवार अधूरी रंगे तो बढ़ाएँ)",
+"Match strictness":"मिलान की सख़्ती",
+"Undo last wall":"आख़िरी दीवार वापस करें",
+"Photo added. Tap a wall to paint it.":"फ़ोटो जुड़ गई। दीवार पर टैप करके रंगें।",
+"Tip:":"सुझाव:",
+"drag any item in the room (sofa, table, plant, rug, curtains, window, pictures, light) to move it where you want.":"कमरे की किसी भी चीज़ (सोफ़ा, मेज़, पौधा, कालीन, पर्दे, खिड़की, तस्वीरें, लाइट) को खींचकर अपनी जगह रखें।"
 };

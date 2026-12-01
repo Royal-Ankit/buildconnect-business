@@ -58,6 +58,7 @@
   .ds-look .th svg { width: 100%; height: auto; display: block; margin-top: -6%; }
   .ds-look b { display: block; font-size: 11.5px; padding: 5px 7px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .ds-look.empty { display: grid; place-items: center; min-height: 72px; color: var(--muted); font-size: 12px; border-style: dashed; cursor: default; text-align: center; padding: 6px; }
+  [data-m] { cursor: grab; touch-action: none; } [data-m]:active { cursor: grabbing; }
   .ds-pick { stroke: #16a34a; stroke-width: 3; stroke-dasharray: 7 5; animation: dsants 1s linear infinite; }
   @keyframes dsants { to { stroke-dashoffset: -24; } }
   .ds-sel { cursor: pointer; }
@@ -94,10 +95,13 @@
       <button class="btn ghost" id="dsCm" type="button" aria-pressed="false">Compare</button>
       <button class="btn ghost" id="dsSv" type="button">Save this look</button>
       <button class="btn ghost" id="dsRs" type="button">Reset</button>
+      <button class="btn ghost" id="dsUp" type="button">Use my photo</button>
+      <input type="file" id="dsFile" accept="image/*" hidden>
       <button class="btn ghost" id="dsPic" type="button">Save picture</button>
       <button class="btn ghost" id="dsCopy" type="button" hidden>Copy design list</button>
       <button class="btn wide" id="dsQuote" type="button">Get quotes for this design</button>
     </div>
+    <p class="ds-note"><b>Tip:</b> drag any item in the room (sofa, table, plant, rug, curtains, window, pictures, light) to move it where you want.</p>
     <p class="ds-note" id="dsMsg" role="status">The room is an illustration. Prices are indicative and real quotes come from businesses.</p>
     <p class="ds-note" id="dsPaint">Want to try colours on your own wall photo? Use the <a href="paint-visualizer.html">Virtual Wall Painter</a>.</p>
   </section>
@@ -131,6 +135,7 @@
     }
     return o;
   }
+  function T(S, k) { var q = S.pos && S.pos[k]; return q ? ' transform="translate(' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ')"' : ''; }
   function room(S, id) {
     var W = S.wall, defs = '', wf = W;
     if (S.wallTex === 'stripe') { defs += '<pattern id="' + id + 'w" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="' + W + '"/><rect width="5" height="10" fill="' + sh(W, -.13) + '"/></pattern>'; wf = 'url(#' + id + 'w)'; }
@@ -151,25 +156,27 @@
       '<rect x="60" y="182" width="240" height="8" fill="rgba(255,255,255,.55)" pointer-events="none"/><polygon points="0,254 60,184 60,190 0,260" fill="rgba(255,255,255,.4)" pointer-events="none"/><polygon points="360,254 300,184 300,190 360,260" fill="rgba(255,255,255,.4)" pointer-events="none"/>' +
       '<g class="ds-sel" data-p="floor">' + floorSVG(S.floor) + '</g>' +
       '<polygon points="110,190 186,190 262,292 150,292" fill="#fff" opacity=".13" pointer-events="none"/>' +
-      '<g pointer-events="none"><rect x="106" y="66" width="80" height="80" fill="url(#' + id + 'sky)" stroke="#f7f7f5" stroke-width="5"/><line x1="146" y1="66" x2="146" y2="146" stroke="#f7f7f5" stroke-width="3"/><line x1="106" y1="106" x2="186" y2="106" stroke="#f7f7f5" stroke-width="3"/>' +
-      '<rect x="212" y="78" width="32" height="40" fill="#2a3042"/><rect x="215" y="81" width="26" height="34" fill="#e2b768"/><circle cx="228" cy="96" r="8" fill="#b4483a"/><rect x="252" y="88" width="28" height="30" fill="#2a3042"/><rect x="255" y="91" width="22" height="24" fill="#cfe3d4"/><path d="M255 112 q8-14 22-6v9z" fill="#4e7d6b"/></g>' + sheer +
-      '<g class="ds-sel" data-p="curtain"><line x1="88" y1="58" x2="204" y2="58" stroke="#6b5a3a" stroke-width="3" stroke-linecap="round"/><path d="M94 60 h26 v102 q-13 7 -26 0z" fill="' + S.curtain + '"/><path d="M172 60 h26 v102 q-13 7 -26 0z" fill="' + S.curtain + '"/><path d="M100 60v100M107 60v102M113 60v100M178 60v100M185 60v102M191 60v100" stroke="rgba(0,0,0,.16)" stroke-width="1.3"/></g>';
-    if (S.rug) h += '<polygon points="96,222 284,222 316,276 64,276" fill="#a24b3a" pointer-events="none"/><polygon points="108,230 272,230 298,268 82,268" fill="none" stroke="#e8c27a" stroke-width="2.5" pointer-events="none"/><polygon points="132,238 248,238 266,260 114,260" fill="#b9604a" pointer-events="none"/>';
-    h += '<ellipse cx="248" cy="194" rx="62" ry="7" fill="rgba(0,0,0,.22)" pointer-events="none"/>' +
-      '<g class="ds-sel" data-p="sofa"><rect x="206" y="126" width="86" height="36" rx="9" fill="' + sh(S.sofa, -.14) + '"/><rect x="199" y="150" width="100" height="36" rx="10" fill="' + S.sofa + '"/><rect x="192" y="140" width="15" height="46" rx="7" fill="' + sh(S.sofa, -.08) + '"/><rect x="291" y="140" width="15" height="46" rx="7" fill="' + sh(S.sofa, -.08) + '"/><rect x="212" y="134" width="30" height="24" rx="6" fill="' + sh(S.sofa, .18) + '"/><rect x="250" y="134" width="30" height="24" rx="6" fill="' + sh(S.sofa, .12) + '"/><rect x="208" y="186" width="6" height="9" fill="#4b3b2b"/><rect x="284" y="186" width="6" height="9" fill="#4b3b2b"/></g>' +
-      '<g pointer-events="none"><ellipse cx="146" cy="224" rx="36" ry="5" fill="rgba(0,0,0,.2)"/><rect x="112" y="200" width="68" height="22" rx="4" fill="#7a5a3a"/><rect x="112" y="200" width="68" height="5" rx="2" fill="#936f48"/><rect x="118" y="222" width="5" height="10" fill="#5a402a"/><rect x="169" y="222" width="5" height="10" fill="#5a402a"/></g>';
-    if (S.plant) h += '<g pointer-events="none"><ellipse cx="330" cy="262" rx="20" ry="4" fill="rgba(0,0,0,.2)"/><path d="M322 246h20l-3 18h-14z" fill="#b9714a"/><g fill="#3f8a55"><ellipse cx="332" cy="226" rx="5" ry="16" transform="rotate(-10 332 226)"/><ellipse cx="320" cy="232" rx="5" ry="14" transform="rotate(-38 320 232)"/><ellipse cx="344" cy="232" rx="5" ry="14" transform="rotate(38 344 232)"/><ellipse cx="332" cy="238" rx="4" ry="12" fill="#56a56c"/></g></g>';
+      '<g data-m="window"' + T(S, 'window') + '><rect x="106" y="66" width="80" height="80" fill="url(#' + id + 'sky)" stroke="#f7f7f5" stroke-width="5"/><line x1="146" y1="66" x2="146" y2="146" stroke="#f7f7f5" stroke-width="3"/><line x1="106" y1="106" x2="186" y2="106" stroke="#f7f7f5" stroke-width="3"/>' + sheer + '</g><g data-m="frameA"' + T(S, 'frameA') + '>' +
+      '<rect x="212" y="78" width="32" height="40" fill="#2a3042"/><rect x="215" y="81" width="26" height="34" fill="#e2b768"/><circle cx="228" cy="96" r="8" fill="#b4483a"/></g><g data-m="frameB"' + T(S, 'frameB') + '><rect x="252" y="88" width="28" height="30" fill="#2a3042"/><rect x="255" y="91" width="22" height="24" fill="#cfe3d4"/><path d="M255 112 q8-14 22-6v9z" fill="#4e7d6b"/></g>' +
+      '<g class="ds-sel" data-p="curtain" data-m="curtain"' + T(S, 'curtain') + '><line x1="88" y1="58" x2="204" y2="58" stroke="#6b5a3a" stroke-width="3" stroke-linecap="round"/><path d="M94 60 h26 v102 q-13 7 -26 0z" fill="' + S.curtain + '"/><path d="M172 60 h26 v102 q-13 7 -26 0z" fill="' + S.curtain + '"/><path d="M100 60v100M107 60v102M113 60v100M178 60v100M185 60v102M191 60v100" stroke="rgba(0,0,0,.16)" stroke-width="1.3"/></g>';
+    if (S.rug) h += '<g data-m="rug"' + T(S, 'rug') + '><polygon points="96,222 284,222 316,276 64,276" fill="#a24b3a"/><polygon points="108,230 272,230 298,268 82,268" fill="none" stroke="#e8c27a" stroke-width="2.5"/><polygon points="132,238 248,238 266,260 114,260" fill="#b9604a"/></g>';
+    h += '<g data-m="sofa"' + T(S, 'sofa') + '><ellipse cx="248" cy="194" rx="62" ry="7" fill="rgba(0,0,0,.22)"/>' +
+      '<g class="ds-sel" data-p="sofa"><rect x="206" y="126" width="86" height="36" rx="9" fill="' + sh(S.sofa, -.14) + '"/><rect x="199" y="150" width="100" height="36" rx="10" fill="' + S.sofa + '"/><rect x="192" y="140" width="15" height="46" rx="7" fill="' + sh(S.sofa, -.08) + '"/><rect x="291" y="140" width="15" height="46" rx="7" fill="' + sh(S.sofa, -.08) + '"/><rect x="212" y="134" width="30" height="24" rx="6" fill="' + sh(S.sofa, .18) + '"/><rect x="250" y="134" width="30" height="24" rx="6" fill="' + sh(S.sofa, .12) + '"/><rect x="208" y="186" width="6" height="9" fill="#4b3b2b"/><rect x="284" y="186" width="6" height="9" fill="#4b3b2b"/></g></g>' +
+      '<g data-m="table"' + T(S, 'table') + '><ellipse cx="146" cy="224" rx="36" ry="5" fill="rgba(0,0,0,.2)"/><rect x="112" y="200" width="68" height="22" rx="4" fill="#7a5a3a"/><rect x="112" y="200" width="68" height="5" rx="2" fill="#936f48"/><rect x="118" y="222" width="5" height="10" fill="#5a402a"/><rect x="169" y="222" width="5" height="10" fill="#5a402a"/></g>';
+    if (S.plant) h += '<g data-m="plant"' + T(S, 'plant') + '><ellipse cx="330" cy="262" rx="20" ry="4" fill="rgba(0,0,0,.2)"/><path d="M322 246h20l-3 18h-14z" fill="#b9714a"/><g fill="#3f8a55"><ellipse cx="332" cy="226" rx="5" ry="16" transform="rotate(-10 332 226)"/><ellipse cx="320" cy="232" rx="5" ry="14" transform="rotate(-38 320 232)"/><ellipse cx="344" cy="232" rx="5" ry="14" transform="rotate(38 344 232)"/><ellipse cx="332" cy="238" rx="4" ry="12" fill="#56a56c"/></g></g>';
     var yc = S.ceilKind === 'cove' ? 37 : 40;
-    if (S.light === 'chand') h += '<g transform="translate(180 ' + yc + ')" pointer-events="none"><line x1="0" y1="0" x2="0" y2="22" stroke="#8a7a3d" stroke-width="2"/><path d="M-28 42 Q-28 26 0 26 Q28 26 28 42" fill="none" stroke="#c9a53a" stroke-width="3"/><path d="M-17 42 Q-17 32 0 32 Q17 32 17 42" fill="none" stroke="#c9a53a" stroke-width="3"/><circle cx="-28" cy="44" r="4.5" fill="#ffe08a"/><circle cx="0" cy="42" r="4.5" fill="#ffe08a"/><circle cx="28" cy="44" r="4.5" fill="#ffe08a"/><circle cx="-15" cy="48" r="3.5" fill="#ffe08a"/><circle cx="15" cy="48" r="3.5" fill="#ffe08a"/></g>';
-    if (S.light === 'pendant') [140, 180, 220].forEach(function (x, i) { var d = [38, 52, 38][i]; h += '<g pointer-events="none"><line x1="' + x + '" y1="' + yc + '" x2="' + x + '" y2="' + (yc + d) + '" stroke="#444" stroke-width="1.5"/><path d="M' + (x - 13) + ' ' + (yc + d + 14) + ' q13-22 26 0z" fill="#d6a43b"/><ellipse cx="' + x + '" cy="' + (yc + d + 15) + '" rx="9" ry="2.5" fill="#fff0b8"/></g>'; });
-    if (S.light === 'ring') h += '<g pointer-events="none"><line x1="150" y1="' + yc + '" x2="158" y2="' + (yc + 14) + '" stroke="#555"/><line x1="210" y1="' + yc + '" x2="202" y2="' + (yc + 14) + '" stroke="#555"/><ellipse cx="180" cy="' + (yc + 18) + '" rx="52" ry="11" fill="none" stroke="#fff6d2" stroke-width="5"/><ellipse cx="180" cy="' + (yc + 18) + '" rx="52" ry="11" fill="none" stroke="#ffd98a" stroke-width="1.5"/></g>';
+    var hl = h.length;
+    if (S.light === 'chand') h += '<g transform="translate(180 ' + yc + ')"><line x1="0" y1="0" x2="0" y2="22" stroke="#8a7a3d" stroke-width="2"/><path d="M-28 42 Q-28 26 0 26 Q28 26 28 42" fill="none" stroke="#c9a53a" stroke-width="3"/><path d="M-17 42 Q-17 32 0 32 Q17 32 17 42" fill="none" stroke="#c9a53a" stroke-width="3"/><circle cx="-28" cy="44" r="4.5" fill="#ffe08a"/><circle cx="0" cy="42" r="4.5" fill="#ffe08a"/><circle cx="28" cy="44" r="4.5" fill="#ffe08a"/><circle cx="-15" cy="48" r="3.5" fill="#ffe08a"/><circle cx="15" cy="48" r="3.5" fill="#ffe08a"/></g>';
+    if (S.light === 'pendant') [140, 180, 220].forEach(function (x, i) { var d = [38, 52, 38][i]; h += '<g><line x1="' + x + '" y1="' + yc + '" x2="' + x + '" y2="' + (yc + d) + '" stroke="#444" stroke-width="1.5"/><path d="M' + (x - 13) + ' ' + (yc + d + 14) + ' q13-22 26 0z" fill="#d6a43b"/><ellipse cx="' + x + '" cy="' + (yc + d + 15) + '" rx="9" ry="2.5" fill="#fff0b8"/></g>'; });
+    if (S.light === 'ring') h += '<g><line x1="150" y1="' + yc + '" x2="158" y2="' + (yc + 14) + '" stroke="#555"/><line x1="210" y1="' + yc + '" x2="202" y2="' + (yc + 14) + '" stroke="#555"/><ellipse cx="180" cy="' + (yc + 18) + '" rx="52" ry="11" fill="none" stroke="#fff6d2" stroke-width="5"/><ellipse cx="180" cy="' + (yc + 18) + '" rx="52" ry="11" fill="none" stroke="#ffd98a" stroke-width="1.5"/></g>';
+    if (S.light !== 'none') h = h.slice(0, hl) + '<g data-m="light"' + T(S, 'light') + '>' + h.slice(hl) + '</g>';
     if (lit) h += '<rect width="360" height="300" fill="url(#' + id + 'gl)" pointer-events="none"/>';
     return h + '<rect width="360" height="300" fill="url(#' + id + 'vg)" pointer-events="none"/></svg>';
   }
 
   /* ---------- state, prices ---------- */
   var ORIG = { wall: '#e9dfcf', wallTex: 'plain', ceil: '#f4f1ea', ceilKind: 'plain', floor: 'wood', curtain: '#7a8fb8', sheer: false, light: 'none', sofa: '#6b7f6a', rug: false, plant: true };
-  var S = Object.assign({}, ORIG), cat = 'walls', looks = [], cmpOn = false, sugI = 0, uidN = 0, msgT = 0;
+  var P = null, tol = 38, S = cl(ORIG), cat = 'walls', looks = [], cmpOn = false, sugI = 0, uidN = 0, msgT = 0;
   var AREA = { wall: 420, ceil: 170, floor: 170 };
   var RATE = { wall: { plain: 18, stripe: 55, jaali: 140, slat: 190 }, ceil: { cove: 95, wood: 150, plain: 20 }, floor: { wood: 160, marble: 220, tile: 85, check: 110 } };
   var WN = { plain: 'Wall paint', stripe: 'Wallpaper', jaali: 'Jaali wall panels', slat: 'Wooden slat panelling' };
@@ -177,8 +184,10 @@
   var FN = { wood: 'Wooden flooring', marble: 'Marble flooring', tile: 'Grey tile flooring', check: 'Chequered tile flooring' };
   var LN = { chand: ['Chandelier', 9500], pendant: ['Pendant lights', 6500], ring: ['Ring light', 5200] };
   var COLN = { '#e9dfcf': 'Sand', '#cfe3d4': 'Sage', '#f0c9b8': 'Blush', '#c9d6ec': 'Sky', '#f2e4a8': 'Butter', '#d9c8ea': 'Lilac', '#7a8fb8': 'Slate blue', '#c0636b': 'Rose', '#e7d8a8': 'Straw', '#4e7d6b': 'Forest', '#3a3f55': 'Midnight', '#6b7f6a': 'Moss', '#2f4b7c': 'Navy', '#b45a3c': 'Rust', '#8a8a8a': 'Grey', '#e5dccb': 'Linen' };
+  function cl(o) { return JSON.parse(JSON.stringify(o)); }
   function inr(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
   function est(s) {
+    if (P) { var pi = P.regions.length ? [['Wall paint, ' + (COLN[S.wall] || 'chosen colour') + ' (your photo)', RATE.wall.plain * AREA.wall, inr(RATE.wall.plain) + '/sq ft \u00D7 ' + AREA.wall + ' sq ft']] : []; return { items: pi, total: pi.length ? pi[0][1] : 0 }; }
     var it = [];
     if (s.wall !== ORIG.wall || s.wallTex !== ORIG.wallTex) { var r = RATE.wall[s.wallTex]; it.push([WN[s.wallTex] + (s.wallTex === 'slat' ? '' : ', ' + (COLN[s.wall] || '')), r * AREA.wall, inr(r) + '/sq ft × ' + AREA.wall + ' sq ft']); }
     if (s.ceilKind !== ORIG.ceilKind) { var c = RATE.ceil[s.ceilKind]; it.push([CN[s.ceilKind], c * AREA.ceil, inr(c) + '/sq ft × ' + AREA.ceil + ' sq ft']); }
@@ -192,7 +201,7 @@
   }
   function range(t) { return inr(Math.round(t * .85 / 500) * 500) + ' – ' + inr(Math.round(t * 1.15 / 500) * 500); }
   function summary() {
-    var e = est(S), l = ['Design from NIRMAZA Design Studio (sample room, about 12 by 14 ft)'];
+    var e = est(S), l = ['Design from NIRMAZA Design Studio (' + (P ? 'customer\'s own room photo, wall colour only' : 'sample room, about 12 by 14 ft') + ')'];
     if (!e.items.length) l.push('No changes chosen yet.');
     e.items.forEach(function (x) { l.push('- ' + x[0] + ' (' + x[2] + ')'); });
     if (e.items.length) l.push('Indicative estimate: ' + range(e.total) + '. Please send your own quote.');
@@ -201,12 +210,34 @@
   function say(t) { var m = $('dsMsg'); m.textContent = t; clearTimeout(msgT); msgT = setTimeout(function () { m.textContent = 'The room is an illustration. Prices are indicative and real quotes come from businesses.'; }, 5000); }
 
   /* ---------- drawing ---------- */
+  var drag = null, dragged = false;
+  function wireDrag(svg) {
+    function pt(e) { var q = svg.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; var m = svg.getScreenCTM(); return m ? q.matrixTransform(m.inverse()) : null; }
+    svg.addEventListener('pointerdown', function (e) {
+      var g = e.target.closest && e.target.closest('[data-m]'); if (!g) return; var q = pt(e); if (!q) return;
+      var m = g.getAttribute('data-m'), b = (S.pos && S.pos[m]) || [0, 0];
+      drag = { g: g, m: m, x: q.x, y: q.y, bx: b[0], by: b[1], moved: false };
+      try { g.setPointerCapture(e.pointerId); } catch (er) {}
+      e.preventDefault();
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (!drag) return; var q = pt(e); if (!q) return; var dx = q.x - drag.x, dy = q.y - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 3) return; drag.moved = true;
+      var nx = Math.max(-300, Math.min(300, drag.bx + dx)), ny = Math.max(-250, Math.min(250, drag.by + dy));
+      S.pos = S.pos || {}; S.pos[drag.m] = [nx, ny]; drag.g.setAttribute('transform', 'translate(' + nx.toFixed(1) + ' ' + ny.toFixed(1) + ')');
+    });
+    function up() { if (drag && drag.moved) { dragged = true; setTimeout(function () { dragged = false; }, 60); } drag = null; }
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  }
   function renderStage() {
+    if (P) { paintPhoto(); applyCmp(); return; }
     $('dsL0').innerHTML = room(S, 'a' + (++uidN));
     $('dsL1').innerHTML = room(ORIG, 'o' + uidN);
     applyCmp();
+    wireDrag($('dsL0').querySelector('svg'));
     $('dsL0').querySelector('svg').addEventListener('click', function (e) {
-      var t = e.target.closest('[data-p]'); if (!t) return;
+      if (dragged) return;
+      var t = e.target.closest('[data-p]'); if (!t) { var mg = e.target.closest('[data-m]'); t = mg && mg.querySelector('[data-p]'); } if (!t) return;
       setCat({ ceil: 'ceiling', wall: 'walls', floor: 'floor', curtain: 'curtains', sofa: 'furniture' }[t.getAttribute('data-p')]);
     });
   }
@@ -222,13 +253,13 @@
   }
   var CATS = [['walls', 'Walls'], ['ceiling', 'Ceiling'], ['floor', 'Floor'], ['curtains', 'Curtains'], ['lights', 'Lights'], ['furniture', 'Furniture']];
   function renderCats() {
-    $('dsCats').innerHTML = '';
+    $('dsCats').innerHTML = ''; $('dsCats').hidden = !!P;
     CATS.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', c[0] === cat); b.textContent = c[1]; b.addEventListener('click', function () { setCat(c[0]); }); $('dsCats').appendChild(b); });
   }
   function lab(t) { var l = document.createElement('div'); l.className = 'ds-lab'; l.textContent = t; return l; }
   function sw(list, key) {
     var d = document.createElement('div'); d.className = 'ds-row';
-    list.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-sw'; b.style.background = c[0]; b.setAttribute('aria-label', c[1]); b.title = c[1]; b.setAttribute('aria-pressed', S[key] === c[0]); b.addEventListener('click', function () { S[key] = c[0]; redraw(); }); d.appendChild(b); });
+    list.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-sw'; b.style.background = c[0]; b.setAttribute('aria-label', c[1]); b.title = c[1]; b.setAttribute('aria-pressed', S[key] === c[0]); b.addEventListener('click', function () { S[key] = c[0]; if (P && P.regions.length) P.regions[P.regions.length - 1].col = hexRgb(c[0]); redraw(!!P); }); d.appendChild(b); });
     return d;
   }
   function chips(list, get, set) {
@@ -238,6 +269,14 @@
   }
   function renderOpts() {
     var o = $('dsOpts'); o.innerHTML = '';
+    if (P) {
+      o.appendChild(lab('Tap a wall in your photo, then pick a colour'));
+      o.appendChild(sw([['#e9dfcf', 'Sand'], ['#cfe3d4', 'Sage'], ['#f0c9b8', 'Blush'], ['#c9d6ec', 'Sky'], ['#f2e4a8', 'Butter'], ['#d9c8ea', 'Lilac'], ['#c0636b', 'Rose'], ['#4e7d6b', 'Forest'], ['#2f4b7c', 'Navy'], ['#b45a3c', 'Rust']], 'wall'));
+      o.appendChild(lab('Match strictness (raise it if the wall is only part coloured)'));
+      var rg = document.createElement('input'); rg.type = 'range'; rg.min = 12; rg.max = 90; rg.value = tol; rg.setAttribute('aria-label', 'Match strictness'); rg.style.width = '100%'; rg.addEventListener('input', function () { tol = +rg.value; }); o.appendChild(rg);
+      var u = document.createElement('button'); u.type = 'button'; u.className = 'ds-opt'; u.textContent = 'Undo last wall'; u.addEventListener('click', function () { P.regions.pop(); redraw(true); }); o.appendChild(u);
+      return;
+    }
     if (cat === 'walls') {
       o.appendChild(lab('Colour')); o.appendChild(sw([['#e9dfcf', 'Sand'], ['#cfe3d4', 'Sage'], ['#f0c9b8', 'Blush'], ['#c9d6ec', 'Sky'], ['#f2e4a8', 'Butter'], ['#d9c8ea', 'Lilac']], 'wall'));
       o.appendChild(lab('Finish')); o.appendChild(chips([['plain', 'Plain paint', '₹18/sq ft'], ['stripe', 'Wallpaper', '₹55/sq ft'], ['jaali', 'Jaali panel', '₹140/sq ft'], ['slat', 'Wood slats', '₹190/sq ft']], function (k) { return S.wallTex === k; }, function (k) { S.wallTex = k; }));
@@ -258,10 +297,55 @@
   function renderLooks() {
     var lk = $('dsLk'); lk.innerHTML = '';
     for (var i = 0; i < 3; i++) {
-      if (looks[i]) { (function (l, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-look'; b.setAttribute('aria-label', 'Open saved look ' + (i + 1)); b.innerHTML = '<div class="th">' + room(l.s, 't' + (++uidN)) + '</div><b>Look ' + (i + 1) + ' · ' + (l.t ? inr(l.t) : 'Original') + '</b>'; b.addEventListener('click', function () { S = Object.assign({}, l.s); redraw(); }); lk.appendChild(b); })(looks[i], i); }
+      if (looks[i]) { (function (l, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-look'; b.setAttribute('aria-label', 'Open saved look ' + (i + 1)); b.innerHTML = '<div class="th">' + room(l.s, 't' + (++uidN)) + '</div><b>Look ' + (i + 1) + ' · ' + (l.t ? inr(l.t) : 'Original') + '</b>'; b.addEventListener('click', function () { S = cl(l.s); redraw(); }); lk.appendChild(b); })(looks[i], i); }
       else { var e = document.createElement('div'); e.className = 'ds-look empty'; e.textContent = i === 0 ? 'Save a look to compare' : 'Empty'; lk.appendChild(e); }
     }
   }
+  function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  function paintPhoto() {
+    var w = P.w, h = P.h, c = document.createElement('canvas'), x;
+    c.width = w; c.height = h; x = c.getContext('2d');
+    var im = new ImageData(new Uint8ClampedArray(P.orig.data), w, h), d = im.data;
+    P.regions.forEach(function (g) {
+      for (var i = 0, n = g.mask.length; i < n; i++) if (g.mask[i]) {
+        var k = i * 4, lum = .299 * d[k] + .587 * d[k + 1] + .114 * d[k + 2], f = Math.max(.5, Math.min(1.35, lum / g.sl));
+        d[k] = d[k] * .08 + g.col[0] * f * .92; d[k + 1] = d[k + 1] * .08 + g.col[1] * f * .92; d[k + 2] = d[k + 2] * .08 + g.col[2] * f * .92;
+      }
+    });
+    x.putImageData(im, 0, 0); P.out = c;
+    var o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').putImageData(P.orig, 0, 0);
+    [c, o].forEach(function (cv) { cv.style.cssText = 'width:100%;height:auto;display:block'; });
+    c.style.cursor = 'crosshair'; c.setAttribute('aria-label', 'Your room photo. Tap a wall to paint it.');
+    c.addEventListener('click', function (e) { var r2 = c.getBoundingClientRect(); fillAt(Math.floor((e.clientX - r2.left) / r2.width * w), Math.floor((e.clientY - r2.top) / r2.height * h)); });
+    $('dsL0').innerHTML = ''; $('dsL0').appendChild(c); $('dsL1').innerHTML = ''; $('dsL1').appendChild(o);
+  }
+  function fillAt(px, py) {
+    var w = P.w, h = P.h, d = P.orig.data, i0 = (py * w + px) * 4, r0 = d[i0], g0 = d[i0 + 1], b0 = d[i0 + 2], t2 = tol * tol * 3, mask = new Uint8Array(w * h), st = [py * w + px], cnt = 0;
+    mask[st[0]] = 1;
+    function ok(q) { if (mask[q]) return; var k = q * 4, dr = d[k] - r0, dg = d[k + 1] - g0, db = d[k + 2] - b0; if (dr * dr + dg * dg + db * db <= t2) { mask[q] = 1; st.push(q); } }
+    while (st.length) { var q = st.pop(), x = q % w; cnt++; if (x > 0) ok(q - 1); if (x < w - 1) ok(q + 1); if (q >= w) ok(q - w); if (q < w * (h - 1)) ok(q + w); }
+    if (cnt < 40) { say('That spot is too small. Tap a bigger part of the wall.'); return; }
+    P.regions.push({ mask: mask, col: hexRgb(S.wall), sl: Math.max(30, .299 * r0 + .587 * g0 + .114 * b0) });
+    redraw(true); if (cnt > w * h * .85) say('Almost the whole photo was painted. Lower the strictness slider and tap again.');
+  }
+  function loadPhoto(file) {
+    if (!file) return; var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function () {
+      var m = 900, k = Math.min(1, m / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k)), c = document.createElement('canvas');
+      c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(u);
+      P = { w: w, h: h, orig: x.getImageData(0, 0, w, h), regions: [] }; S.wall = '#cfe3d4'; mode();
+      say('Photo added. Tap a wall to paint it.');
+    };
+    img.onerror = function () { say('Could not open that picture. Try a JPG or PNG photo.'); };
+    img.src = u;
+  }
+  function mode() {
+    $('dsUp').textContent = P ? 'Use sample room' : 'Use my photo'; $('dsBd').textContent = P ? 'Your photo' : 'Sample room';
+    ['dsSug', 'dsSv'].forEach(function (i) { $(i).disabled = !!P; });
+    renderCats(); redraw(true);
+  }
+  $('dsUp').addEventListener('click', function () { if (P) { P = null; S = cl(ORIG); mode(); } else $('dsFile').click(); });
+  $('dsFile').addEventListener('change', function () { loadPhoto(this.files[0]); this.value = ''; });
   function applyCmp() {
     $('dsL1').hidden = !cmpOn; $('dsDv').hidden = !cmpOn; $('dsCw').hidden = !cmpOn; $('dsBd2').hidden = !cmpOn;
     $('dsCm').setAttribute('aria-pressed', cmpOn); $('dsCm').textContent = cmpOn ? 'Hide compare' : 'Compare';
@@ -273,31 +357,31 @@
   /* ---------- buttons ---------- */
   $('dsCmp').addEventListener('input', applyCmp);
   $('dsCm').addEventListener('click', function () { cmpOn = !cmpOn; applyCmp(); });
-  $('dsRs').addEventListener('click', function () { S = Object.assign({}, ORIG); redraw(); });
+  $('dsRs').addEventListener('click', function () { if (P) { P.regions = []; redraw(true); } else { S = cl(ORIG); redraw(); } });
   $('dsEb').addEventListener('click', function () { var h = $('dsBk').hidden; $('dsBk').hidden = !h; this.setAttribute('aria-expanded', h); if (h) $('dsBk').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
-  $('dsSv').addEventListener('click', function () { looks.unshift({ s: Object.assign({}, S), t: est(S).total }); looks = looks.slice(0, 3); renderLooks(); say('Look saved. You can keep up to three.'); });
+  $('dsSv').addEventListener('click', function () { looks.unshift({ s: cl(S), t: est(S).total }); looks = looks.slice(0, 3); renderLooks(); say('Look saved. You can keep up to three.'); });
   var SUG = [
     { wall: '#f0c9b8', wallTex: 'jaali', ceil: '#f7ead2', ceilKind: 'cove', floor: 'marble', curtain: '#c0636b', sheer: true, light: 'chand', sofa: '#b45a3c', rug: true },
     { wall: '#c9d6ec', wallTex: 'plain', ceil: '#ffffff', ceilKind: 'cove', floor: 'tile', curtain: '#3a3f55', sheer: false, light: 'ring', sofa: '#2f4b7c', rug: false },
     { wall: '#e9dfcf', wallTex: 'slat', ceil: '#f4f1ea', ceilKind: 'wood', floor: 'wood', curtain: '#4e7d6b', sheer: true, light: 'pendant', sofa: '#e5dccb', rug: true }
   ];
-  $('dsSug').addEventListener('click', function () { S = Object.assign({}, ORIG, SUG[sugI++ % SUG.length]); redraw(); say('A ready-made look. Change anything you like.'); });
+  $('dsSug').addEventListener('click', function () { S = Object.assign(cl(ORIG), SUG[sugI++ % SUG.length]); redraw(); say('A ready-made look. Change anything you like.'); });
 
   function savePicture() {
-    var e = est(S), svg = room(S, 'p' + (++uidN)), img = new Image(), url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    var e = est(S), svg = P ? '' : room(S, 'p' + (++uidN)), img = new Image(), url = P ? '' : URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
     img.onload = function () {
-      var W = 1080, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H + 90; var x = c.getContext('2d');
-      x.fillStyle = '#fff'; x.fillRect(0, 0, W, H + 90); x.drawImage(img, 0, 0, W, H);
+      var W = 1080, H = P ? Math.round(1080 * P.h / P.w) : 900, c = document.createElement('canvas'); c.width = W; c.height = H + 90; var x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, W, H + 90); x.drawImage(P ? P.out : img, 0, 0, W, H);
       x.fillStyle = '#0f1b3d'; x.fillRect(0, H, W, 90);
       x.fillStyle = '#fff'; x.font = '700 30px sans-serif'; x.fillText('NIRMAZA Design Studio', 28, H + 40);
-      x.font = '500 24px sans-serif'; x.fillStyle = '#c8d3ea'; x.fillText(e.items.length ? 'Indicative estimate ' + range(e.total) : 'Sample room', 28, H + 72);
-      URL.revokeObjectURL(url);
+      x.font = '500 24px sans-serif'; x.fillStyle = '#c8d3ea'; x.fillText(e.items.length ? 'Indicative estimate ' + range(e.total) : (P ? 'Your room' : 'Sample room'), 28, H + 72);
+      if (url) URL.revokeObjectURL(url);
       try {
         c.toBlob(function (b) { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'nirmaza-design.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); say('Picture saved to your downloads.'); }, 'image/png');
       } catch (er) { say('Could not save the picture on this device.'); }
     };
     img.onerror = function () { say('Could not save the picture on this device.'); };
-    img.src = url;
+    if (P) img.onload(); else img.src = url;
   }
   $('dsPic').addEventListener('click', savePicture);
 
