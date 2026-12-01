@@ -3,11 +3,11 @@
   'use strict';
   var APP = window.NZ_APP === 'business' ? 'business' : 'customer';
   var CARDS = APP === 'business' ? [
-    ['Dashboard', 'dashboard.html', '#f4e3c1'], ['My business', 'business.html', '#f0b27a'], ['Interior designer', 'interior-register.html', '#e8a0b4'],
+    ['Studio', 'studio.html', '#ffd6a5'], ['Dashboard', 'dashboard.html', '#f4e3c1'], ['My business', 'business.html', '#f0b27a'], ['Interior designer', 'interior-register.html', '#e8a0b4'],
     ['Elevator products', 'elevator-products.html', '#f2c94c'], ['Architect', 'business.html?category=architect', '#8fd19e'], ['Contractor', 'business.html?category=contractor', '#7fc7d9'],
     ['Solar & Wind', 'business.html?category=solar', '#a58fe0']
   ] : [
-    ['Architect', 'architects.html', '#f4e3c1'], ['Contractor', 'contractors.html', '#f0b27a'], ['Interior', 'interiors.html', '#e8a0b4'], ['Paint & Walls', 'paint-visualizer.html', '#f2c94c'],
+    ['Studio', 'studio.html', '#ffd6a5'], ['Architect', 'architects.html', '#f4e3c1'], ['Contractor', 'contractors.html', '#f0b27a'], ['Interior', 'interiors.html', '#e8a0b4'], ['Paint & Walls', 'paint-visualizer.html', '#f2c94c'],
     ['Solar & Wind', 'solar.html', '#8fd19e'], ['Carpenter', 'carpenters.html', '#7fc7d9'], ['Materials', 'materials.html', '#a58fe0'], ['Elevator', 'elevators.html', '#f7b7a3']
   ];
   var css = '' +

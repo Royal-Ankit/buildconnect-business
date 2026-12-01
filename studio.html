@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Studio - NIRMAZA</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e785a"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><script src="apps.js"></script><script src="theme.js"></script><script src="nz-ui.js"></script><script src="nz-hi.js"></script><script src="nz-i18n.js"></script><script>window.NZ_APP="business"</script><script src="nz-menu.js"></script>
+<link rel="stylesheet" href="plumbing.css">
+<style>
+  .ds { max-width: 1120px; margin: 0 auto; padding: 4px 12px 90px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "head head" "stage ctl" "bk ctl" "looks ctl"; align-items: start; }
+  .ds > * { min-width: 0; }
+  .ds-head { grid-area: head; }
+  .ds-head h1 { margin: 6px 0 2px; font-size: 26px; letter-spacing: -.02em; }
+  .ds-head p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+  .ds-stage { grid-area: stage; position: sticky; top: 0; z-index: 6; background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 8px 24px rgba(15,27,61,.08); }
+  .ds-ctl { grid-area: ctl; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 14px; box-shadow: 0 8px 24px rgba(15,27,61,.06); }
+  .ds-looks { grid-area: looks; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 14px; }
+  @media (max-width: 860px) {
+    .ds { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "stage" "ctl" "bk" "looks"; }
+  }
+  .ds-view { position: relative; background: #dfe5ee; overflow: hidden; line-height: 0; }
+  .ds-view svg { display: block; width: 100%; height: auto; }
+  .ds-l1 { position: absolute; inset: 0; }
+  .ds-dv { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2); pointer-events: none; }
+  .ds-dv:after { content: "\2194"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #0f1b3d; font-size: 15px; line-height: 30px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  .ds-cw { position: absolute; inset: 0; }
+  .ds-cw input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .ds-badge { position: absolute; left: 8px; top: 8px; background: rgba(15,27,61,.82); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; pointer-events: none; line-height: 1.3; }
+  .ds-badge.r { left: auto; right: 8px; }
+  .ds-est { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--dark); color: #fff; }
+  .ds-est .k { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+  .ds-est .v { font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .ds-est button { margin-left: auto; font: inherit; font-size: 12.5px; font-weight: 700; color: #fff; background: rgba(255,255,255,.16); border: 0; padding: 7px 11px; border-radius: 9px; cursor: pointer; }
+  .ds-break { grid-area: bk; border: 1px solid var(--line); border-radius: 16px; background: var(--light); padding: 12px 14px; font-size: 13px; display: grid; gap: 6px; }
+  @media (max-height: 700px) { .ds-stage { position: static; } }
+  .ds-break[hidden] { display: none; }
+  .ds-break div { display: flex; justify-content: space-between; gap: 10px; font-variant-numeric: tabular-nums; }
+  .ds-break small { color: var(--muted); }
+  .ds-cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .ds-cats::-webkit-scrollbar { display: none; }
+  .ds-cats button { flex: none; font: inherit; font-size: 13.5px; font-weight: 700; border: 1px solid var(--line); background: #fff; color: var(--text); padding: 8px 14px; border-radius: 99px; cursor: pointer; }
+  .ds-cats button[aria-selected="true"] { background: var(--dark); color: #fff; border-color: var(--dark); }
+  .ds-opts { display: grid; gap: 10px; padding: 12px 0 4px; min-height: 100px; }
+  .ds-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ds-lab { font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .ds-sw { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
+  .ds-sw[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--primary); }
+  .ds-opt { font: inherit; font-size: 13px; font-weight: 700; border: 1px solid var(--line); background: var(--light); color: var(--text); padding: 8px 12px; border-radius: 12px; cursor: pointer; text-align: left; line-height: 1.25; }
+  .ds-opt small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; }
+  .ds-opt[aria-pressed="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: #fff; }
+  .ds-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .ds-acts .wide { grid-column: 1 / -1; }
+  .ds-note { margin-top: 12px; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; line-height: 1.5; }
+  .ds-note a { color: var(--primary); font-weight: 700; }
+  .ds-lk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .ds-look { min-width: 0; border: 1px solid var(--line); background: var(--light); border-radius: 12px; overflow: hidden; cursor: pointer; padding: 0; text-align: left; font: inherit; color: inherit; }
+  .ds-look .th { line-height: 0; aspect-ratio: 360 / 200; overflow: hidden; }
+  .ds-look .th svg { width: 100%; height: auto; display: block; margin-top: -6%; }
+  .ds-look b { display: block; font-size: 11.5px; padding: 5px 7px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .ds-look.empty { display: grid; place-items: center; min-height: 72px; color: var(--muted); font-size: 12px; border-style: dashed; cursor: default; text-align: center; padding: 6px; }
+  .ds-pick { stroke: #16a34a; stroke-width: 3; stroke-dasharray: 7 5; animation: dsants 1s linear infinite; }
+  @keyframes dsants { to { stroke-dashoffset: -24; } }
+  .ds-sel { cursor: pointer; }
+  .ds button:focus-visible, .ds a:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .ds-pick { animation: none; } }
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="logo" href="index.html">NIR<span>MAZA</span></a><a href="index.html" style="font-weight:700;color:var(--primary)">&larr; Home</a></div></header>
+<main class="ds">
+  <div class="ds-head">
+    <h1>Design Studio</h1>
+    <p>Try colours, ceilings, floors, lights and furniture in a sample room and watch the estimate change.</p>
+  </div>
+
+  <section class="ds-stage" aria-label="Room preview">
+    <div class="ds-view" id="dsView">
+      <div id="dsL0"></div>
+      <div class="ds-l1" id="dsL1" hidden></div>
+      <div class="ds-dv" id="dsDv" hidden></div>
+      <div class="ds-cw" id="dsCw" hidden><input id="dsCmp" type="range" min="2" max="98" value="50" aria-label="Compare the original room and your design"></div>
+      <div class="ds-badge" id="dsBd">Sample room</div>
+      <div class="ds-badge r" id="dsBd2" hidden>Original</div>
+    </div>
+    <div class="ds-est"><div><div class="k">Estimated cost</div><div class="v" id="dsEv">No changes yet</div></div><button id="dsEb" type="button" aria-expanded="false">Details</button></div>
+  </section>
+  <section class="ds-break" id="dsBk" hidden aria-label="Cost details"></section>
+
+  <section class="ds-ctl" aria-label="Design choices">
+    <div class="ds-cats" role="tablist" aria-label="What to change" id="dsCats"></div>
+    <div class="ds-opts" id="dsOpts"></div>
+    <div class="ds-acts">
+      <button class="btn ghost" id="dsSug" type="button">Suggest a look</button>
+      <button class="btn ghost" id="dsCm" type="button" aria-pressed="false">Compare</button>
+      <button class="btn ghost" id="dsSv" type="button">Save this look</button>
+      <button class="btn ghost" id="dsRs" type="button">Reset</button>
+      <button class="btn ghost" id="dsPic" type="button">Save picture</button>
+      <button class="btn ghost" id="dsCopy" type="button" hidden>Copy design list</button>
+      <button class="btn wide" id="dsQuote" type="button">Get quotes for this design</button>
+    </div>
+    <p class="ds-note" id="dsMsg" role="status">The room is an illustration. Prices are indicative and real quotes come from businesses.</p>
+    <p class="ds-note" id="dsPaint">Want to try colours on your own wall photo? Use the <a href="paint-visualizer.html">Virtual Wall Painter</a>.</p>
+  </section>
+
+  <section class="ds-looks" aria-label="Saved looks">
+    <div class="ds-lab">Saved looks</div>
+    <div class="ds-lk" id="dsLk"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var BIZ = window.NZ_APP === 'business';
+  function $(i) { return document.getElementById(i); }
+  function sh(hex, p) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = function (v) { return Math.max(0, Math.min(255, Math.round(v + (p > 0 ? (255 - v) : v) * p))); }; return '#' + [f(r), f(g), f(b)].map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); }
+  function quad(p) { return p.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); }
+
+  /* ---------- the room (an illustration, drawn in SVG) ---------- */
+  var uid = 0;
+  function floorSVG(kind) {
+    var o = '', ys = [190, 201, 216, 236, 264, 300];
+    function X(y, k, n) { var t = (y - 190) / 110; return (60 - 60 * t) + ((300 + 60 * t) - (60 - 60 * t)) * k / n; }
+    if (kind === 'wood') { var cs = ['#b9946a', '#c19e74', '#b08a60', '#bd9870']; for (var k = 0; k < 10; k++) o += '<polygon points="' + quad([[X(190, k, 10), 190], [X(190, k + 1, 10), 190], [X(300, k + 1, 10), 300], [X(300, k, 10), 300]]) + '" fill="' + cs[k % 4] + '" stroke="rgba(60,35,10,.35)" stroke-width=".8"/>'; }
+    else if (kind === 'marble') {
+      o += '<polygon points="0,260 60,190 300,190 360,260 360,300 0,300" fill="#e8e3d8"/><path d="M70 196 q40 30 20 60 t-20 40M180 192 q-10 40 30 66 t10 42M270 196 q30 24 -4 52 t24 52M120 194 q10 30 -16 50" fill="none" stroke="rgba(120,110,95,.32)" stroke-width="1.4"/>';
+      for (var r = 0; r < 5; r++) o += '<line x1="' + X(ys[r], 0, 1) + '" y1="' + ys[r] + '" x2="' + X(ys[r], 1, 1) + '" y2="' + ys[r] + '" stroke="rgba(90,80,65,.25)"/>';
+      for (var k2 = 0; k2 <= 6; k2++) o += '<line x1="' + X(190, k2, 6) + '" y1="190" x2="' + X(300, k2, 6) + '" y2="300" stroke="rgba(90,80,65,.25)"/>';
+    } else {
+      var a = kind === 'tile' ? '#8d99a6' : '#2b3547', b = kind === 'tile' ? '#8d99a6' : '#e9e4d8';
+      for (var r2 = 0; r2 < 5; r2++) for (var k3 = 0; k3 < 8; k3++) o += '<polygon points="' + quad([[X(ys[r2], k3, 8), ys[r2]], [X(ys[r2], k3 + 1, 8), ys[r2]], [X(ys[r2 + 1], k3 + 1, 8), ys[r2 + 1]], [X(ys[r2 + 1], k3, 8), ys[r2 + 1]]]) + '" fill="' + ((r2 + k3) % 2 ? a : b) + '" stroke="rgba(0,0,0,.3)" stroke-width=".9"/>';
+    }
+    return o;
+  }
+  function room(S, id) {
+    var W = S.wall, defs = '', wf = W;
+    if (S.wallTex === 'stripe') { defs += '<pattern id="' + id + 'w" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="' + W + '"/><rect width="5" height="10" fill="' + sh(W, -.13) + '"/></pattern>'; wf = 'url(#' + id + 'w)'; }
+    if (S.wallTex === 'jaali') { defs += '<pattern id="' + id + 'w" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="' + W + '"/><path d="M9 0L18 9L9 18L0 9Z" fill="none" stroke="' + sh(W, -.24) + '" stroke-width="1.3"/><circle cx="9" cy="9" r="2" fill="' + sh(W, -.24) + '"/></pattern>'; wf = 'url(#' + id + 'w)'; }
+    if (S.wallTex === 'slat') { defs += '<pattern id="' + id + 'w" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#b98a5b"/><rect width="2.4" height="10" fill="#8c6139"/><rect x="2.4" width="1" height="10" fill="rgba(255,255,255,.12)"/></pattern>'; wf = 'url(#' + id + 'w)'; }
+    defs += '<linearGradient id="' + id + 'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f5"/><stop offset="1" stop-color="#eaf6fc"/></linearGradient>' +
+      '<radialGradient id="' + id + 'vg" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>' +
+      '<radialGradient id="' + id + 'gl" cx=".5" cy=".12" r=".7"><stop offset="0" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>';
+    var lit = (S.light !== 'none') || S.ceilKind === 'cove';
+    var ceil = '<polygon class="ds-sel" data-p="ceil" points="0,0 360,0 300,40 60,40" fill="' + (S.ceilKind === 'wood' ? '#b98a5b' : S.ceil) + '"/>';
+    if (S.ceilKind === 'wood') for (var k = 0; k <= 12; k++) ceil += '<line x1="' + (60 + k * 20) + '" y1="40" x2="' + (k * 30) + '" y2="0" stroke="#8c6139" stroke-width="1.2" pointer-events="none"/>';
+    if (S.ceilKind === 'cove') ceil += '<polygon points="86,10 274,10 256,30 104,30" fill="' + sh(S.ceil, .4) + '" stroke="#ffe39a" stroke-width="3" pointer-events="none"/><polygon points="104,30 256,30 250,37 110,37" fill="rgba(255,227,154,.55)" pointer-events="none"/><polygon points="40,4 320,4 296,10 64,10" fill="none" stroke="rgba(255,227,154,.7)" stroke-width="2" pointer-events="none"/>';
+    var sheer = S.sheer ? '<rect x="100" y="62" width="92" height="98" fill="rgba(255,255,255,.4)" pointer-events="none"/>' : '';
+    var h = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-label="Illustration of a living room"><defs>' + defs + '</defs>' + ceil +
+      '<polygon class="ds-sel" data-p="wall" points="0,0 60,40 60,190 0,260" fill="' + wf + '"/><polygon points="0,0 60,40 60,190 0,260" fill="rgba(0,0,0,.1)" pointer-events="none"/>' +
+      '<polygon class="ds-sel" data-p="wall" points="360,0 300,40 300,190 360,260" fill="' + wf + '"/><polygon points="360,0 300,40 300,190 360,260" fill="rgba(0,0,0,.05)" pointer-events="none"/>' +
+      '<rect class="ds-sel" data-p="wall" x="60" y="40" width="240" height="150" fill="' + wf + '"/>' +
+      '<rect x="60" y="182" width="240" height="8" fill="rgba(255,255,255,.55)" pointer-events="none"/><polygon points="0,254 60,184 60,190 0,260" fill="rgba(255,255,255,.4)" pointer-events="none"/><polygon points="360,254 300,184 300,190 360,260" fill="rgba(255,255,255,.4)" pointer-events="none"/>' +
+      '<g class="ds-sel" data-p="floor">' + floorSVG(S.floor) + '</g>' +
+      '<polygon points="110,190 186,190 262,292 150,292" fill="#fff" opacity=".13" pointer-events="none"/>' +
+      '<g pointer-events="none"><rect x="106" y="66" width="80" height="80" fill="url(#' + id + 'sky)" stroke="#f7f7f5" stroke-width="5"/><line x1="146" y1="66" x2="146" y2="146" stroke="#f7f7f5" stroke-width="3"/><line x1="106" y1="106" x2="186" y2="106" stroke="#f7f7f5" stroke-width="3"/>' +
+      '<rect x="212" y="78" width="32" height="40" fill="#2a3042"/><rect x="215" y="81" width="26" height="34" fill="#e2b768"/><circle cx="228" cy="96" r="8" fill="#b4483a"/><rect x="252" y="88" width="28" height="30" fill="#2a3042"/><rect x="255" y="91" width="22" height="24" fill="#cfe3d4"/><path d="M255 112 q8-14 22-6v9z" fill="#4e7d6b"/></g>' + sheer +
+      '<g class="ds-sel" data-p="curtain"><line x1="88" y1="58" x2="204" y2="58" stroke="#6b5a3a" stroke-width="3" stroke-linecap="round"/><path d="M94 60 h26 v102 q-13 7 -26 0z" fill="' + S.curtain + '"/><path d="M172 60 h26 v102 q-13 7 -26 0z" fill="' + S.curtain + '"/><path d="M100 60v100M107 60v102M113 60v100M178 60v100M185 60v102M191 60v100" stroke="rgba(0,0,0,.16)" stroke-width="1.3"/></g>';
+    if (S.rug) h += '<polygon points="96,222 284,222 316,276 64,276" fill="#a24b3a" pointer-events="none"/><polygon points="108,230 272,230 298,268 82,268" fill="none" stroke="#e8c27a" stroke-width="2.5" pointer-events="none"/><polygon points="132,238 248,238 266,260 114,260" fill="#b9604a" pointer-events="none"/>';
+    h += '<ellipse cx="248" cy="194" rx="62" ry="7" fill="rgba(0,0,0,.22)" pointer-events="none"/>' +
+      '<g class="ds-sel" data-p="sofa"><rect x="206" y="126" width="86" height="36" rx="9" fill="' + sh(S.sofa, -.14) + '"/><rect x="199" y="150" width="100" height="36" rx="10" fill="' + S.sofa + '"/><rect x="192" y="140" width="15" height="46" rx="7" fill="' + sh(S.sofa, -.08) + '"/><rect x="291" y="140" width="15" height="46" rx="7" fill="' + sh(S.sofa, -.08) + '"/><rect x="212" y="134" width="30" height="24" rx="6" fill="' + sh(S.sofa, .18) + '"/><rect x="250" y="134" width="30" height="24" rx="6" fill="' + sh(S.sofa, .12) + '"/><rect x="208" y="186" width="6" height="9" fill="#4b3b2b"/><rect x="284" y="186" width="6" height="9" fill="#4b3b2b"/></g>' +
+      '<g pointer-events="none"><ellipse cx="146" cy="224" rx="36" ry="5" fill="rgba(0,0,0,.2)"/><rect x="112" y="200" width="68" height="22" rx="4" fill="#7a5a3a"/><rect x="112" y="200" width="68" height="5" rx="2" fill="#936f48"/><rect x="118" y="222" width="5" height="10" fill="#5a402a"/><rect x="169" y="222" width="5" height="10" fill="#5a402a"/></g>';
+    if (S.plant) h += '<g pointer-events="none"><ellipse cx="330" cy="262" rx="20" ry="4" fill="rgba(0,0,0,.2)"/><path d="M322 246h20l-3 18h-14z" fill="#b9714a"/><g fill="#3f8a55"><ellipse cx="332" cy="226" rx="5" ry="16" transform="rotate(-10 332 226)"/><ellipse cx="320" cy="232" rx="5" ry="14" transform="rotate(-38 320 232)"/><ellipse cx="344" cy="232" rx="5" ry="14" transform="rotate(38 344 232)"/><ellipse cx="332" cy="238" rx="4" ry="12" fill="#56a56c"/></g></g>';
+    var yc = S.ceilKind === 'cove' ? 37 : 40;
+    if (S.light === 'chand') h += '<g transform="translate(180 ' + yc + ')" pointer-events="none"><line x1="0" y1="0" x2="0" y2="22" stroke="#8a7a3d" stroke-width="2"/><path d="M-28 42 Q-28 26 0 26 Q28 26 28 42" fill="none" stroke="#c9a53a" stroke-width="3"/><path d="M-17 42 Q-17 32 0 32 Q17 32 17 42" fill="none" stroke="#c9a53a" stroke-width="3"/><circle cx="-28" cy="44" r="4.5" fill="#ffe08a"/><circle cx="0" cy="42" r="4.5" fill="#ffe08a"/><circle cx="28" cy="44" r="4.5" fill="#ffe08a"/><circle cx="-15" cy="48" r="3.5" fill="#ffe08a"/><circle cx="15" cy="48" r="3.5" fill="#ffe08a"/></g>';
+    if (S.light === 'pendant') [140, 180, 220].forEach(function (x, i) { var d = [38, 52, 38][i]; h += '<g pointer-events="none"><line x1="' + x + '" y1="' + yc + '" x2="' + x + '" y2="' + (yc + d) + '" stroke="#444" stroke-width="1.5"/><path d="M' + (x - 13) + ' ' + (yc + d + 14) + ' q13-22 26 0z" fill="#d6a43b"/><ellipse cx="' + x + '" cy="' + (yc + d + 15) + '" rx="9" ry="2.5" fill="#fff0b8"/></g>'; });
+    if (S.light === 'ring') h += '<g pointer-events="none"><line x1="150" y1="' + yc + '" x2="158" y2="' + (yc + 14) + '" stroke="#555"/><line x1="210" y1="' + yc + '" x2="202" y2="' + (yc + 14) + '" stroke="#555"/><ellipse cx="180" cy="' + (yc + 18) + '" rx="52" ry="11" fill="none" stroke="#fff6d2" stroke-width="5"/><ellipse cx="180" cy="' + (yc + 18) + '" rx="52" ry="11" fill="none" stroke="#ffd98a" stroke-width="1.5"/></g>';
+    if (lit) h += '<rect width="360" height="300" fill="url(#' + id + 'gl)" pointer-events="none"/>';
+    return h + '<rect width="360" height="300" fill="url(#' + id + 'vg)" pointer-events="none"/></svg>';
+  }
+
+  /* ---------- state, prices ---------- */
+  var ORIG = { wall: '#e9dfcf', wallTex: 'plain', ceil: '#f4f1ea', ceilKind: 'plain', floor: 'wood', curtain: '#7a8fb8', sheer: false, light: 'none', sofa: '#6b7f6a', rug: false, plant: true };
+  var S = Object.assign({}, ORIG), cat = 'walls', looks = [], cmpOn = false, sugI = 0, uidN = 0, msgT = 0;
+  var AREA = { wall: 420, ceil: 170, floor: 170 };
+  var RATE = { wall: { plain: 18, stripe: 55, jaali: 140, slat: 190 }, ceil: { cove: 95, wood: 150, plain: 20 }, floor: { wood: 160, marble: 220, tile: 85, check: 110 } };
+  var WN = { plain: 'Wall paint', stripe: 'Wallpaper', jaali: 'Jaali wall panels', slat: 'Wooden slat panelling' };
+  var CN = { cove: 'False ceiling with cove light', wood: 'Wooden ceiling', plain: 'Ceiling paint' };
+  var FN = { wood: 'Wooden flooring', marble: 'Marble flooring', tile: 'Grey tile flooring', check: 'Chequered tile flooring' };
+  var LN = { chand: ['Chandelier', 9500], pendant: ['Pendant lights', 6500], ring: ['Ring light', 5200] };
+  var COLN = { '#e9dfcf': 'Sand', '#cfe3d4': 'Sage', '#f0c9b8': 'Blush', '#c9d6ec': 'Sky', '#f2e4a8': 'Butter', '#d9c8ea': 'Lilac', '#7a8fb8': 'Slate blue', '#c0636b': 'Rose', '#e7d8a8': 'Straw', '#4e7d6b': 'Forest', '#3a3f55': 'Midnight', '#6b7f6a': 'Moss', '#2f4b7c': 'Navy', '#b45a3c': 'Rust', '#8a8a8a': 'Grey', '#e5dccb': 'Linen' };
+  function inr(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+  function est(s) {
+    var it = [];
+    if (s.wall !== ORIG.wall || s.wallTex !== ORIG.wallTex) { var r = RATE.wall[s.wallTex]; it.push([WN[s.wallTex] + (s.wallTex === 'slat' ? '' : ', ' + (COLN[s.wall] || '')), r * AREA.wall, inr(r) + '/sq ft × ' + AREA.wall + ' sq ft']); }
+    if (s.ceilKind !== ORIG.ceilKind) { var c = RATE.ceil[s.ceilKind]; it.push([CN[s.ceilKind], c * AREA.ceil, inr(c) + '/sq ft × ' + AREA.ceil + ' sq ft']); }
+    if (s.floor !== ORIG.floor) { var f = RATE.floor[s.floor]; it.push([FN[s.floor], f * AREA.floor, inr(f) + '/sq ft × ' + AREA.floor + ' sq ft']); }
+    if (s.curtain !== ORIG.curtain) it.push(['Curtains, ' + (COLN[s.curtain] || ''), 3500, 'stitched pair, 1 window']);
+    if (s.sheer) it.push(['Sheer curtain layer', 1800, '1 window']);
+    if (s.light !== 'none') it.push([LN[s.light][0], LN[s.light][1], 'supply and fitting']);
+    if (s.sofa !== ORIG.sofa) it.push(['New sofa, ' + (COLN[s.sofa] || ''), 28000, '3 seater']);
+    if (s.rug) it.push(['Rug', 6500, '6 by 8 ft']);
+    return { items: it, total: it.reduce(function (a, x) { return a + x[1]; }, 0) };
+  }
+  function range(t) { return inr(Math.round(t * .85 / 500) * 500) + ' – ' + inr(Math.round(t * 1.15 / 500) * 500); }
+  function summary() {
+    var e = est(S), l = ['Design from NIRMAZA Design Studio (sample room, about 12 by 14 ft)'];
+    if (!e.items.length) l.push('No changes chosen yet.');
+    e.items.forEach(function (x) { l.push('- ' + x[0] + ' (' + x[2] + ')'); });
+    if (e.items.length) l.push('Indicative estimate: ' + range(e.total) + '. Please send your own quote.');
+    return l.join('\n');
+  }
+  function say(t) { var m = $('dsMsg'); m.textContent = t; clearTimeout(msgT); msgT = setTimeout(function () { m.textContent = 'The room is an illustration. Prices are indicative and real quotes come from businesses.'; }, 5000); }
+
+  /* ---------- drawing ---------- */
+  function renderStage() {
+    $('dsL0').innerHTML = room(S, 'a' + (++uidN));
+    $('dsL1').innerHTML = room(ORIG, 'o' + uidN);
+    applyCmp();
+    $('dsL0').querySelector('svg').addEventListener('click', function (e) {
+      var t = e.target.closest('[data-p]'); if (!t) return;
+      setCat({ ceil: 'ceiling', wall: 'walls', floor: 'floor', curtain: 'curtains', sofa: 'furniture' }[t.getAttribute('data-p')]);
+    });
+  }
+  function flash() {
+    var m = { ceiling: 'ceil', walls: 'wall', floor: 'floor', curtains: 'curtain', furniture: 'sofa' }[cat]; if (!m) return;
+    $('dsL0').querySelectorAll('[data-p="' + m + '"]').forEach(function (el) { (el.tagName === 'g' ? el.querySelectorAll('path,rect,polygon') : [el]).forEach(function (x) { x.classList.add('ds-pick'); }); });
+    setTimeout(function () { document.querySelectorAll('#dsL0 .ds-pick').forEach(function (x) { x.classList.remove('ds-pick'); }); }, 1400);
+  }
+  function renderEst() {
+    var e = est(S); $('dsEv').textContent = e.items.length ? range(e.total) : 'No changes yet';
+    $('dsBk').innerHTML = e.items.length ? e.items.map(function (x) { return '<div><span>' + x[0] + '<br><small>' + x[2] + '</small></span><b>' + inr(x[1]) + '</b></div>'; }).join('') + '<small>Indicative range of ±15%. Real quotes come from businesses.</small>' : '<small>Change anything in the room to see its cost here.</small>';
+    $('dsQuote').disabled = !e.items.length;
+  }
+  var CATS = [['walls', 'Walls'], ['ceiling', 'Ceiling'], ['floor', 'Floor'], ['curtains', 'Curtains'], ['lights', 'Lights'], ['furniture', 'Furniture']];
+  function renderCats() {
+    $('dsCats').innerHTML = '';
+    CATS.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', c[0] === cat); b.textContent = c[1]; b.addEventListener('click', function () { setCat(c[0]); }); $('dsCats').appendChild(b); });
+  }
+  function lab(t) { var l = document.createElement('div'); l.className = 'ds-lab'; l.textContent = t; return l; }
+  function sw(list, key) {
+    var d = document.createElement('div'); d.className = 'ds-row';
+    list.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-sw'; b.style.background = c[0]; b.setAttribute('aria-label', c[1]); b.title = c[1]; b.setAttribute('aria-pressed', S[key] === c[0]); b.addEventListener('click', function () { S[key] = c[0]; redraw(); }); d.appendChild(b); });
+    return d;
+  }
+  function chips(list, get, set) {
+    var d = document.createElement('div'); d.className = 'ds-row';
+    list.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-opt'; b.innerHTML = '<span>' + c[1] + '</span>' + (c[2] ? '<small>' + c[2] + '</small>' : ''); b.setAttribute('aria-pressed', get(c[0])); b.addEventListener('click', function () { set(c[0]); redraw(); }); d.appendChild(b); });
+    return d;
+  }
+  function renderOpts() {
+    var o = $('dsOpts'); o.innerHTML = '';
+    if (cat === 'walls') {
+      o.appendChild(lab('Colour')); o.appendChild(sw([['#e9dfcf', 'Sand'], ['#cfe3d4', 'Sage'], ['#f0c9b8', 'Blush'], ['#c9d6ec', 'Sky'], ['#f2e4a8', 'Butter'], ['#d9c8ea', 'Lilac']], 'wall'));
+      o.appendChild(lab('Finish')); o.appendChild(chips([['plain', 'Plain paint', '₹18/sq ft'], ['stripe', 'Wallpaper', '₹55/sq ft'], ['jaali', 'Jaali panel', '₹140/sq ft'], ['slat', 'Wood slats', '₹190/sq ft']], function (k) { return S.wallTex === k; }, function (k) { S.wallTex = k; }));
+    } else if (cat === 'ceiling') {
+      o.appendChild(lab('Ceiling design')); o.appendChild(chips([['plain', 'Plain', '₹20/sq ft'], ['cove', 'False ceiling, cove light', '₹95/sq ft'], ['wood', 'Wooden', '₹150/sq ft']], function (k) { return S.ceilKind === k; }, function (k) { S.ceilKind = k; }));
+    } else if (cat === 'floor') {
+      o.appendChild(lab('Flooring')); o.appendChild(chips([['wood', 'Wood', '₹160/sq ft'], ['marble', 'Marble', '₹220/sq ft'], ['tile', 'Grey tile', '₹85/sq ft'], ['check', 'Chequered tile', '₹110/sq ft']], function (k) { return S.floor === k; }, function (k) { S.floor = k; }));
+    } else if (cat === 'curtains') {
+      o.appendChild(lab('Curtain colour')); o.appendChild(sw([['#7a8fb8', 'Slate blue'], ['#c0636b', 'Rose'], ['#e7d8a8', 'Straw'], ['#4e7d6b', 'Forest'], ['#3a3f55', 'Midnight']], 'curtain'));
+      o.appendChild(chips([['sheer', 'Add a sheer layer', '₹1,800']], function () { return S.sheer; }, function () { S.sheer = !S.sheer; }));
+    } else if (cat === 'lights') {
+      o.appendChild(lab('Ceiling light')); o.appendChild(chips([['none', 'None'], ['chand', 'Chandelier', '₹9,500'], ['pendant', 'Pendants', '₹6,500'], ['ring', 'Ring light', '₹5,200']], function (k) { return S.light === k; }, function (k) { S.light = k; }));
+    } else {
+      o.appendChild(lab('Sofa colour')); o.appendChild(sw([['#6b7f6a', 'Moss'], ['#2f4b7c', 'Navy'], ['#b45a3c', 'Rust'], ['#8a8a8a', 'Grey'], ['#e5dccb', 'Linen']], 'sofa'));
+      o.appendChild(chips([['rug', 'Rug', '₹6,500'], ['plant', 'Plant', '₹1,200']], function (k) { return S[k]; }, function (k) { S[k] = !S[k]; }));
+    }
+  }
+  function renderLooks() {
+    var lk = $('dsLk'); lk.innerHTML = '';
+    for (var i = 0; i < 3; i++) {
+      if (looks[i]) { (function (l, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-look'; b.setAttribute('aria-label', 'Open saved look ' + (i + 1)); b.innerHTML = '<div class="th">' + room(l.s, 't' + (++uidN)) + '</div><b>Look ' + (i + 1) + ' · ' + (l.t ? inr(l.t) : 'Original') + '</b>'; b.addEventListener('click', function () { S = Object.assign({}, l.s); redraw(); }); lk.appendChild(b); })(looks[i], i); }
+      else { var e = document.createElement('div'); e.className = 'ds-look empty'; e.textContent = i === 0 ? 'Save a look to compare' : 'Empty'; lk.appendChild(e); }
+    }
+  }
+  function applyCmp() {
+    $('dsL1').hidden = !cmpOn; $('dsDv').hidden = !cmpOn; $('dsCw').hidden = !cmpOn; $('dsBd2').hidden = !cmpOn;
+    $('dsCm').setAttribute('aria-pressed', cmpOn); $('dsCm').textContent = cmpOn ? 'Hide compare' : 'Compare';
+    var p = +$('dsCmp').value; $('dsL1').style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)'; $('dsDv').style.left = 'calc(' + p + '% - 1.5px)';
+  }
+  function redraw(nf) { renderStage(); renderOpts(); renderEst(); if (nf !== true) flash(); }
+  function setCat(c) { cat = c; renderCats(); renderOpts(); flash(); }
+
+  /* ---------- buttons ---------- */
+  $('dsCmp').addEventListener('input', applyCmp);
+  $('dsCm').addEventListener('click', function () { cmpOn = !cmpOn; applyCmp(); });
+  $('dsRs').addEventListener('click', function () { S = Object.assign({}, ORIG); redraw(); });
+  $('dsEb').addEventListener('click', function () { var h = $('dsBk').hidden; $('dsBk').hidden = !h; this.setAttribute('aria-expanded', h); if (h) $('dsBk').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $('dsSv').addEventListener('click', function () { looks.unshift({ s: Object.assign({}, S), t: est(S).total }); looks = looks.slice(0, 3); renderLooks(); say('Look saved. You can keep up to three.'); });
+  var SUG = [
+    { wall: '#f0c9b8', wallTex: 'jaali', ceil: '#f7ead2', ceilKind: 'cove', floor: 'marble', curtain: '#c0636b', sheer: true, light: 'chand', sofa: '#b45a3c', rug: true },
+    { wall: '#c9d6ec', wallTex: 'plain', ceil: '#ffffff', ceilKind: 'cove', floor: 'tile', curtain: '#3a3f55', sheer: false, light: 'ring', sofa: '#2f4b7c', rug: false },
+    { wall: '#e9dfcf', wallTex: 'slat', ceil: '#f4f1ea', ceilKind: 'wood', floor: 'wood', curtain: '#4e7d6b', sheer: true, light: 'pendant', sofa: '#e5dccb', rug: true }
+  ];
+  $('dsSug').addEventListener('click', function () { S = Object.assign({}, ORIG, SUG[sugI++ % SUG.length]); redraw(); say('A ready-made look. Change anything you like.'); });
+
+  function savePicture() {
+    var e = est(S), svg = room(S, 'p' + (++uidN)), img = new Image(), url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    img.onload = function () {
+      var W = 1080, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H + 90; var x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, W, H + 90); x.drawImage(img, 0, 0, W, H);
+      x.fillStyle = '#0f1b3d'; x.fillRect(0, H, W, 90);
+      x.fillStyle = '#fff'; x.font = '700 30px sans-serif'; x.fillText('NIRMAZA Design Studio', 28, H + 40);
+      x.font = '500 24px sans-serif'; x.fillStyle = '#c8d3ea'; x.fillText(e.items.length ? 'Indicative estimate ' + range(e.total) : 'Sample room', 28, H + 72);
+      URL.revokeObjectURL(url);
+      try {
+        c.toBlob(function (b) { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'nirmaza-design.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); say('Picture saved to your downloads.'); }, 'image/png');
+      } catch (er) { say('Could not save the picture on this device.'); }
+    };
+    img.onerror = function () { say('Could not save the picture on this device.'); };
+    img.src = url;
+  }
+  $('dsPic').addEventListener('click', savePicture);
+
+  if (BIZ) {
+    $('dsQuote').hidden = true; $('dsPaint').hidden = true; $('dsCopy').hidden = false;
+    $('dsCopy').addEventListener('click', function () {
+      var t = summary();
+      function fb() { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); say('Design list copied.'); } catch (e) { say('Could not copy on this device.'); } ta.remove(); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { say('Design list copied.'); }, fb); else fb();
+    });
+  } else {
+    $('dsQuote').addEventListener('click', function () {
+      if (!est(S).items.length) return;
+      try { sessionStorage.setItem('nz_studio_summary', summary()); } catch (e) {}
+      location.href = 'quote.html?from=studio';
+    });
+  }
+
+  renderCats(); redraw(true); renderLooks();
+})();
+</script>
+</body>
+</html>
