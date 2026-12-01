@@ -1044,5 +1044,8 @@ window.NZ_HI={
 "© 2026 NIRMAZA Business. All rights reserved.": "© 2026 NIRMAZA बिज़नेस। सर्वाधिकार सुरक्षित।",
 "© 2026 NIRMAZA. All rights reserved.": "© 2026 NIRMAZA। सर्वाधिकार सुरक्षित।",
 "🎨 Theme": "🎨 थीम",
-"🛒 My Cart": "🛒 मेरा कार्ट"
+"🛒 My Cart": "🛒 मेरा कार्ट",
+"Swipe to browse · tap the centre card to open": "ब्राउज़ करने के लिए स्वाइप करें · खोलने के लिए बीच के कार्ड पर टैप करें",
+"Previous service": "पिछली सेवा",
+"Next service": "अगली सेवा"
 };
