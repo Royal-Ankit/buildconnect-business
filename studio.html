@@ -58,6 +58,13 @@
   .ds-look .th svg { width: 100%; height: auto; display: block; margin-top: -6%; }
   .ds-look b { display: block; font-size: 11.5px; padding: 5px 7px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .ds-look.empty { display: grid; place-items: center; min-height: 72px; color: var(--muted); font-size: 12px; border-style: dashed; cursor: default; text-align: center; padding: 6px; }
+  .ds-modes { display: flex; gap: 6px; margin-top: 12px; }
+  .ds-modes button { font: inherit; font-weight: 700; font-size: 14px; border: 1px solid var(--line); background: #fff; color: var(--text); padding: 9px 16px; border-radius: 99px; cursor: pointer; }
+  .ds-modes button[aria-selected="true"] { background: var(--dark); color: #fff; border-color: var(--dark); }
+  .ds-3d { grid-column: 1 / -1; }
+  .ds-3d iframe { width: 100%; height: min(78vh, 760px); min-height: 560px; border: 1px solid var(--line); border-radius: 20px; background: #f4f1ec; display: block; }
+  .ds.m3 { display: block; } .ds.m3 > * { margin-bottom: 16px; }
+  .ds.m3 .ds-stage, .ds.m3 .ds-ctl, .ds.m3 .ds-looks, .ds.m3 .ds-break { display: none; }
   [data-m] { cursor: grab; touch-action: none; } [data-m]:active { cursor: grabbing; }
   .ds-pick { stroke: #16a34a; stroke-width: 3; stroke-dasharray: 7 5; animation: dsants 1s linear infinite; }
   @keyframes dsants { to { stroke-dashoffset: -24; } }
@@ -72,6 +79,7 @@
   <div class="ds-head">
     <h1>Design Studio</h1>
     <p>Try colours, ceilings, floors, lights and furniture in a sample room and watch the estimate change.</p>
+    <div class="ds-modes" role="tablist" aria-label="Studio view"><button type="button" role="tab" id="dsM2" aria-selected="true">Room Designer</button><button type="button" role="tab" id="dsM3" aria-selected="false">3D Room</button></div>
   </div>
 
   <section class="ds-stage" aria-label="Room preview">
@@ -105,6 +113,8 @@
     <p class="ds-note" id="dsMsg" role="status">The room is an illustration. Prices are indicative and real quotes come from businesses.</p>
     <p class="ds-note" id="dsPaint">Want to try colours on your own wall photo? Use the <a href="paint-visualizer.html">Virtual Wall Painter</a>.</p>
   </section>
+
+  <section class="ds-3d" id="ds3d" hidden aria-label="3D room"><iframe id="ds3f" title="3D Room" loading="lazy" allow="fullscreen"></iframe></section>
 
   <section class="ds-looks" aria-label="Saved looks">
     <div class="ds-lab">Saved looks</div>
@@ -400,6 +410,13 @@
     });
   }
 
+  function setMode(m3) {
+    document.querySelector('main.ds').classList.toggle('m3', m3); $('ds3d').hidden = !m3;
+    $('dsM2').setAttribute('aria-selected', !m3); $('dsM3').setAttribute('aria-selected', m3);
+    if (m3 && !$('ds3f').getAttribute('src')) $('ds3f').setAttribute('src', 'room3d.html?embed=1');
+  }
+  $('dsM2').addEventListener('click', function () { setMode(false); }); $('dsM3').addEventListener('click', function () { setMode(true); });
+  if (/[?&]mode=3d/.test(location.search)) setMode(true);
   renderCats(); redraw(true); renderLooks();
 })();
 </script>
