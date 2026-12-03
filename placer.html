@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NIRMAZA: add things to your room</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e785a"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><script src="apps.js"></script><script src="theme.js"></script><script src="nz-ui.js"></script><script src="nz-hi.js"></script><script src="nz-i18n.js"></script><script>window.NZ_APP="business"</script><script src="nz-menu.js"></script>
+<style>
+:root{
+  --ink:#10292b; --paper:#eceff0; --card:#ffffff; --line:#c9d2d4; --muted:#51656a;
+  --teal:#0f5c5c; --teal-ink:#ffffff; --accent:#e0a100; --warn-bg:#fff3cf; --warn-ink:#4a3600;
+  --err:#a3261a;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#e7eeee; --paper:#0d1819; --card:#14262a; --line:#2b4247; --muted:#9db3b6;
+    --teal:#3fb3a8; --teal-ink:#06201f; --warn-bg:#3b2f08; --warn-ink:#ffe7a3; --err:#ff8c7e; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#e7eeee; --paper:#0d1819; --card:#14262a; --line:#2b4247; --muted:#9db3b6;
+  --teal:#3fb3a8; --teal-ink:#06201f; --warn-bg:#3b2f08; --warn-ink:#ffe7a3; --err:#ff8c7e; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none !important}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;overflow-x:hidden;min-height:100%;background:var(--paper);color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari","Noto Sans",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:1.55rem;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+.lede{margin:0 0 12px;color:var(--muted);max-width:60ch}
+.banner{background:var(--warn-bg);color:var(--warn-ink);border-left:4px solid var(--accent);padding:8px 12px;margin:0 0 12px;border-radius:4px;font-size:.92rem}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"stage ctl"}
+.stagecol{grid-area:stage;min-width:0}
+.ctl{grid-area:ctl;min-width:0;display:grid;gap:12px;align-content:start}
+@media (min-width:861px){.stagecol{position:sticky;top:12px;align-self:start}}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "ctl"}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;min-height:180px;display:grid;place-items:center}
+#view{display:block;width:100%;height:auto;touch-action:pan-y;outline-offset:-3px}
+#view:focus-visible{outline:3px solid var(--accent)}
+#view[hidden]{display:none}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.pad{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+fieldset{margin:0;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:12px 14px 14px;min-width:0}
+fieldset:disabled{opacity:.55}
+legend{font-weight:650;padding:0 6px}
+.row{display:grid;grid-template-columns:minmax(0,8.5rem) minmax(0,1fr) 3.2rem;gap:8px;align-items:center;margin:8px 0}
+.row output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+label{font-size:.95rem}
+input[type=range]{width:100%;min-width:0;accent-color:var(--teal)}
+button,.btn{font:inherit;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.primary,.btn.primary{background:var(--teal);color:var(--teal-ink);border-color:var(--teal);font-weight:600}
+button[aria-pressed="true"]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+button:focus-visible,input:focus-visible,.btn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.btn input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.btn{display:inline-flex;align-items:center;position:relative}
+.status{min-height:1.4em;margin:6px 0 0;font-size:.92rem;color:var(--muted)}
+.status.err{color:var(--err)}
+.cutwrap{margin-top:8px;border:1px solid var(--line);border-radius:4px;overflow:hidden;
+  background:conic-gradient(#d7dcdd 25%,#f3f5f5 0 50%,#d7dcdd 0 75%,#f3f5f5 0) 0 0/16px 16px}
+#prev{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;touch-action:auto}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.lines{list-style:none;margin:8px 0;padding:0}
+.lines li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line);font-size:.93rem}
+.range{font-size:1.35rem;font-weight:700;margin:6px 0 2px}
+.fine{font-size:.85rem;color:var(--muted);margin:4px 0}
+input[type=text]{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;min-width:0}
+@media all{:fullscreen .wrap{max-width:none}:fullscreen body{overflow:auto}}
+select{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;min-width:0}
+.qtybox{display:flex;gap:6px;align-items:center}.qtybox button{min-width:44px;min-height:44px;font-size:1.2rem}.qtybox input{width:4rem;text-align:center}
+.chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+textarea{width:100%;min-height:120px;font:.85rem/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+</style>
+<style>html.embed #nzMb,html.embed #nzTheme,html.embed .nz-top{display:none!important}</style><script>if(/[?&]embed=1/.test(location.search))document.documentElement.className+=" embed"</script>
+</head>
+<body>
+<div class="wrap">
+  <button type="button" id="lang" style="float:right" aria-label="Language">हिंदी</button>
+  <h1>Add things to your room</h1>
+  <p class="lede">Add a photo of your room, then up to 10 item photos: a sofa, fan, window, almirah or anything else. Each item is cut out, you drag it into place, and you get an indicative price.</p>
+  <div id="exBanner" class="banner" role="note" hidden>Example rates, not real prices. The owner must replace them before this goes live.</div>
+
+  <div class="grid">
+    <div class="stagecol">
+      <div class="stage">
+        <canvas id="view" tabindex="0" hidden aria-label="Your room with your items. Use the arrow keys to move the selected item."></canvas>
+        <div id="empty" class="empty">Add a room photo to begin.</div>
+      </div>
+      <div class="pad">
+        <label class="btn"><input type="checkbox" id="moveOn" style="position:static;opacity:1;width:20px;height:20px;margin-right:8px"> Move item by dragging</label>
+        <button type="button" id="nU" aria-label="Move item up">↑</button>
+        <button type="button" id="nD" aria-label="Move item down">↓</button>
+        <button type="button" id="nL" aria-label="Move item left">←</button>
+        <button type="button" id="nR" aria-label="Move item right">→</button>
+        <button type="button" id="zout" aria-label="Zoom out">Zoom −</button><button type="button" id="zin" aria-label="Zoom in">Zoom +</button><button type="button" id="zreset">Reset view</button>
+      </div>
+      <p class="fine" id="posRead" aria-live="polite">&nbsp;</p>
+      <p class="fine">Scroll or pinch to zoom, drag empty space to pan, drag the orange square on the selected item to resize it.</p>
+    </div>
+
+    <div class="ctl">
+      <fieldset id="fsPhotos">
+        <legend>Your photos</legend>
+        <div class="seg">
+          <label class="btn primary">Room photo<input type="file" id="roomFile" accept="image/*"></label>
+          <label class="btn primary">Add item photos<input type="file" id="itemFiles" accept="image/*" multiple></label>
+        </div>
+        <p class="fine">Works best with a product photo of ONE item on a plain background. A photo of a styled room keeps everything in it. Up to 10 items. Photos stay on your phone and are never uploaded.</p>
+        <p class="status" id="photoMsg" role="status"></p>
+      </fieldset>
+
+      <fieldset id="fsRoom">
+        <legend>Room size and screen</legend>
+        <div class="row" style="grid-template-columns:minmax(0,8.5rem) minmax(0,1fr)"><label for="dl">Length (ft)</label><input type="text" id="dl" inputmode="decimal" placeholder="14" maxlength="6"></div>
+        <div class="row" style="grid-template-columns:minmax(0,8.5rem) minmax(0,1fr)"><label for="dw">Width (ft)</label><input type="text" id="dw" inputmode="decimal" placeholder="12" maxlength="6"></div>
+        <div class="row" style="grid-template-columns:minmax(0,8.5rem) minmax(0,1fr)"><label for="dh">Height (ft)</label><input type="text" id="dh" inputmode="decimal" placeholder="10" maxlength="6"></div>
+        <div class="seg"><button type="button" class="primary" id="arrange">Arrange items to scale</button><button type="button" id="full">Full screen</button></div>
+        <p class="fine">Width is the wall you face in the photo. Items are sized by their real width and placed against that wall; drag to adjust. If you leave the size empty, a typical 14 x 12 x 10 ft room is assumed.</p>
+      </fieldset>
+
+      <fieldset id="fsItems" disabled>
+        <legend>Your items</legend>
+        <div class="seg" id="chips" role="group" aria-label="Items in the room"></div>
+        <div class="row" style="grid-template-columns:minmax(0,8.5rem) minmax(0,1fr)"><label for="itype">What is it?</label><select id="itype"></select></div>
+        <div class="row" id="labelRow" hidden style="grid-template-columns:minmax(0,8.5rem) minmax(0,1fr)"><label for="label">Name of the item</label><input type="text" id="label" maxlength="40" autocomplete="off" placeholder="e.g. Cooler"></div>
+        <div class="row" style="grid-template-columns:minmax(0,8.5rem) minmax(0,1fr)"><label for="qty">How many?</label><div class="qtybox"><button type="button" id="qminus" aria-label="One fewer">−</button><input type="text" id="qty" inputmode="numeric" autocomplete="off" maxlength="2" value="1"><button type="button" id="qplus" aria-label="One more">+</button></div></div>
+        <label class="fine" style="display:block;margin:4px 0"><input type="checkbox" id="inc" checked> Count this item in the estimate</label>
+        <div class="seg"><button type="button" id="remove">Remove this item</button><button type="button" id="undo" disabled>Undo</button></div>
+      </fieldset>
+
+      <fieldset id="fsCut" disabled>
+        <legend>Clean the item cut-out</legend>
+        <div class="row"><label for="tol">Background removal</label><input type="range" id="tol" min="4" max="40" value="14"><output id="tolO">14</output></div>
+        <div class="seg" role="group" aria-label="Touch-up brush">
+          <button type="button" data-brush="off" aria-pressed="true">Brush off</button>
+          <button type="button" data-brush="erase" aria-pressed="false">Erase</button>
+          <button type="button" data-brush="restore" aria-pressed="false">Restore</button>
+          <button type="button" id="redo">Start again</button>
+        </div>
+        <div class="row"><label for="brushSize">Brush size</label><input type="range" id="brushSize" min="4" max="40" value="14"><output id="brushO">14</output></div>
+        <div class="cutwrap"><canvas id="prev" aria-label="Item cut-out preview"></canvas></div>
+        <p class="fine">Checkerboard means removed. Use Erase for leftover background and Restore for parts that were cut away by mistake.</p>
+        <p class="status" id="cutMsg" role="status"></p>
+      </fieldset>
+
+      <fieldset id="fsPlace" disabled>
+        <legend>Place it</legend>
+        <div class="row"><label for="size">Size</label><input type="range" id="size" min="15" max="100" value="45"><output id="sizeO">45</output></div>
+        <div class="row"><label for="rot">Tilt</label><input type="range" id="rot" min="-15" max="15" value="0"><output id="rotO">0</output></div>
+        <div class="row"><label for="turn">Turn (looks 3D)</label><input type="range" id="turn" min="-50" max="50" value="0"><output id="turnO">0</output></div>
+        <div class="row" id="shadowRow"><label for="shadow">Floor shadow</label><input type="range" id="shadow" min="0" max="100" value="60"><output id="shadowO">60</output></div>
+        <div class="row"><label for="light">Brightness</label><input type="range" id="light" min="60" max="140" value="100"><output id="lightO">100</output></div>
+        <label class="fine" style="display:block;margin:4px 0"><input type="checkbox" id="depth" checked> Make floor items bigger as I drag them toward me</label>
+        <div class="seg">
+          <button type="button" id="flip" aria-pressed="false">Flip left/right</button>
+          <button type="button" id="auto">Match room light</button>
+          <button type="button" id="back">Put back</button>
+        </div>
+        <p class="fine">Size and perspective are approximate. Pick an item photo taken from a similar angle to your room photo.</p>
+      </fieldset>
+
+      <fieldset id="fsEst" disabled>
+        <legend>Estimate and save</legend>
+        <label for="price">Price of ONE selected item in ₹, if you know it (optional)</label>
+        <input type="text" id="price" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="e.g. 45000">
+        <p class="fine">A price you type is treated as final, GST included. It is not changed or widened. The total for this item is the price times how many.</p>
+        <p class="status" id="priceMsg" role="status"></p>
+        <label class="fine" style="display:block;margin:4px 0"><input type="checkbox" id="gstOn" checked> Add GST to the estimated items. Untick if your painter or shop does not charge GST.</label>
+        <div aria-live="polite">
+          <div class="range" id="range">Add both photos to see an estimate.</div>
+          <ul class="lines" id="lines"></ul>
+        </div>
+        <p class="fine" id="basis">Compared with your room today, without these items.</p>
+        <p class="fine" id="disc"></p>
+        <div class="seg">
+          <button type="button" class="primary" id="save">Save picture</button>
+          <button type="button" id="copy">Copy design list</button>
+        </div>
+        <textarea id="summary" readonly hidden aria-label="Design list for businesses"></textarea>
+        <p class="status" id="saveMsg" role="status"></p>
+        <p class="fine">Send the saved picture to the business on WhatsApp so they can see your room.</p>
+      </fieldset>
+    </div>
+  </div>
+</div>
+
+<script>
+// NIRMAZA Design Studio: the ONLY file the owner edits to change prices.
+// All numbers are in rupees. "mat" = material, "lab" = labour. Per-sq-ft rates unless noted.
+// While _isExample is true the Studio shows a visible "Example rates" banner on screen,
+// in the saved PNG and in the text sent to businesses. Set it to false only after the
+// rates below have been replaced with real local (UP) rates.
+var NZ_RATES = {
+  _isExample: true,
+  _updated: '2026-12-01',
+  gstPct: 18,          // shown as a separate line; set 0 to hide
+  spread: 0.20,        // range shown = total -20% / +20%
+  roundTo: 500,
+  areas: { wall: 420, ceil: 170, floor: 170 },   // sq ft, used until the user enters room size
+  wall:  { plain:{mat:7,lab:11}, wallpaper:{mat:38,lab:17}, jaali:{mat:105,lab:35}, slat:{mat:140,lab:50} },
+  ceil:  { plain:{mat:8,lab:12}, cove:{mat:55,lab:40}, wood:{mat:105,lab:45} },
+  floor: { wood:{mat:120,lab:40}, marble:{mat:160,lab:60}, tile:{mat:55,lab:30}, chequered:{mat:75,lab:35} },
+  prepWall:     { mat:3, lab:4 },        // primer + putty, charged whenever walls are repainted
+  removalFloor: { mat:0, lab:25 },       // lifting the old floor
+  items: {                                // things the customer adds from photos; installation included
+    sofa:    { mat:26000, lab:2000 }, fan:     { mat:2800,  lab:1200 }, window:  { mat:12000, lab:3500 },
+    almirah: { mat:22000, lab:2000 }, table:   { mat:9000,  lab:500 },  bed:     { mat:24000, lab:2000 },
+    tvunit:  { mat:14000, lab:1500 }, picture: { mat:1500,  lab:300 },  planter: { mat:1800,  lab:0 }            // 'other' has no rate: customer types a price
+  },
+  flat: {                                 // per item, not per sq ft
+    curtains:        { mat:2800, lab:700 },   // a colour change means a new set
+    sheer:           { mat:1500, lab:300 },
+    sofaReupholster: { mat:6500, lab:3000 },  // a colour change means reupholstering
+    sofaNew:         { mat:26000, lab:2000 }, // a new sofa, delivered; the customer can type their own price instead
+    rug:             { mat:6500, lab:0 },
+    plant:           { mat:800,  lab:0 },
+    chandelier:      { mat:8000, lab:1500 },
+    pendants:        { mat:5500, lab:1000 },
+    ring:            { mat:4500, lab:700 },
+    electricalPoint: { mat:300,  lab:1200 },  // wiring a new light point
+    lightRemoval:    { mat:0,    lab:500 },
+    mobilisation:    { mat:0,    lab:1000 }   // transport + site visit, charged once if any work exists
+  }
+};
+if (typeof module !== 'undefined') module.exports = NZ_RATES;
+
+</script>
+<script>
+// NIRMAZA Design Studio: the single estimate function used by BOTH the sample room and photo mode.
+// Pure function, no DOM. The build step inlines this file into the page.
+// The estimate is the cost of CHANGING the current room (ORIG), not of building it from scratch.
+// Customer-typed prices are FINAL prices (taken as GST included): no GST, no mobilisation and no +/- range is added to them.
+var NZ_EST = (function () {
+  'use strict';
+  var MAX_PRICE = 10000000, MAX_AREA = 5000, MAX_QTY = 99;      // sanity caps: Rs 1 crore, 5000 sq ft
+  function inr(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }   // Rs 1,50,000
+  function step(n, s, dir) { var f = n / s; return (dir === 'down' ? Math.floor(f) : dir === 'up' ? Math.ceil(f) : Math.round(f)) * s; }
+  // Reads a typed price such as "45,000", "Rs 45000.50" or " 7000 ". Returns 0 if there is no usable number.
+  function parsePrice(s) {
+    if (typeof s === 'number') return isFinite(s) && s > 0 ? Math.min(Math.round(s), MAX_PRICE) : 0;
+    var m = String(s == null ? '' : s).replace(/[,\s₹]|rs\.?/gi, '').match(/^\d+(\.\d+)?/);
+    return m ? Math.min(Math.round(parseFloat(m[0])), MAX_PRICE) : 0;
+  }
+  function cleanPrice(p) { return parsePrice(p); }
+  // Quantity is a whole number from 1 to MAX_QTY. Anything else (0, negative, 2.5, text, NaN) becomes 1; bigger numbers are capped.
+  function parseQty(q) { var n = Math.floor(Number(q)); return isFinite(n) && n >= 1 ? Math.min(n, MAX_QTY) : 1; }
+  function blank(R, extra) {      // every return has the same fields, so callers never hit undefined
+    var o = { needsInput: false, empty: true, lines: [], subtotal: 0, gst: 0, total: 0, low: 0, high: 0, isExample: !!R._isExample, needsPrice: [], reason: '' };
+    for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+
+  function est(S, ORIG, R, o) {
+    o = o || {};
+    var A = {}, k;
+    for (k in R.areas) A[k] = (isFinite(o.areas && o.areas[k]) && o.areas[k] > 0 && o.areas[k] <= MAX_AREA) ? o.areas[k] : R.areas[k];
+    var lines = [], needs = [];
+    function add(key, label, rate, qty, fixed) {
+      if (!rate) throw new Error('No rate for "' + label + '" (' + key + '). Add it to rates.js.');
+      qty = qty == null ? 1 : qty;
+      var mat = Math.round(rate.mat * qty), lab = Math.round(rate.lab * qty);
+      if (mat + lab > 0) lines.push({ key: key, label: label, mat: mat, lab: lab, total: mat + lab, fixed: !!fixed });
+    }
+    function finish() {
+      var sub = 0, fixed = 0, i;
+      for (i = 0; i < lines.length; i++) { sub += lines[i].total; if (lines[i].fixed) fixed += lines[i].total; }
+      var vary = sub - fixed;
+      if (vary > 0) { add('mobilisation', 'Transport and site visit', R.flat.mobilisation); var m = R.flat.mobilisation.mat + R.flat.mobilisation.lab; sub += m; vary += m; }
+      var pct = o.gst === false ? 0 : R.gstPct, gst = Math.round(vary * pct / 100), total = sub + gst, varTotal = vary + gst;
+      var low = 0, high = 0;
+      if (sub > 0) {
+        if (varTotal === 0) { low = high = fixed; }       // only typed prices: show exactly what was typed
+        else { low = step(fixed + varTotal * (1 - R.spread), R.roundTo, 'down'); high = step(fixed + varTotal * (1 + R.spread), R.roundTo, 'up'); }
+      }
+      return blank(R, { empty: sub === 0, lines: lines, subtotal: sub, gst: gst, total: total, low: low, high: high, needsPrice: needs, gstPct: pct, fixedTotal: fixed });
+    }
+
+    // Photo mode: wall paint only, sized by what the user entered. No size, no price.
+    if (S.photoWalls) {
+      var painted = S.photoWalls.filter(function (w) { return w.painted; }), area = 0, j;
+      if (!painted.length) return finish();
+      for (j = 0; j < painted.length; j++) {
+        var a = painted[j].area;
+        if (!(a > 0) || !isFinite(a)) return blank(R, { needsInput: true, reason: 'area' });
+        if (a > MAX_AREA) return blank(R, { needsInput: true, reason: 'area-too-big' });
+        area += a;
+      }
+      if (area > MAX_AREA) return blank(R, { needsInput: true, reason: 'area-too-big' });
+      add('paint', 'Wall paint (' + area + ' sq ft)', R.wall.plain, area);
+      add('prep', 'Wall preparation and primer', R.prepWall, area);
+      return finish();
+    }
+
+    // Sample room
+    var acc = S.accent && S.accent.colour ? Math.min(S.accent.area || Math.round(A.wall * 0.25), A.wall) : 0;
+    var main = A.wall - acc;
+    if (S.wallTex !== ORIG.wallTex || S.wall !== ORIG.wall) {
+      add('wall', 'Walls: ' + S.wallTex, R.wall[S.wallTex], main);
+      add('prep', 'Wall preparation and primer', R.prepWall, main);
+    }
+    if (acc) {
+      var at = S.accent.tex || 'plain';
+      add('accent', 'Accent wall: ' + at, R.wall[at], acc);
+      add('prepAcc', 'Accent wall preparation', R.prepWall, acc);
+    }
+    if (S.ceilKind !== ORIG.ceilKind || S.ceil !== ORIG.ceil) add('ceil', 'Ceiling: ' + S.ceilKind, R.ceil[S.ceilKind], A.ceil);
+    if (S.floor !== ORIG.floor) {
+      add('floor', 'Floor: ' + S.floor, R.floor[S.floor], A.floor);
+      add('floorRemoval', 'Removing old floor', R.removalFloor, A.floor);
+    }
+    if (S.curtain !== ORIG.curtain) add('curtains', 'New curtains', R.flat.curtains);
+    if (S.sheer && !ORIG.sheer) add('sheer', 'Sheer curtains', R.flat.sheer);
+    if (S.light !== ORIG.light) {
+      if (S.light !== 'none') { add('light', 'Light: ' + S.light, R.flat[S.light === 'ring light' ? 'ring' : S.light]); add('lightWiring', 'Wiring for new light', R.flat.electricalPoint); }
+      if (ORIG.light !== 'none') add('lightRemoval', 'Removing old light', R.flat.lightRemoval);
+    }
+    if (S.sofaNew) {
+      var sp = cleanPrice(S.sofaPrice);
+      if (sp > 0) add('sofaNew', 'Sofa (your price)', { mat: sp, lab: 0 }, 1, true);
+      else add('sofaNew', 'New sofa, delivered', R.flat.sofaNew);
+    } else if (S.sofa !== ORIG.sofa) add('sofa', 'Reupholster sofa', R.flat.sofaReupholster);
+    if (S.rug && !ORIG.rug) add('rug', 'Rug', R.flat.rug);
+    if (S.plant && !ORIG.plant) add('plant', 'Plant', R.flat.plant);
+    (S.items || []).forEach(function (it, i) {
+      if (it.include === false) return;      // shopping-list-only item the customer left out of the budget
+      var rate = R.items && R.items[it.type], label = it.label || it.type, p = cleanPrice(it.price), q = parseQty(it.qty);
+      var shown = q > 1 ? label + ' \u00D7 ' + q : label;       // "Fan × 3"
+      if (p > 0) add('item' + i, shown + ' (your price)', { mat: p, lab: 0 }, q, true);   // line = quantity x unit price, final
+      else if (rate) add('item' + i, shown, rate, q); else needs.push(label);
+    });
+    // Removing the plant or the rug is free and produces no line.
+    return finish();
+  }
+  var api = { est: est, inr: inr, parsePrice: parsePrice, parseQty: parseQty, MAX_PRICE: MAX_PRICE, MAX_AREA: MAX_AREA, MAX_QTY: MAX_QTY };
+  if (typeof module !== 'undefined') module.exports = api;
+  return api;
+})();
+
+</script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var ACCENT = '#e0a100';
+var LANG = 'en';
+try { LANG = localStorage.getItem('nz_lang') === 'hi' ? 'hi' : 'en'; } catch (e) {}
+var HI = {
+  'Add things to your room': 'अपने कमरे में चीज़ें जोड़ें',
+  'Add a photo of your room, then up to 10 item photos: a sofa, fan, window, almirah or anything else. Each item is cut out, you drag it into place, and you get an indicative price.': 'अपने कमरे की फ़ोटो जोड़ें, फिर 10 तक सामान की फ़ोटो: सोफ़ा, पंखा, खिड़की, अलमारी या कुछ भी। हर सामान कट-आउट होता है, आप उसे सही जगह खींचकर रखते हैं, और आपको अनुमानित कीमत मिलती है।',
+  'Example rates, not real prices. The owner must replace them before this goes live.': 'उदाहरण दरें, असली कीमतें नहीं। लाइव करने से पहले मालिक को इन्हें बदलना होगा।',
+  'Add a room photo to begin.': 'शुरू करने के लिए कमरे की फ़ोटो जोड़ें।',
+  'Move item by dragging': 'सामान को खींचकर हिलाएँ',
+  'Zoom −': 'ज़ूम −', 'Zoom +': 'ज़ूम +', 'Reset view': 'व्यू रीसेट करें',
+  'Scroll or pinch to zoom, drag empty space to pan, drag the orange square on the selected item to resize it.': 'ज़ूम के लिए स्क्रॉल या पिंच करें, खाली जगह खींचकर खिसकाएँ, और चुने हुए सामान का आकार बदलने के लिए नारंगी चौकोर को खींचें।',
+  'Your photos': 'आपकी फ़ोटो', 'Room size and screen': 'कमरे का आकार और स्क्रीन', 'Your items': 'आपका सामान',
+  'Clean the item cut-out': 'सामान का कट-आउट ठीक करें', 'Place it': 'इसे रखें', 'Estimate and save': 'अनुमान और सेव',
+  'Room photo': 'कमरे की फ़ोटो', 'Add item photos': 'सामान की फ़ोटो जोड़ें',
+  'Works best with a product photo of ONE item on a plain background. A photo of a styled room keeps everything in it. Up to 10 items. Photos stay on your phone and are never uploaded.': 'सादे बैकग्राउंड पर सिर्फ़ एक सामान की फ़ोटो सबसे अच्छी चलती है। सजे हुए कमरे की फ़ोटो में सब कुछ साथ आ जाता है। 10 तक सामान। फ़ोटो आपके फ़ोन में ही रहती हैं, कभी अपलोड नहीं होतीं।',
+  'Length (ft)': 'लंबाई (फ़ीट)', 'Width (ft)': 'चौड़ाई (फ़ीट)', 'Height (ft)': 'ऊँचाई (फ़ीट)',
+  'Arrange items to scale': 'सामान को नाप के हिसाब से लगाएँ', 'Full screen': 'फ़ुल स्क्रीन',
+  'Width is the wall you face in the photo. Items are sized by their real width and placed against that wall; drag to adjust. If you leave the size empty, a typical 14 x 12 x 10 ft room is assumed.': 'चौड़ाई वह दीवार है जो फ़ोटो में सामने दिखती है। सामान अपनी असली चौड़ाई के हिसाब से उसी दीवार के सामने लगता है; ठीक करने के लिए खींचें। नाप खाली छोड़ने पर 14 x 12 x 10 फ़ीट का सामान्य कमरा माना जाता है।',
+  'What is it?': 'यह क्या है?', 'How many?': 'कितने?', 'Count this item in the estimate': 'इस सामान को अनुमान में गिनें', 'Name of the item': 'सामान का नाम', 'Remove this item': 'यह सामान हटाएँ', 'Undo': 'पीछे जाएँ',
+  'Background removal': 'बैकग्राउंड हटाना', 'Brush off': 'ब्रश बंद', 'Erase': 'मिटाएँ', 'Restore': 'वापस लाएँ', 'Start again': 'फिर से शुरू करें', 'Brush size': 'ब्रश का आकार',
+  'Checkerboard means removed. Use Erase for leftover background and Restore for parts that were cut away by mistake.': 'चेकर वाला हिस्सा हट चुका है। बचा हुआ बैकग्राउंड मिटाने के लिए Erase और गलती से कटे हिस्से के लिए Restore इस्तेमाल करें।',
+  'Size': 'आकार', 'Tilt': 'झुकाव', 'Turn (looks 3D)': 'घुमाव (3D जैसा)', 'Floor shadow': 'फ़र्श की छाया', 'Brightness': 'चमक',
+  'Make floor items bigger as I drag them toward me': 'फ़र्श का सामान मेरी ओर खींचने पर बड़ा हो',
+  'Flip left/right': 'दाएँ-बाएँ पलटें', 'Match room light': 'कमरे की रोशनी से मिलाएँ', 'Put back': 'वापस रखें',
+  'Size and perspective are approximate. Pick an item photo taken from a similar angle to your room photo.': 'आकार और नज़रिया अंदाज़े से हैं। कमरे की फ़ोटो जैसे कोण से ली गई सामान की फ़ोटो चुनें।',
+  'Price of ONE selected item in ₹, if you know it (optional)': 'चुने हुए सामान की कीमत ₹ में, अगर पता हो (ज़रूरी नहीं)',
+  'A price you type is treated as final, GST included. It is not changed or widened. The total for this item is the price times how many.': 'आपकी लिखी कीमत अंतिम मानी जाती है, GST सहित। उसमें कुछ जोड़ा या बढ़ाया नहीं जाता। इस सामान का कुल = कीमत × कितने',
+  '(not counted)': '(गिनती में नहीं)', ', {q} each': ', प्रति नग {q}', ', not counted in the estimate': ', अनुमान में नहीं गिना', 'Add GST to the estimated items. Untick if your painter or shop does not charge GST.': 'अनुमानित सामान पर GST जोड़ें। अगर आपका पेंटर या दुकानदार GST नहीं लेता तो टिक हटा दें।',
+  'Compared with your room today, without these items.': 'आपके कमरे की आज की हालत से तुलना, इन सामानों के बिना।',
+  'Save picture': 'फ़ोटो सेव करें', 'Copy design list': 'डिज़ाइन सूची कॉपी करें',
+  'Send the saved picture to the business on WhatsApp so they can see your room.': 'सेव की हुई फ़ोटो व्यापारी को WhatsApp पर भेजें ताकि वे आपका कमरा देख सकें।',
+  'Indicative estimate only, not a quote. Actual price depends on site visit, materials and the business you choose.': 'सिर्फ़ अनुमान है, कोटेशन नहीं। असली कीमत साइट विज़िट, सामान और आपके चुने व्यापारी पर निर्भर करती है।',
+  'This picture is a visual preview. Sofa size and perspective are approximate.': 'यह फ़ोटो सिर्फ़ झलक है। सामान का आकार और नज़रिया अंदाज़े से हैं।',
+  'EXAMPLE RATES, not real prices.': 'उदाहरण दरें, असली कीमतें नहीं।',
+  'Sofa': 'सोफ़ा', 'Almirah': 'अलमारी', 'Table': 'मेज़', 'Bed': 'बिस्तर', 'TV unit': 'टीवी यूनिट', 'Plant pot': 'गमला', 'Window': 'खिड़की', 'Picture': 'तस्वीर', 'Ceiling fan': 'छत का पंखा', 'Other (type a price)': 'दूसरा (कीमत लिखें)', 'Other': 'दूसरा',
+  'That photo is larger than 15 MB. Please take a smaller photo or a screenshot of it.': 'वह फ़ोटो 15 MB से बड़ी है। कृपया छोटी फ़ोटो लें या उसका स्क्रीनशॉट लें।',
+  'This phone photo format (HEIC) can’t be opened here. Take the photo again as JPEG, or open it and use Share, then Save as JPEG.': 'फ़ोन की यह फ़ोटो (HEIC) यहाँ नहीं खुलती। फ़ोटो JPEG में फिर से लें, या उसे खोलकर Share फिर Save as JPEG करें।',
+  'We couldn’t open that file. Please choose a JPEG or PNG photo.': 'वह फ़ाइल नहीं खुल सकी। कृपया JPEG या PNG फ़ोटो चुनें।',
+  'Room photo added.': 'कमरे की फ़ोटो जुड़ गई।', 'Add the room photo first.': 'पहले कमरे की फ़ोटो जोड़ें।',
+  'You can add up to {n} items. Extra photos were skipped.': 'आप {n} तक सामान जोड़ सकते हैं। बाकी फ़ोटो छोड़ दी गईं।',
+  '{n} item photo added ({a} of {b}).': '{n} सामान की फ़ोटो जुड़ी ({a}/{b})।', '{n} item photos added ({a} of {b}).': '{n} सामान की फ़ोटो जुड़ीं ({a}/{b})।',
+  'We could not tell what item {n} is. Please choose it under “What is it?”. Until then it needs a price you type.': 'हम पहचान नहीं सके कि सामान {n} क्या है। कृपया “यह क्या है?” में चुनें। तब तक उसकी कीमत आपको लिखनी होगी।',
+  'Nothing is left of the item. Lower “Background removal” or tap Start again.': 'सामान का कुछ नहीं बचा। “बैकग्राउंड हटाना” कम करें या फिर से शुरू करें दबाएँ।',
+  'Cut-out made, but a lot of the photo was kept. If this photo shows a whole room with other furniture, those items are included too. A photo of one sofa on a plain background works best.': 'कट-आउट बन गया, लेकिन फ़ोटो का बहुत हिस्सा रह गया। अगर फ़ोटो में पूरा कमरा और दूसरा फ़र्नीचर है तो वह भी साथ आएगा। सादे बैकग्राउंड पर एक सामान की फ़ोटो सबसे अच्छी है।',
+  'Cut-out ready. Touch up with the brush if needed.': 'कट-आउट तैयार है। ज़रूरत हो तो ब्रश से ठीक करें।',
+  'Selected item position: {x}% across, {y}% down.': 'चुने हुए सामान की जगह: {x}% दाएँ, {y}% नीचे।',
+  'Add the room photo and at least one item to see an estimate.': 'अनुमान देखने के लिए कमरे की फ़ोटो और कम से कम एक सामान जोड़ें।',
+  'Type a price to see an estimate': 'अनुमान देखने के लिए कीमत लिखें', 'No changes yet': 'अभी कोई बदलाव नहीं',
+  '{a} to {b}': '{a} से {b}', 'GST at {p}%': 'GST {p}%', 'type a price': 'कीमत लिखें',
+  'Could not create the picture on this device.': 'इस डिवाइस पर फ़ोटो नहीं बन सकी।', 'Picture saved as nirmaza-design.png.': 'फ़ोटो nirmaza-design.png नाम से सेव हो गई।',
+  'Design list copied.': 'डिज़ाइन सूची कॉपी हो गई।', 'Copy it from the box below.': 'इसे नीचे के बॉक्स से कॉपी करें।',
+  'Items arranged for a {l} x {w} x {h} ft room.': 'सामान {l} x {w} x {h} फ़ीट के कमरे के हिसाब से लगाया गया।',
+  'Full screen is not available in this browser. Use the browser menu instead.': 'इस ब्राउज़र में फ़ुल स्क्रीन उपलब्ध नहीं है। ब्राउज़र मेन्यू इस्तेमाल करें।',
+  '(your price)': '(आपकी कीमत)', 'Transport and site visit': 'ट्रांसपोर्ट और साइट विज़िट',
+  'Undone.': 'पीछे गए।', 'Nothing to undo.': 'पीछे जाने को कुछ नहीं।',
+  'The price was too large, so Rs {max} was used.': 'कीमत बहुत बड़ी थी, इसलिए ₹{max} लिया गया।',
+  'That does not look like a price. Type numbers only, for example 45000.': 'यह कीमत जैसी नहीं लगती। सिर्फ़ अंक लिखें, जैसे 45000।',
+  'NIRMAZA design list': 'NIRMAZA डिज़ाइन सूची', 'Items the customer wants placed or installed:': 'ग्राहक जो सामान लगवाना चाहता है:',
+  'Room: {l} x {w} x {h} ft (length x width x height)': 'कमरा: {l} x {w} x {h} फ़ीट (लंबाई x चौड़ाई x ऊँचाई)',
+  'Room size: not given by the customer. A typical {l} x {w} x {h} ft room is assumed.': 'कमरे का नाप: ग्राहक ने नहीं दिया। {l} x {w} x {h} फ़ीट का सामान्य कमरा माना गया है।',
+  ', customer’s own price {p}': ', ग्राहक की अपनी कीमत {p}',
+  'Estimate: {a} to {b} including GST': 'अनुमान: {a} से {b}, GST सहित', 'Estimate: {a} to {b}, GST not added': 'अनुमान: {a} से {b}, GST जोड़ा नहीं गया',
+  'Estimate: {a} (the customer’s own price, final)': 'अनुमान: {a} (ग्राहक की अपनी कीमत, अंतिम)',
+  'Room photo: not attached. The customer can send the saved picture on WhatsApp.': 'कमरे की फ़ोटो: जुड़ी नहीं है। ग्राहक सेव की हुई फ़ोटो WhatsApp पर भेज सकता है।',
+  'Date: {d}': 'तारीख: {d}',
+  'NIRMAZA room preview, {d}': 'NIRMAZA कमरे की झलक, {d}', 'No estimate yet': 'अभी कोई अनुमान नहीं',
+  'Estimate for your items: {a} to {b} (including GST)': 'आपके सामान का अनुमान: {a} से {b} (GST सहित)',
+  'Estimate for your items: {a} to {b} (GST not added)': 'आपके सामान का अनुमान: {a} से {b} (GST जोड़ा नहीं गया)'
+};
+function t(s, p) {
+  var r = (LANG === 'hi' && HI[s]) || s, k;
+  if (p) for (k in p) r = r.split('{' + k + '}').join(p[k]);
+  return r;
+}
+var DISCLAIMER = 'Indicative estimate only, not a quote. Actual price depends on site visit, materials and the business you choose.';
+var PREVIEW_NOTE = 'This picture is a visual preview. Sofa size and perspective are approximate.';
+var EXAMPLE_NOTE = 'EXAMPLE RATES, not real prices.';
+var LIM = (navigator.hardwareConcurrency || 4) <= 4 ? 0.8 : 1;
+var MAXROOM = Math.round(900 * LIM), MAXSOFA = Math.round(480 * LIM), MAXBYTES = 15 * 1024 * 1024;   /* 480 px per item keeps 10 items small enough for cheap phones */
+var DEF = { dl: 14, dw: 12, dh: 10 }, NZ = NZ_EST;
+var ORIG = { wall:'#e9dfcf', wallTex:'plain', accent:null, ceil:'#f4f1ea', ceilKind:'plain', floor:'wood',
+  curtain:'#7a8fb8', sheer:false, light:'none', sofa:'#6b7f6a', rug:false, plant:true, pos:{} };
+var MSG = {
+  big: 'That photo is larger than 15 MB. Please take a smaller photo or a screenshot of it.',
+  heic: 'This phone photo format (HEIC) can’t be opened here. Take the photo again as JPEG, or open it and use Share, then Save as JPEG.',
+  decode: 'We couldn’t open that file. Please choose a JPEG or PNG photo.'
+};
+
+var cv = $('view'), ctx = cv.getContext('2d'), prev = $('prev');
+var ITEM_TYPES = [
+  { key: 'sofa', label: 'Sofa', kind: 'floor', size: 45, ft: 7 }, { key: 'almirah', label: 'Almirah', kind: 'floor', size: 20, ft: 3.2 },
+  { key: 'table', label: 'Table', kind: 'floor', size: 25, ft: 3.5 }, { key: 'bed', label: 'Bed', kind: 'floor', size: 50, ft: 6 },
+  { key: 'tvunit', label: 'TV unit', kind: 'floor', size: 30, ft: 4.5 }, { key: 'planter', label: 'Plant pot', kind: 'floor', size: 8, ft: 1.3 },
+  { key: 'window', label: 'Window', kind: 'wall', size: 22, ft: 4 }, { key: 'picture', label: 'Picture', kind: 'wall', size: 12, ft: 2 },
+  { key: 'fan', label: 'Ceiling fan', kind: 'ceiling', size: 14, ft: 4.2 },
+  { key: 'other', label: 'Other (type a price)', kind: 'floor', size: 25, ft: 2.5 }];
+var MAXITEMS = 10, KIND_Y = { floor: 0.72, wall: 0.38, ceiling: 0.1 };
+var room = null, sofa = null, brush = 'off', selected = false, dirty = false, lastEst = null;
+var Z = { s: 1, x: 0, y: 0 }, HORIZON = 0.44, items = [], active = -1, P = { x: 0, y: 0, wPct: 45, rot: 0, flip: false, shadow: 60, light: 100 };
+function tinfo(k) { return ITEM_TYPES.filter(function (t) { return t.key === k; })[0] || ITEM_TYPES[0]; }
+function place(it, i) { var t = tinfo(it.type); it.P = { x: room.w * (0.25 + 0.5 * ((i * 0.37) % 1)), y: room.h * KIND_Y[t.kind], wPct: t.size, rot: 0, turn: 0, flip: false, shadow: t.kind === 'floor' ? 60 : 0, light: 100 }; }
+var WORDS = { fan: ['fan', 'ceilingfan'], window: ['window'], almirah: ['almirah', 'almiraha', 'almira', 'wardrobe', 'cupboard'], planter: ['pot', 'plant', 'planter', 'flower', 'flowerpot'],
+  sofa: ['sofa', 'couch'], bed: ['bed'], table: ['table'], tvunit: ['tv', 'tvunit'], picture: ['picture', 'frame', 'painting'] };
+function guessType(name) {   /* whole words only, so "fantasy" is not a fan and "spotless" is not a pot */
+  var tok = String(name).toLowerCase().replace(/\.[a-z0-9]+$/, '').split(/[^a-z]+/), k, i;
+  for (k in WORDS) for (i = 0; i < tok.length; i++) if (WORDS[k].indexOf(tok[i]) >= 0) return k;
+  return '';
+}
+function qtyOf(it) { return NZ.parseQty(it.qty); }
+function itemLabel(it) { var base = tinfo(it.type).label.replace(/ \(.*/, ''); return it.type === 'other' && it.name ? it.name : t(base); }
+var tsel = $('itype'); ITEM_TYPES.forEach(function (t) { var o = document.createElement('option'); o.value = t.key; o.textContent = t.label; tsel.appendChild(o); });
+
+function inr(n) { return NZ_EST.inr(n); }
+function say(id, text, err, params) { var e = $(id); e.textContent = text ? t(text, params) : ''; e.classList.toggle('err', !!err); }
+
+/* ---------- loading ---------- */
+async function loadCanvas(file, max) {
+  if (file.size > MAXBYTES) throw new Error('big');
+  if (/heic|heif/i.test((file.type || '') + ' ' + (file.name || ''))) throw new Error('heic');
+  var bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) { throw new Error('decode'); }
+  var s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(bmp.width * s)); c.height = Math.max(1, Math.round(bmp.height * s));
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  if (bmp.close) bmp.close();
+  return c;
+}
+function fail(e) { say('photoMsg', MSG[e.message] || MSG.decode, true); }
+
+$('roomFile').addEventListener('change', async function (e) {
+  var f = e.target.files[0]; if (!f) return;
+  try {
+    var c = await loadCanvas(f, MAXROOM);
+    room = { c: c, w: c.width, h: c.height };
+    cv.width = room.w; cv.height = room.h; Z = { s: 1, x: 0, y: 0 }; cv.hidden = false; $('empty').hidden = true;
+    say('photoMsg', 'Room photo added.');
+    resetPlacement(); updateEnable(); render(); refreshEstimate();
+  } catch (err) { fail(err); }
+  e.target.value = '';
+});
+$('itemFiles').addEventListener('change', async function (e) {
+  var files = Array.prototype.slice.call(e.target.files); e.target.value = '';
+  if (!room) { say('photoMsg', 'Add the room photo first.', true); return; }
+  var left = MAXITEMS - items.length, added = 0, err = null, skipped = files.length > left, unknown = [];
+  if (files.length) pushUndo();
+  files = files.slice(0, left);
+  for (var k = 0; k < files.length; k++) {
+    try {
+      var c = await loadCanvas(files[k], MAXSOFA), w = c.width, h = c.height, id = c.getContext('2d').getImageData(0, 0, w, h), nm = files[k].name || '';
+      var gt = guessType(nm); if (!gt) unknown.push(items.length + 1);
+      var it = { type: gt || 'other', name: '',
+                 c: c, w: w, h: h, px: id.data, lab: toLab(id.data, w * h), auto: null, manual: new Uint8Array(w * h), cut: null, adj: null, price: 0 };
+      items.push(it); place(it, items.length - 1); selectItem(items.length - 1); autoCut(); refreshSofa(); added++;
+    } catch (ex) { err = ex; }
+  }
+  if (err) fail(err); else if (skipped) say('photoMsg', 'You can add up to {n} items. Extra photos were skipped.', true, { n: MAXITEMS });
+  else if (unknown.length) say('photoMsg', 'We could not tell what item {n} is. Please choose it under “What is it?”. Until then it needs a price you type.', true, { n: unknown.join(', ') });
+  else if (added) say('photoMsg', added > 1 ? '{n} item photos added ({a} of {b}).' : '{n} item photo added ({a} of {b}).', false, { n: added, a: items.length, b: MAXITEMS });
+  updateEnable(); render(); refreshEstimate();
+});
+function selectItem(i) {
+  active = i; sofa = items[i] || null; if (sofa) P = sofa.P; selected = false;
+  if (sofa) { $('itype').value = sofa.type; $('price').value = sofa.price || ''; $('label').value = sofa.name || ''; $('qty').value = qtyOf(sofa); $('inc').checked = sofa.inc !== false; $('labelRow').hidden = sofa.type !== 'other'; $('priceMsg').textContent = ''; $('size').value = P.wPct; $('rot').value = P.rot; $('shadow').value = P.shadow; $('light').value = P.light; $('turn').value = P.turn || 0; $('flip').setAttribute('aria-pressed', String(P.flip)); syncOut(); }
+  buildChips();
+}
+function buildChips() {
+  var box = $('chips'); box.textContent = '';
+  items.forEach(function (it, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = (i + 1) + '. ' + itemLabel(it) + (qtyOf(it) > 1 ? ' ×' + qtyOf(it) : '') + (it.inc === false ? ' ' + t('(not counted)') : ''); b.setAttribute('aria-pressed', String(i === active));
+    b.onclick = function () { selectItem(i); updateEnable(); render(); }; box.appendChild(b); });
+}
+var undoStack = [];
+function snap() { return { active: active, list: items.map(function (it) { return { it: it, type: it.type, price: it.price, name: it.name, qty: it.qty, inc: it.inc, P: JSON.parse(JSON.stringify(it.P)) }; }) }; }
+function pushUndo() { undoStack.push(snap()); if (undoStack.length > 20) undoStack.shift(); $('undo').disabled = false; }
+function undo() {
+  var s = undoStack.pop(); if (!s) { say('photoMsg', 'Nothing to undo.'); return; }
+  items = s.list.map(function (e) { e.it.type = e.type; e.it.price = e.price; e.it.name = e.name; e.it.qty = e.qty; e.it.inc = e.inc; e.it.P = e.P; return e.it; });
+  $('undo').disabled = !undoStack.length;
+  if (items.length) selectItem(Math.max(0, Math.min(s.active, items.length - 1))); else { active = -1; sofa = null; buildChips(); }
+  updateEnable(); render(); refreshEstimate(); say('photoMsg', 'Undone.');
+}
+$('undo').addEventListener('click', undo);
+window.addEventListener('beforeunload', function (e) { if (items.length) { e.preventDefault(); e.returnValue = ''; } });   /* photos are never saved, so warn before a refresh loses the work */
+function updateEnable() {
+  var any = items.length > 0, ok = !!(room && any && sofa && sofa.cut);
+  $('fsItems').disabled = !any; $('fsCut').disabled = !any; $('fsPlace').disabled = !ok; $('fsEst').disabled = !any;
+  $('shadowRow').hidden = !sofa || tinfo(sofa.type).kind !== 'floor';
+}
+function resetPlacement() { items.forEach(place); if (items.length) selectItem(Math.max(0, active)); }
+tsel.addEventListener('change', function () { if (!sofa) return; pushUndo(); sofa.type = tsel.value; place(sofa, active); selectItem(active); updateEnable(); render(); refreshEstimate(); });
+$('remove').addEventListener('click', function () { if (active < 0) return; pushUndo(); items.splice(active, 1); if (items.length) selectItem(Math.min(active, items.length - 1)); else { active = -1; sofa = null; buildChips(); } updateEnable(); render(); refreshEstimate(); });
+
+/* ---------- colour and cut-out ---------- */
+var LIN = new Float32Array(256);
+(function () { for (var i = 0; i < 256; i++) { var c = i / 255; LIN[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); } })();
+function f(t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; }
+function toLab(d, n) {
+  var o = new Float32Array(n * 3);
+  for (var i = 0, j = 0; i < n; i++, j += 3) {
+    var r = LIN[d[i * 4]], g = LIN[d[i * 4 + 1]], b = LIN[d[i * 4 + 2]];
+    var x = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047), y = f(r * 0.2126 + g * 0.7152 + b * 0.0722), z = f((r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883);
+    o[j] = 116 * y - 16; o[j + 1] = 500 * (x - y); o[j + 2] = 200 * (y - z);
+  }
+  return o;
+}
+function autoCut() {
+  var w = sofa.w, h = sofa.h, lab = sofa.lab, n = w * h, tol = +$('tol').value, i, x, y;
+  var border = [];
+  for (x = 0; x < w; x++) { border.push(x, (h - 1) * w + x); }
+  for (y = 1; y < h - 1; y++) { border.push(y * w, y * w + w - 1); }
+  function d2(p, q) { return Math.hypot(lab[p * 3] - lab[q * 3], lab[p * 3 + 1] - lab[q * 3 + 1], lab[p * 3 + 2] - lab[q * 3 + 2]); }
+  var bg = new Uint8Array(n), seed = new Int32Array(n), st = new Int32Array(n), sp = 0;
+  for (i = 0; i < border.length; i++) { var p0 = border[i]; if (!bg[p0]) { bg[p0] = 1; seed[p0] = p0; st[sp++] = p0; } }
+  function tryPx(from, j) {
+    if (bg[j]) return;
+    var sd = seed[from], dr = d2(j, sd);   /* compared with the border colour this region grew from */
+    if (dr < tol || (dr < tol * 2.2 && d2(from, j) < tol * 0.22)) { bg[j] = 1; seed[j] = sd; st[sp++] = j; }
+  }
+  while (sp) {
+    var p = st[--sp], px = p % w, py = (p / w) | 0;
+    if (px > 0) tryPx(p, p - 1); if (px < w - 1) tryPx(p, p + 1);
+    if (py > 0) tryPx(p, p - w); if (py < h - 1) tryPx(p, p + w);
+  }
+  var fg = new Uint8Array(n); for (i = 0; i < n; i++) fg[i] = bg[i] ? 0 : 255;
+  sofa.auto = keepLargest(fg, w, h);
+}
+function keepLargest(a, w, h) {
+  var n = w * h, seen = new Uint8Array(n), st = new Int32Array(n), best = null, s;
+  for (s = 0; s < n; s++) {
+    if (!a[s] || seen[s]) continue;
+    var sp = 0, comp = []; st[sp++] = s; seen[s] = 1;
+    while (sp) {
+      var p = st[--sp], x = p % w, y = (p / w) | 0; comp.push(p);
+      if (x > 0 && a[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; st[sp++] = p - 1; }
+      if (x < w - 1 && a[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; st[sp++] = p + 1; }
+      if (y > 0 && a[p - w] && !seen[p - w]) { seen[p - w] = 1; st[sp++] = p - w; }
+      if (y < h - 1 && a[p + w] && !seen[p + w]) { seen[p + w] = 1; st[sp++] = p + w; }
+    }
+    if (!best || comp.length > best.length) best = comp;
+  }
+  var out = new Uint8Array(n); if (best) for (var k = 0; k < best.length; k++) out[best[k]] = 255;
+  return out;
+}
+function finalAlpha() {
+  var w = sofa.w, h = sofa.h, n = w * h, i, x, y, m = new Uint8Array(n), e = new Uint8Array(n);
+  for (i = 0; i < n; i++) { var mv = sofa.manual[i]; m[i] = mv === 1 ? 0 : mv === 2 ? 255 : sofa.auto[i]; }
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    i = y * w + x; var v = m[i];
+    if (v) { if (x > 0 && m[i - 1] < v) v = m[i - 1]; if (x < w - 1 && m[i + 1] < v) v = m[i + 1];
+             if (y > 0 && m[i - w] < v) v = m[i - w]; if (y < h - 1 && m[i + w] < v) v = m[i + w]; }
+    e[i] = v;
+  }
+  var out = new Uint8ClampedArray(n);
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    var s = 0, c = 0;
+    for (var dy = -1; dy <= 1; dy++) { var yy = y + dy; if (yy < 0 || yy >= h) continue;
+      for (var dx = -1; dx <= 1; dx++) { var xx = x + dx; if (xx < 0 || xx >= w) continue; s += e[yy * w + xx]; c++; } }
+    out[y * w + x] = s / c;
+  }
+  return out;
+}
+function refreshSofa() {
+  var w = sofa.w, h = sofa.h, a = finalAlpha(), n = w * h, i;
+  var img = new ImageData(w, h);
+  for (i = 0; i < n; i++) { img.data[i * 4] = sofa.px[i * 4]; img.data[i * 4 + 1] = sofa.px[i * 4 + 1]; img.data[i * 4 + 2] = sofa.px[i * 4 + 2]; img.data[i * 4 + 3] = a[i]; }
+  prev.width = w; prev.height = h; prev.getContext('2d').putImageData(img, 0, 0);
+  var x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) if (a[y * w + x] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0 || (x1 - x0) < 8 || (y1 - y0) < 8) {
+    sofa.cut = null; say('cutMsg', 'Nothing is left of the item. Lower “Background removal” or tap Start again.', true);
+  } else {
+    var cw = x1 - x0 + 1, ch = y1 - y0 + 1, cut = document.createElement('canvas'); cut.width = cw; cut.height = ch;
+    cut.getContext('2d').drawImage(prev, x0, y0, cw, ch, 0, 0, cw, ch);
+    sofa.cut = cut;
+    var kept = 0; for (i = 0; i < n; i++) if (a[i] > 127) kept++;
+    if (kept / n > 0.38) say('cutMsg', 'Cut-out made, but a lot of the photo was kept. If this photo shows a whole room with other furniture, those items are included too. A photo of one sofa on a plain background works best.', true);
+    else say('cutMsg', 'Cut-out ready. Touch up with the brush if needed.');
+    refreshAdj();
+  }
+  updateEnable(); render(); refreshEstimate();
+}
+function refreshAdj() {
+  var c = sofa.cut; if (!c) return;
+  var adj = sofa.adj || (sofa.adj = document.createElement('canvas')); adj.width = c.width; adj.height = c.height;
+  var g = adj.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(c, 0, 0);
+  var id = g.getImageData(0, 0, c.width, c.height), d = id.data, k = P.light / 100;
+  for (var i = 0; i < d.length; i += 4) { d[i] = Math.min(255, d[i] * k); d[i + 1] = Math.min(255, d[i + 1] * k); d[i + 2] = Math.min(255, d[i + 2] * k); }
+  g.putImageData(id, 0, 0);
+}
+function markDirty() { if (dirty) return; dirty = true; requestAnimationFrame(function () { dirty = false; if (sofa) refreshSofa(); }); }
+
+$('tol').addEventListener('input', function () { $('tolO').textContent = this.value; if (sofa) { autoCut(); markDirty(); } });
+$('redo').addEventListener('click', function () { if (!sofa) return; sofa.manual.fill(0); autoCut(); markDirty(); });
+document.querySelectorAll('[data-brush]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    brush = b.getAttribute('data-brush');
+    document.querySelectorAll('[data-brush]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+    prev.style.touchAction = brush === 'off' ? 'auto' : 'none'; prev.style.cursor = brush === 'off' ? '' : 'crosshair';
+  });
+});
+$('brushSize').addEventListener('input', function () { $('brushO').textContent = this.value; });
+var brushing = false;
+function paint(e) {
+  var r = prev.getBoundingClientRect(), s = sofa.w / r.width, cx = (e.clientX - r.left) * s, cy = (e.clientY - r.top) * s;
+  var rad = +$('brushSize').value, v = brush === 'erase' ? 1 : 2, w = sofa.w, h = sofa.h;
+  for (var y = Math.max(0, Math.floor(cy - rad)); y <= Math.min(h - 1, Math.ceil(cy + rad)); y++)
+    for (var x = Math.max(0, Math.floor(cx - rad)); x <= Math.min(w - 1, Math.ceil(cx + rad)); x++)
+      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= rad * rad) sofa.manual[y * w + x] = v;
+  markDirty();
+}
+prev.addEventListener('pointerdown', function (e) { if (!sofa || brush === 'off') return; prev.setPointerCapture(e.pointerId); brushing = true; paint(e); e.preventDefault(); });
+prev.addEventListener('pointermove', function (e) { if (brushing) paint(e); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) { prev.addEventListener(t, function () { brushing = false; }); });
+
+/* ---------- drawing the room ---------- */
+function geom(it) { it = it || sofa; var sw = room.w * it.P.wPct / 100, c = it.adj; return { sw: sw, sh: sw * c.height / c.width }; }
+var KO = { wall: 0, ceiling: 1, floor: 2 };
+function order() { return items.filter(function (it) { return it.cut && it.adj; }).sort(function (a, b) { return (KO[tinfo(a.type).kind] - KO[tinfo(b.type).kind]) || (a.P.y - b.P.y); }); }
+function drawItem(g, it, ui) {
+  var p = it.P, q = geom(it), sw = q.sw, sh = q.sh;
+  if (p.shadow > 0) {
+    var rx = sw * 0.52, ry = sh * 0.1, k = p.shadow / 100;
+    g.save(); g.translate(p.x, p.y + sh * 0.46); g.scale(1, ry / rx);
+    var gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+    gr.addColorStop(0, 'rgba(0,0,0,' + (0.5 * k) + ')'); gr.addColorStop(0.6, 'rgba(0,0,0,' + (0.22 * k) + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
+    var rx2 = sw * 0.46, ry2 = sh * 0.025;   /* tight contact shadow where the item touches the floor */
+    g.save(); g.translate(p.x, p.y + sh * 0.495); g.scale(1, ry2 / rx2);
+    var g2 = g.createRadialGradient(0, 0, 0, 0, 0, rx2); g2.addColorStop(0, 'rgba(0,0,0,' + (0.6 * k) + ')'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = g2; g.beginPath(); g.arc(0, 0, rx2, 0, Math.PI * 2); g.fill(); g.restore();
+  }
+  g.save(); g.translate(p.x, p.y); g.rotate(p.rot * Math.PI / 180); if (p.turn) g.transform(Math.cos(p.turn * Math.PI / 180), Math.sin(p.turn * Math.PI / 180) * 0.2, 0, 1, 0, 0); if (p.flip) g.scale(-1, 1);
+  g.drawImage(it.adj, -sw / 2, -sh / 2, sw, sh); g.restore();
+  if (ui && selected && it === sofa) {
+    g.save(); g.translate(p.x, p.y); g.rotate(p.rot * Math.PI / 180); g.setLineDash([8, 6]);
+    g.lineWidth = Math.max(2, room.w / 300) / Z.s; g.strokeStyle = ACCENT; g.strokeRect(-sw / 2, -sh / 2, sw, sh);
+    var hh = 14 * room.w / cv.clientWidth / Z.s; g.setLineDash([]); g.fillStyle = ACCENT; g.fillRect(sw / 2 - hh / 2, sh / 2 - hh / 2, hh, hh); g.restore();
+  }
+}
+function drawScene(g, ui) { g.drawImage(room.c, 0, 0); order().forEach(function (it) { drawItem(g, it, ui); }); }
+function render() {
+  if (!room) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(Z.s, 0, 0, Z.s, Z.x, Z.y);
+  drawScene(ctx, true); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (sofa && sofa.cut) $('posRead').textContent = t('Selected item position: {x}% across, {y}% down.', { x: Math.round(P.x / room.w * 100), y: Math.round(P.y / room.h * 100) });
+  else $('posRead').innerHTML = '&nbsp;';
+}
+function clampP() {
+  if (!room || !sofa || !sofa.cut) return;
+  var q = geom(), ex = q.sw / 2, ey = q.sh / 2;   /* keeps at least 40% of the item inside the photo */
+  P.x = Math.min(room.w + ex * 0.2, Math.max(-ex * 0.2, P.x));
+  P.y = Math.min(room.h + ey * 0.2, Math.max(-ey * 0.2, P.y));
+}
+
+/* ---------- moving the sofa ---------- */
+function hitIndex(p) {
+  var list = order().reverse();
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i], q = geom(it), a = -it.P.rot * Math.PI / 180, dx = p.x - it.P.x, dy = p.y - it.P.y;
+    var lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+    if (Math.abs(lx) <= q.sw / 2 && Math.abs(ly) <= q.sh / 2) return items.indexOf(it);
+  }
+  return -1;
+}
+var drag = null, pan = null, pinch = null, pts = {}, moveBox = $('moveOn');
+moveBox.checked = window.matchMedia('(pointer:fine)').matches;
+function syncTouch() { cv.style.touchAction = moveBox.checked ? 'none' : 'pan-y'; }
+moveBox.addEventListener('change', syncTouch); syncTouch();
+function toCanvas(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * room.w / r.width, y: (e.clientY - r.top) * room.h / r.height }; }
+function toRoom(e) { var c = toCanvas(e); return { x: (c.x - Z.x) / Z.s, y: (c.y - Z.y) / Z.s }; }
+function clampView() { Z.s = Math.max(1, Math.min(4, Z.s)); Z.x = Math.min(0, Math.max(room.w * (1 - Z.s), Z.x)); Z.y = Math.min(0, Math.max(room.h * (1 - Z.s), Z.y)); }
+function zoomAt(cx, cy, f) { var s0 = Z.s; Z.s = Math.max(1, Math.min(4, Z.s * f)); var k = Z.s / s0; Z.x = cx - (cx - Z.x) * k; Z.y = cy - (cy - Z.y) * k; clampView(); render(); }
+$('zin').onclick = function () { if (room) zoomAt(room.w / 2, room.h / 2, 1.3); };
+$('zout').onclick = function () { if (room) zoomAt(room.w / 2, room.h / 2, 1 / 1.3); };
+$('zreset').onclick = function () { Z = { s: 1, x: 0, y: 0 }; if (room) render(); };
+cv.addEventListener('wheel', function (e) { if (!room) return; e.preventDefault(); var c = toCanvas(e); zoomAt(c.x, c.y, e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+function handleHit(p) {
+  var q = geom(), a = -P.rot * Math.PI / 180, dx = p.x - P.x, dy = p.y - P.y, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a), h = 18 * room.w / cv.clientWidth / Z.s;
+  return Math.abs(lx - q.sw / 2) <= h && Math.abs(ly - q.sh / 2) <= h;
+}
+cv.addEventListener('pointerdown', function (e) {
+  if (!room) return;
+  pts[e.pointerId] = toCanvas(e);
+  var ids = Object.keys(pts);
+  if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: Z.s }; drag = null; pan = null; return; }
+  var p = toRoom(e);
+  if (sofa && sofa.cut && selected && handleHit(p)) { pushUndo(); drag = { id: e.pointerId, mode: 'size', d0: Math.hypot(p.x - P.x, p.y - P.y) || 1, w0: P.wPct }; cv.setPointerCapture(e.pointerId); return; }
+  var k = hitIndex(p), on = k >= 0;
+  if (on && k !== active) { selectItem(k); updateEnable(); } selected = on; render();
+  if (on && moveBox.checked) { drag = { id: e.pointerId, ox: P.x - p.x, oy: P.y - p.y, sx: e.clientX, sy: e.clientY, go: false }; cv.setPointerCapture(e.pointerId); }
+  else if (!on && Z.s > 1 && moveBox.checked) { var c = toCanvas(e); pan = { id: e.pointerId, cx: c.x, cy: c.y, x0: Z.x, y0: Z.y }; cv.setPointerCapture(e.pointerId); }
+});
+cv.addEventListener('pointermove', function (e) {
+  if (!room) return;
+  if (pts[e.pointerId]) pts[e.pointerId] = toCanvas(e);
+  if (pinch) { var ids = Object.keys(pts); if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y) || 1; zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.s * d / pinch.d / Z.s); } return; }
+  if (pan && e.pointerId === pan.id) { var c = toCanvas(e); Z.x = pan.x0 + c.x - pan.cx; Z.y = pan.y0 + c.y - pan.cy; clampView(); render(); return; }
+  if (!drag) { cv.style.cursor = (moveBox.checked && hitIndex(toRoom(e)) >= 0) ? 'grab' : ''; return; }
+  if (e.pointerId !== drag.id) return;
+  var p = toRoom(e);
+  if (drag.mode === 'size') { P.wPct = Math.max(4, Math.min(100, drag.w0 * Math.hypot(p.x - P.x, p.y - P.y) / drag.d0)); $('size').value = Math.round(P.wPct); syncOut(); render(); return; }
+  if (!drag.go) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return; drag.go = true; pushUndo(); }   /* screen pixels */
+  var ny = p.y + drag.oy;
+  if ($('depth').checked && tinfo(sofa.type).kind === 'floor') {   /* nearer the camera = bigger, like real perspective */
+    var sh0 = geom().sh, yH = HORIZON * room.h, f0 = P.y + sh0 / 2, f1 = ny + sh0 / 2;
+    if (f0 > yH + 5 && f1 > yH + 5) { P.wPct = Math.max(4, Math.min(100, P.wPct * (f1 - yH) / (f0 - yH))); ny = f1 - geom().sh / 2; $('size').value = Math.round(P.wPct); syncOut(); }
+  }
+  P.x = p.x + drag.ox; P.y = ny; clampP(); render();
+});
+function endDrag(e) { if (e && e.pointerId != null) delete pts[e.pointerId]; drag = null; pan = null; pinch = null; }
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) { cv.addEventListener(t, endDrag); });
+window.addEventListener('pointerup', endDrag);
+cv.addEventListener('keydown', function (e) {
+  var m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!m || !room || !sofa || !sofa.cut) return;
+  pushUndo(); var st = (e.shiftKey ? 32 : 8) * room.w / 900; P.x += m[0] * st; P.y += m[1] * st; selected = true; clampP(); render(); e.preventDefault();
+});
+function nudge(dx, dy) { if (!room || !sofa || !sofa.cut) return; pushUndo(); P.x += dx * room.w * 0.01; P.y += dy * room.h * 0.01; selected = true; clampP(); render(); }
+$('nL').onclick = function () { nudge(-1, 0); }; $('nR').onclick = function () { nudge(1, 0); };
+$('nU').onclick = function () { nudge(0, -1); }; $('nD').onclick = function () { nudge(0, 1); };
+
+/* ---------- sliders and buttons ---------- */
+['size', 'rot', 'turn', 'shadow', 'light'].forEach(function (id) {
+  var armed = true, el = $(id);
+  el.addEventListener('input', function () { if (armed) { armed = false; pushUndo(); } }, true);
+  el.addEventListener('change', function () { armed = true; });
+});
+function syncOut() { ['size', 'rot', 'shadow', 'light', 'turn'].forEach(function (k) { $(k + 'O').textContent = $(k).value; }); }
+$('size').addEventListener('input', function () { P.wPct = +this.value; syncOut(); clampP(); render(); });
+$('turn').addEventListener('input', function () { if (!sofa) return; P.turn = +this.value; syncOut(); render(); });
+$('rot').addEventListener('input', function () { P.rot = +this.value; syncOut(); render(); });
+$('shadow').addEventListener('input', function () { P.shadow = +this.value; syncOut(); render(); });
+$('light').addEventListener('input', function () { P.light = +this.value; syncOut(); refreshAdj(); render(); });
+$('flip').addEventListener('click', function () { if (!sofa) return; pushUndo(); P.flip = !P.flip; this.setAttribute('aria-pressed', String(P.flip)); render(); });
+$('back').addEventListener('click', function () { if (!room || !sofa) return; pushUndo(); place(sofa, active); selectItem(active); clampP(); render(); });
+$('auto').addEventListener('click', function () {
+  if (!room || !sofa || !sofa.cut) return;
+  var q = geom(), x0 = Math.max(0, Math.round(P.x - q.sw / 2)), y0 = Math.max(0, Math.round(P.y)), w = Math.min(room.w - x0, Math.round(q.sw)), h = Math.min(room.h - y0, Math.round(q.sh / 2));
+  if (w < 4 || h < 4) return;
+  var d = room.c.getContext('2d').getImageData(x0, y0, w, h).data, s = 0, i;
+  for (i = 0; i < d.length; i += 4) s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+  var roomL = s / (d.length / 4), ad = sofa.cut.getContext('2d').getImageData(0, 0, sofa.cut.width, sofa.cut.height).data, ss = 0, c = 0;
+  for (i = 0; i < ad.length; i += 4) if (ad[i + 3] > 200) { ss += 0.2126 * ad[i] + 0.7152 * ad[i + 1] + 0.0722 * ad[i + 2]; c++; }
+  if (!c) return;
+  var ratio = roomL / (ss / c), v = Math.round(Math.min(125, Math.max(75, 100 * (1 + (ratio - 1) * 0.6))));
+  P.light = v; $('light').value = v; syncOut(); refreshAdj(); render();
+});
+
+/* ---------- estimate ---------- */
+var priceArmed = true;
+$('price').addEventListener('input', function () {
+  if (!sofa) return;
+  if (priceArmed) { priceArmed = false; pushUndo(); }
+  var raw = $('price').value, v = NZ.parsePrice(raw), msg = $('priceMsg');
+  if (raw.trim() && !v) { msg.textContent = t('That does not look like a price. Type numbers only, for example 45000.'); msg.classList.add('err'); }
+  else if (/\d/.test(raw) && parseFloat(raw.replace(/[^0-9.]/g, '')) > NZ.MAX_PRICE) { msg.textContent = t('The price was too large, so Rs {max} was used.', { max: NZ.MAX_PRICE.toLocaleString('en-IN') }); msg.classList.add('err'); }
+  else { msg.textContent = ''; msg.classList.remove('err'); }
+  sofa.price = v; refreshEstimate();
+});
+$('price').addEventListener('change', function () { priceArmed = true; });
+var nameArmed = true;
+$('label').addEventListener('input', function () {
+  if (!sofa) return;
+  if (nameArmed) { nameArmed = false; pushUndo(); }
+  sofa.name = this.value.replace(/[\u0000-\u001f<>]/g, '').slice(0, 40).trim(); buildChips(); refreshEstimate();
+});
+$('label').addEventListener('change', function () { nameArmed = true; });
+var qtyArmed = true;
+function setQty(v, fromBox) {
+  if (!sofa) return;
+  var n = NZ.parseQty(v); if (n === qtyOf(sofa) && fromBox !== 'blur') { return; }
+  pushUndo(); sofa.qty = n; if (fromBox !== true) $('qty').value = n; buildChips(); refreshEstimate();
+}
+$('qty').addEventListener('input', function () {
+  this.value = this.value.replace(/[^0-9]/g, '');
+  if (this.value === '') return;                 /* let the customer clear the box and type a new number */
+  var n = NZ.parseQty(this.value); if (String(n) !== this.value) this.value = n;
+  setQty(n, true);
+});
+$('qty').addEventListener('blur', function () { if (this.value === '') this.value = sofa ? qtyOf(sofa) : 1; });
+$('qminus').addEventListener('click', function () { if (sofa) setQty(qtyOf(sofa) - 1); });
+$('qplus').addEventListener('click', function () { if (sofa) setQty(qtyOf(sofa) + 1); });
+$('inc').addEventListener('change', function () { if (!sofa) return; pushUndo(); sofa.inc = this.checked; buildChips(); refreshEstimate(); });
+function itemLabels() { return items.map(function (it, i) { return (i + 1) + '. ' + itemLabel(it); }); }
+function rangeText(e) { return e.low === e.high ? inr(e.low) : t('{a} to {b}', { a: inr(e.low), b: inr(e.high) }); }
+function refreshEstimate() {
+  var ul = $('lines'); ul.textContent = '';
+  var ex = !!NZ_RATES._isExample; $('exBanner').hidden = !ex;
+  $('disc').textContent = t(DISCLAIMER); $('exBanner').textContent = t('Example rates, not real prices. The owner must replace them before this goes live.');
+  if (!room || !items.length) { lastEst = null; $('range').textContent = t('Add the room photo and at least one item to see an estimate.'); return; }
+  var labs = itemLabels(), S = JSON.parse(JSON.stringify(ORIG));
+  S.items = items.map(function (it, i) { return { type: it.type, price: it.price, qty: it.qty, include: it.inc !== false, label: labs[i] }; });
+  var e = NZ_EST.est(S, ORIG, NZ_RATES, { gst: $('gstOn').checked }); lastEst = e;
+  $('range').textContent = e.empty ? t(e.needsPrice.length ? 'Type a price to see an estimate' : 'No changes yet') : rangeText(e);
+  function row(a, b) { var li = document.createElement('li'), x = document.createElement('span'), y = document.createElement('span'); x.textContent = a; y.textContent = b; li.appendChild(x); li.appendChild(y); ul.appendChild(li); }
+  e.lines.forEach(function (l) { row(l.fixed ? l.label.replace(' (your price)', '') + ' ' + t('(your price)') : t(l.label), inr(l.total)); });
+  if (e.gst) row(t('GST at {p}%', { p: NZ_RATES.gstPct }), inr(e.gst));
+  e.needsPrice.forEach(function (n) { row(n, t('type a price')); });
+}
+
+/* ---------- save picture and design list ---------- */
+function wrap(g, text, maxW) {
+  var words = text.split(' '), lines = [], cur = '';
+  words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+  if (cur) lines.push(cur); return lines;
+}
+async function savePng() {
+  if (!room || !sofa || !sofa.cut) return;
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+  var sc = room.w / 900, pad = 16 * sc, fs = 15 * sc, lh = fs * 1.45, font = '600 ' + fs + 'px system-ui,"Noto Sans Devanagari","Noto Sans",sans-serif';
+  var measure = document.createElement('canvas').getContext('2d'); measure.font = font;
+  var e = lastEst, rows = [];
+  rows.push({ t: t('NIRMAZA room preview, {d}', { d: new Date().toLocaleDateString('en-IN') }), c: '#ffffff' });
+  rows.push({ t: e && !e.empty ? (e.low === e.high ? t('Estimate: {a} (the customer’s own price, final)', { a: inr(e.low) }) : t(e.gstPct ? 'Estimate for your items: {a} to {b} (including GST)' : 'Estimate for your items: {a} to {b} (GST not added)', { a: inr(e.low), b: inr(e.high) })) : t('No estimate yet'), c: '#ffffff' });
+  if (NZ_RATES._isExample) rows.push({ t: t(EXAMPLE_NOTE), c: ACCENT });
+  var out = [];
+  rows.forEach(function (r) { wrap(measure, r.t, room.w - 2 * pad).forEach(function (l) { out.push({ t: l, c: r.c }); }); });
+  [t(DISCLAIMER), t(PREVIEW_NOTE)].forEach(function (x) { wrap(measure, x, room.w - 2 * pad).forEach(function (l) { out.push({ t: l, c: '#c9d9d9' }); }); });
+  var fh = pad * 2 + out.length * lh;
+  var c = document.createElement('canvas'); c.width = room.w; c.height = Math.round(room.h + fh);
+  var g = c.getContext('2d'); drawScene(g, false);
+  g.fillStyle = '#10292b'; g.fillRect(0, room.h, c.width, fh); g.font = font; g.textBaseline = 'top';
+  out.forEach(function (l, i) { g.fillStyle = l.c; g.fillText(l.t, pad, room.h + pad + i * lh); });
+  c.toBlob(function (b) {
+    if (!b) { say('saveMsg', 'Could not create the picture on this device.', true); return; }
+    var url = URL.createObjectURL(b), a = document.createElement('a'); a.href = url; a.download = 'nirmaza-design.png';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    say('saveMsg', 'Picture saved as nirmaza-design.png.');
+  }, 'image/png');
+}
+function sizeGiven() { return ['dl', 'dw', 'dh'].every(function (id) { var v = parseFloat(($(id).value || '').replace(',', '.')); return v > 0 && v <= 100; }); }
+function designText() {
+  var e = lastEst, tx = [], labs = itemLabels(), rp = { l: dim('dl'), w: dim('dw'), h: dim('dh') };
+  tx.push(t('NIRMAZA design list')); if (NZ_RATES._isExample) tx.push(t(EXAMPLE_NOTE)); tx.push(t(DISCLAIMER));
+  tx.push(sizeGiven() ? t('Room: {l} x {w} x {h} ft (length x width x height)', rp) : t('Room size: not given by the customer. A typical {l} x {w} x {h} ft room is assumed.', rp));
+  tx.push(t('Items the customer wants placed or installed:'));
+  items.forEach(function (it, i) { tx.push('  ' + labs[i] + (qtyOf(it) > 1 ? ' × ' + qtyOf(it) : '') + (it.price ? t(', customer’s own price {p}', { p: inr(it.price * qtyOf(it)) }) + (qtyOf(it) > 1 ? t(', {q} each', { q: inr(it.price) }) : '') : '') + (it.inc === false ? t(', not counted in the estimate') : '')); });
+  if (e && !e.empty) tx.push(e.low === e.high ? t('Estimate: {a} (the customer’s own price, final)', { a: inr(e.low) }) : t(e.gstPct ? 'Estimate: {a} to {b} including GST' : 'Estimate: {a} to {b}, GST not added', { a: inr(e.low), b: inr(e.high) }));
+  tx.push(t('Room photo: not attached. The customer can send the saved picture on WhatsApp.'));
+  tx.push(t('Date: {d}', { d: new Date().toLocaleDateString('en-IN') }));
+  return tx.join('\n');
+}
+$('save').addEventListener('click', savePng);
+$('copy').addEventListener('click', function () {
+  var txt = designText(), box = $('summary'); box.hidden = false; box.value = txt;
+  function ok() { say('saveMsg', 'Design list copied.'); }
+  function manual() { box.focus(); box.select(); say('saveMsg', 'Copy it from the box below.'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, manual); else manual();
+});
+
+/* ---------- real-size room, arrange, full screen ---------- */
+var BACK = { x0: 0.197, w: 0.611, yTop: 0.17, yBot: 0.627 };   /* back wall in the sample empty-room photo */
+function dim(id) { var v = parseFloat(($(id).value || '').replace(',', '.')); return v > 0 && v <= 100 ? v : DEF[id]; }
+function arrange() {
+  if (!room || !items.length) return;
+  pushUndo();
+  var W = dim('dw'), H = dim('dh'), seen = {}, fpt = (BACK.yBot - BACK.yTop) * room.h / H;
+  items.forEach(function (it, i) {
+    if (!it.adj) return;
+    var t = tinfo(it.type), k = seen[it.type] = (seen[it.type] || 0), xft;
+    seen[it.type]++;
+    if (it.type === 'almirah') xft = 0.4 + t.ft / 2 + k * (t.ft + 0.3);
+    else if (it.type === 'planter') xft = W - 0.9 - k * 1.5;
+    else if (t.kind === 'floor') xft = W / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (t.ft + 1);
+    else xft = W / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (t.ft + 1.5);
+    it.P.wPct = Math.max(5, Math.min(100, t.ft / W * BACK.w * 100));
+    it.P.x = (BACK.x0 + xft / W * BACK.w) * room.w; it.P.rot = 0; it.P.flip = false;
+    var sh = geom(it).sh;
+    if (t.kind === 'floor') it.P.y = BACK.yBot * room.h + 0.012 * room.h - sh / 2;
+    else if (t.kind === 'ceiling') it.P.y = BACK.yTop * room.h + 0.01 * room.h + sh / 2;
+    else it.P.y = (BACK.yBot * room.h) - 6.5 * fpt;
+  });
+  selectItem(Math.max(0, active)); clampP(); render(); say('photoMsg', 'Items arranged for a {l} x {w} x {h} ft room.', false, { l: dim('dl'), w: W, h: H });
+}
+$('arrange').addEventListener('click', arrange);
+function toggleFull() { var d = document, el = d.documentElement; try { if (d.fullscreenElement) d.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); else say('photoMsg', 'Full screen is not available in this browser. Use the browser menu instead.'); } catch (e) {} }
+$('full').addEventListener('click', toggleFull);
+var fullTried = false;   /* browsers allow full screen only after a tap, so the first tap on a photo button asks for it */
+document.querySelectorAll('label.btn.primary').forEach(function (l) { l.addEventListener('click', function () { if (fullTried) return; fullTried = true; if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); }); });
+function applyLang() {
+  var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, list = [];
+  while ((n = w.nextNode())) { var par = n.parentNode && n.parentNode.nodeName; if (par === 'SCRIPT' || par === 'STYLE' || par === 'TEXTAREA') continue; if (n.nodeValue.trim()) list.push(n); }
+  list.forEach(function (n) {
+    if (n.__en === undefined) n.__en = n.nodeValue;
+    var key = n.__en.trim(), out = LANG === 'hi' && HI[key] ? HI[key] : key;
+    n.nodeValue = n.__en.replace(key, function () { return out; });
+  });
+  document.documentElement.lang = LANG; $('lang').textContent = LANG === 'hi' ? 'English' : 'हिंदी';
+  $('empty').textContent = t('Add a room photo to begin.');
+}
+$('gstOn').addEventListener('change', function () { refreshEstimate(); });
+$('lang').addEventListener('click', function () {
+  LANG = LANG === 'hi' ? 'en' : 'hi';
+  try { localStorage.setItem('nz_lang', LANG); } catch (e) {}
+  ['photoMsg', 'cutMsg', 'saveMsg', 'priceMsg'].forEach(function (id) { say(id, ''); });
+  applyLang(); buildChips(); refreshEstimate(); if (room) render();
+});
+syncOut(); buildChips(); applyLang(); refreshEstimate();
+})();
+</script>
+</body>
+</html>

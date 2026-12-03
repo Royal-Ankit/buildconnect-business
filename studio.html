@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Design Studio - NIRMAZA</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e785a"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><script src="apps.js"></script><script src="theme.js"></script><script src="nz-ui.js"></script><script src="nz-hi.js"></script><script src="nz-i18n.js"></script><script>window.NZ_APP="business"</script><script src="nz-menu.js"></script>
 <link rel="stylesheet" href="plumbing.css">
@@ -62,24 +62,38 @@
   .ds-modes button { font: inherit; font-weight: 700; font-size: 14px; border: 1px solid var(--line); background: #fff; color: var(--text); padding: 9px 16px; border-radius: 99px; cursor: pointer; }
   .ds-modes button[aria-selected="true"] { background: var(--dark); color: #fff; border-color: var(--dark); }
   .ds-3d { grid-column: 1 / -1; }
-  .ds-3d iframe { width: 100%; height: min(78vh, 760px); min-height: 560px; border: 1px solid var(--line); border-radius: 20px; background: #f4f1ec; display: block; }
+  .ds-3d iframe { width: 100%; height: max(560px, calc(100vh - 150px)); height: max(560px, calc(100dvh - 150px)); border: 1px solid var(--line); border-radius: 20px; background: #f4f1ec; display: block; }
   .ds.m3 { display: block; } .ds.m3 > * { margin-bottom: 16px; }
-  .ds.m3 .ds-stage, .ds.m3 .ds-ctl, .ds.m3 .ds-looks, .ds.m3 .ds-break { display: none; }
-  [data-m] { cursor: grab; touch-action: none; } [data-m]:active { cursor: grabbing; }
+  .ds.m3 .ds-head { margin-bottom: 8px; } .ds.m3 .ds-stage, .ds.m3 .ds-ctl, .ds.m3 .ds-looks, .ds.m3 .ds-break { display: none; }
+  .ds-view svg { touch-action: pan-y; } [data-m] { cursor: grab; } [data-m]:active { cursor: grabbing; } .moveon [data-m] { touch-action: none; } .moveon #dsMv { background: var(--dark); color: #fff; }
+  [data-m]:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
   .ds-pick { stroke: #16a34a; stroke-width: 3; stroke-dasharray: 7 5; animation: dsants 1s linear infinite; }
   @keyframes dsants { to { stroke-dashoffset: -24; } }
   .ds-sel { cursor: pointer; }
   .ds button:focus-visible, .ds a:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .ds-pick { animation: none; } }
+  .ds-ex { background: #fff3cf; color: #4a3600; font-weight: 700; font-size: 12.5px; padding: 6px 14px; border-top: 1px solid #ecd58a; }
+  .ds-disc { margin: 0; padding: 8px 14px 10px; font-size: 11.5px; color: var(--muted); background: var(--light); line-height: 1.4; }
+  .ds-size { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--light); }
+  .ds-size summary { cursor: pointer; font-weight: 700; font-size: 13px; min-height: 28px; }
+  .ds-fld { display: grid; gap: 3px; font-size: 12px; color: var(--muted); flex: 1 1 80px; min-width: 0; }
+  .ds-fld input, .ds-num { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; font-size: 14px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--text); }
+  .ds-num { width: 84px; flex: 0 1 84px; } .ds-wn { font-weight: 700; font-size: 13px; min-width: 52px; }
+  .ds-gst { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13.5px; font-weight: 600; min-height: 32px; }
+  .ds-gst input { width: 20px; height: 20px; }
+  .ds-lw { position: relative; min-width: 0; } .ds-lw .ds-look { width: 100%; }
+  .ds-x { position: absolute; right: 4px; top: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(15,27,61,.8); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+  .ds-acts .btn, .ds-opt, .ds-cats button, .ds-modes button { min-height: 44px; }
+  .ds-modes { flex-wrap: wrap; }
 </style>
 </head>
 <body>
 <header><div class="bar"><a class="logo" href="index.html">NIR<span>MAZA</span></a><a href="index.html" style="font-weight:700;color:var(--primary)">&larr; Home</a></div></header>
-<main class="ds">
+<main class="ds" id="dsMain">
   <div class="ds-head">
     <h1>Design Studio</h1>
-    <p>Try colours, ceilings, floors, lights and furniture in a sample room and watch the estimate change.</p>
-    <div class="ds-modes" role="tablist" aria-label="Studio view"><button type="button" role="tab" id="dsM2" aria-selected="true">Room Designer</button><button type="button" role="tab" id="dsM3" aria-selected="false">3D Room</button></div>
+    <p>Try colours, ceilings, floors, lights and furniture, or add your own furniture to your room photo, and watch the estimate change.</p>
+    <div class="ds-modes" role="tablist" aria-label="Studio view"><button type="button" role="tab" id="dsM2" aria-selected="true">Room Designer</button><button type="button" role="tab" id="dsMI" aria-selected="false">Add items to my room</button><button type="button" role="tab" id="dsM3" aria-selected="false">3D Room</button></div>
   </div>
 
   <section class="ds-stage" aria-label="Room preview">
@@ -91,30 +105,45 @@
       <div class="ds-badge" id="dsBd">Sample room</div>
       <div class="ds-badge r" id="dsBd2" hidden>Original</div>
     </div>
-    <div class="ds-est"><div><div class="k">Estimated cost</div><div class="v" id="dsEv">No changes yet</div></div><button id="dsEb" type="button" aria-expanded="false">Details</button></div>
+    <div class="ds-ex" id="dsEx" hidden>Example rates, not real prices</div>
+    <div class="ds-est"><div><div class="k">Estimated cost</div><div class="v" id="dsEv" aria-live="polite">No changes yet</div></div><button id="dsEb" type="button" aria-expanded="false">Details</button></div>
+    <p class="ds-disc" id="dsDisc">Indicative estimate only, not a quote. Actual price depends on site visit, materials and the business you choose.</p>
   </section>
   <section class="ds-break" id="dsBk" hidden aria-label="Cost details"></section>
 
   <section class="ds-ctl" aria-label="Design choices">
     <div class="ds-cats" role="tablist" aria-label="What to change" id="dsCats"></div>
     <div class="ds-opts" id="dsOpts"></div>
+    <details class="ds-size" id="dsSize"><summary>Room size (optional)</summary>
+      <div class="ds-row" style="margin-top:8px">
+        <label class="ds-fld">Length (ft)<input type="number" id="dsSl" inputmode="decimal" min="4" max="100" step="0.5"></label>
+        <label class="ds-fld">Width (ft)<input type="number" id="dsSw" inputmode="decimal" min="4" max="100" step="0.5"></label>
+        <label class="ds-fld">Height (ft)<input type="number" id="dsSh" inputmode="decimal" min="6" max="30" step="0.5"></label>
+      </div>
+      <p class="ds-note" id="dsSn">Based on a typical 12 by 14 ft room.</p>
+    </details>
+    <label class="ds-gst"><input type="checkbox" id="dsGst" checked> Add GST</label>
     <div class="ds-acts">
       <button class="btn ghost" id="dsSug" type="button">Suggest a look</button>
       <button class="btn ghost" id="dsCm" type="button" aria-pressed="false">Compare</button>
       <button class="btn ghost" id="dsSv" type="button">Save this look</button>
+      <button class="btn ghost" id="dsUn" type="button" disabled>Undo</button>
       <button class="btn ghost" id="dsRs" type="button">Reset</button>
       <button class="btn ghost" id="dsUp" type="button">Use my photo</button>
       <input type="file" id="dsFile" accept="image/*" hidden>
+      <button class="btn ghost" id="dsMv" type="button" aria-pressed="false">Move items</button>
       <button class="btn ghost" id="dsPic" type="button">Save picture</button>
       <button class="btn ghost" id="dsCopy" type="button" hidden>Copy design list</button>
-      <button class="btn wide" id="dsQuote" type="button">Get quotes for this design</button>
+      <button class="btn wide" id="dsQuote" type="button" hidden>Get quotes for this design</button>
     </div>
-    <p class="ds-note"><b>Tip:</b> drag any item in the room (sofa, table, plant, rug, curtains, window, pictures, light) to move it where you want.</p>
+    <p class="ds-note" id="dsCmpNote"></p>
+    <p class="ds-note"><b>Tip:</b> on a computer drag any item to move it. On a phone, tap Move items first, then drag. With a keyboard, Tab to an item and use the arrow keys.</p>
     <p class="ds-note" id="dsMsg" role="status">The room is an illustration. Prices are indicative and real quotes come from businesses.</p>
     <p class="ds-note" id="dsPaint">Want to try colours on your own wall photo? Use the <a href="paint-visualizer.html">Virtual Wall Painter</a>.</p>
   </section>
 
   <section class="ds-3d" id="ds3d" hidden aria-label="3D room"><iframe id="ds3f" title="3D Room" loading="lazy" allow="fullscreen"></iframe></section>
+  <section class="ds-3d" id="dsIt" hidden aria-label="Add items to my room"><iframe id="dsIf" title="Add items to my room" loading="lazy" allow="fullscreen"></iframe></section>
 
   <section class="ds-looks" aria-label="Saved looks">
     <div class="ds-lab">Saved looks</div>
@@ -123,12 +152,175 @@
 </main>
 
 <script>
+// NIRMAZA Design Studio: the ONLY file the owner edits to change prices.
+// All numbers are in rupees. "mat" = material, "lab" = labour. Per-sq-ft rates unless noted.
+// While _isExample is true the Studio shows a visible "Example rates" banner on screen,
+// in the saved PNG and in the text sent to businesses. Set it to false only after the
+// rates below have been replaced with real local (UP) rates.
+var NZ_RATES = {
+  _isExample: true,
+  _updated: '2026-12-01',
+  gstPct: 18,          // shown as a separate line; set 0 to hide
+  spread: 0.20,        // range shown = total -20% / +20%
+  roundTo: 500,
+  areas: { wall: 420, ceil: 170, floor: 170 },   // sq ft, used until the user enters room size
+  wall:  { plain:{mat:7,lab:11}, wallpaper:{mat:38,lab:17}, jaali:{mat:105,lab:35}, slat:{mat:140,lab:50} },
+  ceil:  { plain:{mat:8,lab:12}, cove:{mat:55,lab:40}, wood:{mat:105,lab:45} },
+  floor: { wood:{mat:120,lab:40}, marble:{mat:160,lab:60}, tile:{mat:55,lab:30}, chequered:{mat:75,lab:35} },
+  prepWall:     { mat:3, lab:4 },        // primer + putty, charged whenever walls are repainted
+  removalFloor: { mat:0, lab:25 },       // lifting the old floor
+  items: {                                // things the customer adds from photos; installation included
+    sofa:    { mat:26000, lab:2000 }, fan:     { mat:2800,  lab:1200 }, window:  { mat:12000, lab:3500 },
+    almirah: { mat:22000, lab:2000 }, table:   { mat:9000,  lab:500 },  bed:     { mat:24000, lab:2000 },
+    tvunit:  { mat:14000, lab:1500 }, picture: { mat:1500,  lab:300 },  planter: { mat:1800,  lab:0 }            // 'other' has no rate: customer types a price
+  },
+  flat: {                                 // per item, not per sq ft
+    curtains:        { mat:2800, lab:700 },   // a colour change means a new set
+    sheer:           { mat:1500, lab:300 },
+    sofaReupholster: { mat:6500, lab:3000 },  // a colour change means reupholstering
+    sofaNew:         { mat:26000, lab:2000 }, // a new sofa, delivered; the customer can type their own price instead
+    rug:             { mat:6500, lab:0 },
+    plant:           { mat:800,  lab:0 },
+    chandelier:      { mat:8000, lab:1500 },
+    pendants:        { mat:5500, lab:1000 },
+    ring:            { mat:4500, lab:700 },
+    electricalPoint: { mat:300,  lab:1200 },  // wiring a new light point
+    lightRemoval:    { mat:0,    lab:500 },
+    mobilisation:    { mat:0,    lab:1000 }   // transport + site visit, charged once if any work exists
+  }
+};
+if (typeof module !== 'undefined') module.exports = NZ_RATES;
+
+// NIRMAZA Design Studio: the single estimate function used by BOTH the sample room and photo mode.
+// Pure function, no DOM. The build step inlines this file into the page.
+// The estimate is the cost of CHANGING the current room (ORIG), not of building it from scratch.
+// Customer-typed prices are FINAL prices (taken as GST included): no GST, no mobilisation and no +/- range is added to them.
+var NZ_EST = (function () {
+  'use strict';
+  var MAX_PRICE = 10000000, MAX_AREA = 5000, MAX_QTY = 99;      // sanity caps: Rs 1 crore, 5000 sq ft
+  function inr(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }   // Rs 1,50,000
+  function step(n, s, dir) { var f = n / s; return (dir === 'down' ? Math.floor(f) : dir === 'up' ? Math.ceil(f) : Math.round(f)) * s; }
+  // Reads a typed price such as "45,000", "Rs 45000.50" or " 7000 ". Returns 0 if there is no usable number.
+  function parsePrice(s) {
+    if (typeof s === 'number') return isFinite(s) && s > 0 ? Math.min(Math.round(s), MAX_PRICE) : 0;
+    var m = String(s == null ? '' : s).replace(/[,\s₹]|rs\.?/gi, '').match(/^\d+(\.\d+)?/);
+    return m ? Math.min(Math.round(parseFloat(m[0])), MAX_PRICE) : 0;
+  }
+  function cleanPrice(p) { return parsePrice(p); }
+  // Quantity is a whole number from 1 to MAX_QTY. Anything else (0, negative, 2.5, text, NaN) becomes 1; bigger numbers are capped.
+  function parseQty(q) { var n = Math.floor(Number(q)); return isFinite(n) && n >= 1 ? Math.min(n, MAX_QTY) : 1; }
+  function blank(R, extra) {      // every return has the same fields, so callers never hit undefined
+    var o = { needsInput: false, empty: true, lines: [], subtotal: 0, gst: 0, total: 0, low: 0, high: 0, isExample: !!R._isExample, needsPrice: [], reason: '' };
+    for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+
+  function est(S, ORIG, R, o) {
+    o = o || {};
+    var A = {}, k;
+    for (k in R.areas) A[k] = (isFinite(o.areas && o.areas[k]) && o.areas[k] > 0 && o.areas[k] <= MAX_AREA) ? o.areas[k] : R.areas[k];
+    var lines = [], needs = [];
+    function add(key, label, rate, qty, fixed) {
+      if (!rate) throw new Error('No rate for "' + label + '" (' + key + '). Add it to rates.js.');
+      qty = qty == null ? 1 : qty;
+      var mat = Math.round(rate.mat * qty), lab = Math.round(rate.lab * qty);
+      if (mat + lab > 0) lines.push({ key: key, label: label, mat: mat, lab: lab, total: mat + lab, fixed: !!fixed });
+    }
+    function finish() {
+      var sub = 0, fixed = 0, i;
+      for (i = 0; i < lines.length; i++) { sub += lines[i].total; if (lines[i].fixed) fixed += lines[i].total; }
+      var vary = sub - fixed;
+      if (vary > 0) { add('mobilisation', 'Transport and site visit', R.flat.mobilisation); var m = R.flat.mobilisation.mat + R.flat.mobilisation.lab; sub += m; vary += m; }
+      var pct = o.gst === false ? 0 : R.gstPct, gst = Math.round(vary * pct / 100), total = sub + gst, varTotal = vary + gst;
+      var low = 0, high = 0;
+      if (sub > 0) {
+        if (varTotal === 0) { low = high = fixed; }       // only typed prices: show exactly what was typed
+        else { low = step(fixed + varTotal * (1 - R.spread), R.roundTo, 'down'); high = step(fixed + varTotal * (1 + R.spread), R.roundTo, 'up'); }
+      }
+      return blank(R, { empty: sub === 0, lines: lines, subtotal: sub, gst: gst, total: total, low: low, high: high, needsPrice: needs, gstPct: pct, fixedTotal: fixed });
+    }
+
+    // Photo mode: wall paint only, sized by what the user entered. No size, no price.
+    if (S.photoWalls) {
+      var painted = S.photoWalls.filter(function (w) { return w.painted; }), area = 0, j;
+      if (!painted.length) return finish();
+      for (j = 0; j < painted.length; j++) {
+        var a = painted[j].area;
+        if (!(a > 0) || !isFinite(a)) return blank(R, { needsInput: true, reason: 'area' });
+        if (a > MAX_AREA) return blank(R, { needsInput: true, reason: 'area-too-big' });
+        area += a;
+      }
+      if (area > MAX_AREA) return blank(R, { needsInput: true, reason: 'area-too-big' });
+      add('paint', 'Wall paint (' + area + ' sq ft)', R.wall.plain, area);
+      add('prep', 'Wall preparation and primer', R.prepWall, area);
+      return finish();
+    }
+
+    // Sample room
+    var acc = S.accent && S.accent.colour ? Math.min(S.accent.area || Math.round(A.wall * 0.25), A.wall) : 0;
+    var main = A.wall - acc;
+    if (S.wallTex !== ORIG.wallTex || S.wall !== ORIG.wall) {
+      add('wall', 'Walls: ' + S.wallTex, R.wall[S.wallTex], main);
+      add('prep', 'Wall preparation and primer', R.prepWall, main);
+    }
+    if (acc) {
+      var at = S.accent.tex || 'plain';
+      add('accent', 'Accent wall: ' + at, R.wall[at], acc);
+      add('prepAcc', 'Accent wall preparation', R.prepWall, acc);
+    }
+    if (S.ceilKind !== ORIG.ceilKind || S.ceil !== ORIG.ceil) add('ceil', 'Ceiling: ' + S.ceilKind, R.ceil[S.ceilKind], A.ceil);
+    if (S.floor !== ORIG.floor) {
+      add('floor', 'Floor: ' + S.floor, R.floor[S.floor], A.floor);
+      add('floorRemoval', 'Removing old floor', R.removalFloor, A.floor);
+    }
+    if (S.curtain !== ORIG.curtain) add('curtains', 'New curtains', R.flat.curtains);
+    if (S.sheer && !ORIG.sheer) add('sheer', 'Sheer curtains', R.flat.sheer);
+    if (S.light !== ORIG.light) {
+      if (S.light !== 'none') { add('light', 'Light: ' + S.light, R.flat[S.light === 'ring light' ? 'ring' : S.light]); add('lightWiring', 'Wiring for new light', R.flat.electricalPoint); }
+      if (ORIG.light !== 'none') add('lightRemoval', 'Removing old light', R.flat.lightRemoval);
+    }
+    if (S.sofaNew) {
+      var sp = cleanPrice(S.sofaPrice);
+      if (sp > 0) add('sofaNew', 'Sofa (your price)', { mat: sp, lab: 0 }, 1, true);
+      else add('sofaNew', 'New sofa, delivered', R.flat.sofaNew);
+    } else if (S.sofa !== ORIG.sofa) add('sofa', 'Reupholster sofa', R.flat.sofaReupholster);
+    if (S.rug && !ORIG.rug) add('rug', 'Rug', R.flat.rug);
+    if (S.plant && !ORIG.plant) add('plant', 'Plant', R.flat.plant);
+    (S.items || []).forEach(function (it, i) {
+      if (it.include === false) return;      // shopping-list-only item the customer left out of the budget
+      var rate = R.items && R.items[it.type], label = it.label || it.type, p = cleanPrice(it.price), q = parseQty(it.qty);
+      var shown = q > 1 ? label + ' \u00D7 ' + q : label;       // "Fan × 3"
+      if (p > 0) add('item' + i, shown + ' (your price)', { mat: p, lab: 0 }, q, true);   // line = quantity x unit price, final
+      else if (rate) add('item' + i, shown, rate, q); else needs.push(label);
+    });
+    // Removing the plant or the rug is free and produces no line.
+    return finish();
+  }
+  var api = { est: est, inr: inr, parsePrice: parsePrice, parseQty: parseQty, MAX_PRICE: MAX_PRICE, MAX_AREA: MAX_AREA, MAX_QTY: MAX_QTY };
+  if (typeof module !== 'undefined') module.exports = api;
+  return api;
+})();
+
 (function () {
+  'use strict';
+  var R = NZ_RATES, E = NZ_EST, inr = E.inr;
   var BIZ = window.NZ_APP === 'business';
   function $(i) { return document.getElementById(i); }
+  var HI = false; try { HI = localStorage.getItem('nz_lang') === 'hi'; } catch (e) {}
+  function tr(s) { return HI && window.NZ_HI && window.NZ_HI[s] ? window.NZ_HI[s] : s; }
+  var DISC = 'Indicative estimate only, not a quote. Actual price depends on site visit, materials and the business you choose.';
+  var EXN = 'Example rates, not real prices';
+  function cl(o) { return JSON.parse(JSON.stringify(o)); }
   function sh(hex, p) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = function (v) { return Math.max(0, Math.min(255, Math.round(v + (p > 0 ? (255 - v) : v) * p))); }; return '#' + [f(r), f(g), f(b)].map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); }
   function quad(p) { return p.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); }
-
+  function wallFill(tex, W, pid) {
+    if (tex === 'wallpaper') return { defs: '<pattern id="' + pid + '" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="' + W + '"/><rect width="5" height="10" fill="' + sh(W, -.13) + '"/></pattern>', fill: 'url(#' + pid + ')' };
+    if (tex === 'jaali') return { defs: '<pattern id="' + pid + '" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="' + W + '"/><path d="M9 0L18 9L9 18L0 9Z" fill="none" stroke="' + sh(W, -.24) + '" stroke-width="1.3"/><circle cx="9" cy="9" r="2" fill="' + sh(W, -.24) + '"/></pattern>', fill: 'url(#' + pid + ')' };
+    if (tex === 'slat') return { defs: '<pattern id="' + pid + '" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#b98a5b"/><rect width="2.4" height="10" fill="#8c6139"/><rect x="2.4" width="1" height="10" fill="rgba(255,255,255,.12)"/></pattern>', fill: 'url(#' + pid + ')' };
+    return { defs: '', fill: W };
+  }
+  var LBL = { window: 'Window and curtains', frameA: 'Picture one', frameB: 'Picture two', rug: 'Rug', sofa: 'Sofa', table: 'Table', plant: 'Plant', light: 'Ceiling light' };
+  function M(S, k) { return ' data-m="' + k + '" tabindex="0" role="button" aria-label="' + tr(LBL[k]) + ', ' + tr('press arrow keys to move') + '"' + T(S, k); }
   /* ---------- the room (an illustration, drawn in SVG) ---------- */
   var uid = 0;
   function floorSVG(kind) {
@@ -148,9 +340,8 @@
   function T(S, k) { var q = S.pos && S.pos[k]; return q ? ' transform="translate(' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ')"' : ''; }
   function room(S, id) {
     var W = S.wall, defs = '', wf = W;
-    if (S.wallTex === 'stripe') { defs += '<pattern id="' + id + 'w" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="' + W + '"/><rect width="5" height="10" fill="' + sh(W, -.13) + '"/></pattern>'; wf = 'url(#' + id + 'w)'; }
-    if (S.wallTex === 'jaali') { defs += '<pattern id="' + id + 'w" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="' + W + '"/><path d="M9 0L18 9L9 18L0 9Z" fill="none" stroke="' + sh(W, -.24) + '" stroke-width="1.3"/><circle cx="9" cy="9" r="2" fill="' + sh(W, -.24) + '"/></pattern>'; wf = 'url(#' + id + 'w)'; }
-    if (S.wallTex === 'slat') { defs += '<pattern id="' + id + 'w" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#b98a5b"/><rect width="2.4" height="10" fill="#8c6139"/><rect x="2.4" width="1" height="10" fill="rgba(255,255,255,.12)"/></pattern>'; wf = 'url(#' + id + 'w)'; }
+    var wfo = wallFill(S.wallTex, W, id + 'w'); defs += wfo.defs; wf = wfo.fill;
+    var af = wf; if (S.accent && S.accent.colour) { var afo = wallFill(S.accent.tex || 'plain', S.accent.colour, id + 'a'); defs += afo.defs; af = afo.fill; }
     defs += '<linearGradient id="' + id + 'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f5"/><stop offset="1" stop-color="#eaf6fc"/></linearGradient>' +
       '<radialGradient id="' + id + 'vg" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>' +
       '<radialGradient id="' + id + 'gl" cx=".5" cy=".12" r=".7"><stop offset="0" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>';
@@ -159,107 +350,199 @@
     if (S.ceilKind === 'wood') for (var k = 0; k <= 12; k++) ceil += '<line x1="' + (60 + k * 20) + '" y1="40" x2="' + (k * 30) + '" y2="0" stroke="#8c6139" stroke-width="1.2" pointer-events="none"/>';
     if (S.ceilKind === 'cove') ceil += '<polygon points="86,10 274,10 256,30 104,30" fill="' + sh(S.ceil, .4) + '" stroke="#ffe39a" stroke-width="3" pointer-events="none"/><polygon points="104,30 256,30 250,37 110,37" fill="rgba(255,227,154,.55)" pointer-events="none"/><polygon points="40,4 320,4 296,10 64,10" fill="none" stroke="rgba(255,227,154,.7)" stroke-width="2" pointer-events="none"/>';
     var sheer = S.sheer ? '<rect x="100" y="62" width="92" height="98" fill="rgba(255,255,255,.4)" pointer-events="none"/>' : '';
+    var curt = '<g class="ds-sel" data-p="curtain"><line x1="88" y1="58" x2="204" y2="58" stroke="#6b5a3a" stroke-width="3" stroke-linecap="round"/><path d="M94 60 h26 v102 q-13 7 -26 0z" fill="' + S.curtain + '"/><path d="M172 60 h26 v102 q-13 7 -26 0z" fill="' + S.curtain + '"/><path d="M100 60v100M107 60v102M113 60v100M178 60v100M185 60v102M191 60v100" stroke="rgba(0,0,0,.16)" stroke-width="1.3"/></g>';
     var h = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-label="Illustration of a living room"><defs>' + defs + '</defs>' + ceil +
-      '<polygon class="ds-sel" data-p="wall" points="0,0 60,40 60,190 0,260" fill="' + wf + '"/><polygon points="0,0 60,40 60,190 0,260" fill="rgba(0,0,0,.1)" pointer-events="none"/>' +
+      '<polygon class="ds-sel" data-p="wall" points="0,0 60,40 60,190 0,260" fill="' + af + '"/><polygon points="0,0 60,40 60,190 0,260" fill="rgba(0,0,0,.1)" pointer-events="none"/>' +
       '<polygon class="ds-sel" data-p="wall" points="360,0 300,40 300,190 360,260" fill="' + wf + '"/><polygon points="360,0 300,40 300,190 360,260" fill="rgba(0,0,0,.05)" pointer-events="none"/>' +
       '<rect class="ds-sel" data-p="wall" x="60" y="40" width="240" height="150" fill="' + wf + '"/>' +
       '<rect x="60" y="182" width="240" height="8" fill="rgba(255,255,255,.55)" pointer-events="none"/><polygon points="0,254 60,184 60,190 0,260" fill="rgba(255,255,255,.4)" pointer-events="none"/><polygon points="360,254 300,184 300,190 360,260" fill="rgba(255,255,255,.4)" pointer-events="none"/>' +
       '<g class="ds-sel" data-p="floor">' + floorSVG(S.floor) + '</g>' +
       '<polygon points="110,190 186,190 262,292 150,292" fill="#fff" opacity=".13" pointer-events="none"/>' +
-      '<g data-m="window"' + T(S, 'window') + '><rect x="106" y="66" width="80" height="80" fill="url(#' + id + 'sky)" stroke="#f7f7f5" stroke-width="5"/><line x1="146" y1="66" x2="146" y2="146" stroke="#f7f7f5" stroke-width="3"/><line x1="106" y1="106" x2="186" y2="106" stroke="#f7f7f5" stroke-width="3"/>' + sheer + '</g><g data-m="frameA"' + T(S, 'frameA') + '>' +
-      '<rect x="212" y="78" width="32" height="40" fill="#2a3042"/><rect x="215" y="81" width="26" height="34" fill="#e2b768"/><circle cx="228" cy="96" r="8" fill="#b4483a"/></g><g data-m="frameB"' + T(S, 'frameB') + '><rect x="252" y="88" width="28" height="30" fill="#2a3042"/><rect x="255" y="91" width="22" height="24" fill="#cfe3d4"/><path d="M255 112 q8-14 22-6v9z" fill="#4e7d6b"/></g>' +
-      '<g class="ds-sel" data-p="curtain" data-m="curtain"' + T(S, 'curtain') + '><line x1="88" y1="58" x2="204" y2="58" stroke="#6b5a3a" stroke-width="3" stroke-linecap="round"/><path d="M94 60 h26 v102 q-13 7 -26 0z" fill="' + S.curtain + '"/><path d="M172 60 h26 v102 q-13 7 -26 0z" fill="' + S.curtain + '"/><path d="M100 60v100M107 60v102M113 60v100M178 60v100M185 60v102M191 60v100" stroke="rgba(0,0,0,.16)" stroke-width="1.3"/></g>';
-    if (S.rug) h += '<g data-m="rug"' + T(S, 'rug') + '><polygon points="96,222 284,222 316,276 64,276" fill="#a24b3a"/><polygon points="108,230 272,230 298,268 82,268" fill="none" stroke="#e8c27a" stroke-width="2.5"/><polygon points="132,238 248,238 266,260 114,260" fill="#b9604a"/></g>';
-    h += '<g data-m="sofa"' + T(S, 'sofa') + '><ellipse cx="248" cy="194" rx="62" ry="7" fill="rgba(0,0,0,.22)"/>' +
+      '<g' + M(S, 'window') + '><rect x="106" y="66" width="80" height="80" fill="url(#' + id + 'sky)" stroke="#f7f7f5" stroke-width="5"/><line x1="146" y1="66" x2="146" y2="146" stroke="#f7f7f5" stroke-width="3"/><line x1="106" y1="106" x2="186" y2="106" stroke="#f7f7f5" stroke-width="3"/>' + sheer + curt + '</g><g' + M(S, 'frameA') + '>' +
+      '<rect x="212" y="78" width="32" height="40" fill="#2a3042"/><rect x="215" y="81" width="26" height="34" fill="#e2b768"/><circle cx="228" cy="96" r="8" fill="#b4483a"/></g><g' + M(S, 'frameB') + '><rect x="252" y="88" width="28" height="30" fill="#2a3042"/><rect x="255" y="91" width="22" height="24" fill="#cfe3d4"/><path d="M255 112 q8-14 22-6v9z" fill="#4e7d6b"/></g>' +
+      '';
+    if (S.rug) h += '<g' + M(S, 'rug') + '><polygon points="96,222 284,222 316,276 64,276" fill="#a24b3a"/><polygon points="108,230 272,230 298,268 82,268" fill="none" stroke="#e8c27a" stroke-width="2.5"/><polygon points="132,238 248,238 266,260 114,260" fill="#b9604a"/></g>';
+    h += '<g' + M(S, 'sofa') + '><ellipse cx="248" cy="194" rx="62" ry="7" fill="rgba(0,0,0,.22)"/>' +
       '<g class="ds-sel" data-p="sofa"><rect x="206" y="126" width="86" height="36" rx="9" fill="' + sh(S.sofa, -.14) + '"/><rect x="199" y="150" width="100" height="36" rx="10" fill="' + S.sofa + '"/><rect x="192" y="140" width="15" height="46" rx="7" fill="' + sh(S.sofa, -.08) + '"/><rect x="291" y="140" width="15" height="46" rx="7" fill="' + sh(S.sofa, -.08) + '"/><rect x="212" y="134" width="30" height="24" rx="6" fill="' + sh(S.sofa, .18) + '"/><rect x="250" y="134" width="30" height="24" rx="6" fill="' + sh(S.sofa, .12) + '"/><rect x="208" y="186" width="6" height="9" fill="#4b3b2b"/><rect x="284" y="186" width="6" height="9" fill="#4b3b2b"/></g></g>' +
-      '<g data-m="table"' + T(S, 'table') + '><ellipse cx="146" cy="224" rx="36" ry="5" fill="rgba(0,0,0,.2)"/><rect x="112" y="200" width="68" height="22" rx="4" fill="#7a5a3a"/><rect x="112" y="200" width="68" height="5" rx="2" fill="#936f48"/><rect x="118" y="222" width="5" height="10" fill="#5a402a"/><rect x="169" y="222" width="5" height="10" fill="#5a402a"/></g>';
-    if (S.plant) h += '<g data-m="plant"' + T(S, 'plant') + '><ellipse cx="330" cy="262" rx="20" ry="4" fill="rgba(0,0,0,.2)"/><path d="M322 246h20l-3 18h-14z" fill="#b9714a"/><g fill="#3f8a55"><ellipse cx="332" cy="226" rx="5" ry="16" transform="rotate(-10 332 226)"/><ellipse cx="320" cy="232" rx="5" ry="14" transform="rotate(-38 320 232)"/><ellipse cx="344" cy="232" rx="5" ry="14" transform="rotate(38 344 232)"/><ellipse cx="332" cy="238" rx="4" ry="12" fill="#56a56c"/></g></g>';
+      '<g' + M(S, 'table') + '><ellipse cx="146" cy="224" rx="36" ry="5" fill="rgba(0,0,0,.2)"/><rect x="112" y="200" width="68" height="22" rx="4" fill="#7a5a3a"/><rect x="112" y="200" width="68" height="5" rx="2" fill="#936f48"/><rect x="118" y="222" width="5" height="10" fill="#5a402a"/><rect x="169" y="222" width="5" height="10" fill="#5a402a"/></g>';
+    if (S.plant) h += '<g' + M(S, 'plant') + '><ellipse cx="330" cy="262" rx="20" ry="4" fill="rgba(0,0,0,.2)"/><path d="M322 246h20l-3 18h-14z" fill="#b9714a"/><g fill="#3f8a55"><ellipse cx="332" cy="226" rx="5" ry="16" transform="rotate(-10 332 226)"/><ellipse cx="320" cy="232" rx="5" ry="14" transform="rotate(-38 320 232)"/><ellipse cx="344" cy="232" rx="5" ry="14" transform="rotate(38 344 232)"/><ellipse cx="332" cy="238" rx="4" ry="12" fill="#56a56c"/></g></g>';
     var yc = S.ceilKind === 'cove' ? 37 : 40;
     var hl = h.length;
-    if (S.light === 'chand') h += '<g transform="translate(180 ' + yc + ')"><line x1="0" y1="0" x2="0" y2="22" stroke="#8a7a3d" stroke-width="2"/><path d="M-28 42 Q-28 26 0 26 Q28 26 28 42" fill="none" stroke="#c9a53a" stroke-width="3"/><path d="M-17 42 Q-17 32 0 32 Q17 32 17 42" fill="none" stroke="#c9a53a" stroke-width="3"/><circle cx="-28" cy="44" r="4.5" fill="#ffe08a"/><circle cx="0" cy="42" r="4.5" fill="#ffe08a"/><circle cx="28" cy="44" r="4.5" fill="#ffe08a"/><circle cx="-15" cy="48" r="3.5" fill="#ffe08a"/><circle cx="15" cy="48" r="3.5" fill="#ffe08a"/></g>';
-    if (S.light === 'pendant') [140, 180, 220].forEach(function (x, i) { var d = [38, 52, 38][i]; h += '<g><line x1="' + x + '" y1="' + yc + '" x2="' + x + '" y2="' + (yc + d) + '" stroke="#444" stroke-width="1.5"/><path d="M' + (x - 13) + ' ' + (yc + d + 14) + ' q13-22 26 0z" fill="#d6a43b"/><ellipse cx="' + x + '" cy="' + (yc + d + 15) + '" rx="9" ry="2.5" fill="#fff0b8"/></g>'; });
-    if (S.light === 'ring') h += '<g><line x1="150" y1="' + yc + '" x2="158" y2="' + (yc + 14) + '" stroke="#555"/><line x1="210" y1="' + yc + '" x2="202" y2="' + (yc + 14) + '" stroke="#555"/><ellipse cx="180" cy="' + (yc + 18) + '" rx="52" ry="11" fill="none" stroke="#fff6d2" stroke-width="5"/><ellipse cx="180" cy="' + (yc + 18) + '" rx="52" ry="11" fill="none" stroke="#ffd98a" stroke-width="1.5"/></g>';
-    if (S.light !== 'none') h = h.slice(0, hl) + '<g data-m="light"' + T(S, 'light') + '>' + h.slice(hl) + '</g>';
+    if (S.light === 'chandelier') h += '<g transform="translate(180 ' + yc + ')"><line x1="0" y1="0" x2="0" y2="22" stroke="#8a7a3d" stroke-width="2"/><path d="M-28 42 Q-28 26 0 26 Q28 26 28 42" fill="none" stroke="#c9a53a" stroke-width="3"/><path d="M-17 42 Q-17 32 0 32 Q17 32 17 42" fill="none" stroke="#c9a53a" stroke-width="3"/><circle cx="-28" cy="44" r="4.5" fill="#ffe08a"/><circle cx="0" cy="42" r="4.5" fill="#ffe08a"/><circle cx="28" cy="44" r="4.5" fill="#ffe08a"/><circle cx="-15" cy="48" r="3.5" fill="#ffe08a"/><circle cx="15" cy="48" r="3.5" fill="#ffe08a"/></g>';
+    if (S.light === 'pendants') [140, 180, 220].forEach(function (x, i) { var d = [38, 52, 38][i]; h += '<g><line x1="' + x + '" y1="' + yc + '" x2="' + x + '" y2="' + (yc + d) + '" stroke="#444" stroke-width="1.5"/><path d="M' + (x - 13) + ' ' + (yc + d + 14) + ' q13-22 26 0z" fill="#d6a43b"/><ellipse cx="' + x + '" cy="' + (yc + d + 15) + '" rx="9" ry="2.5" fill="#fff0b8"/></g>'; });
+    if (S.light === 'ring light') h += '<g><line x1="150" y1="' + yc + '" x2="158" y2="' + (yc + 14) + '" stroke="#555"/><line x1="210" y1="' + yc + '" x2="202" y2="' + (yc + 14) + '" stroke="#555"/><ellipse cx="180" cy="' + (yc + 18) + '" rx="52" ry="11" fill="none" stroke="#fff6d2" stroke-width="5"/><ellipse cx="180" cy="' + (yc + 18) + '" rx="52" ry="11" fill="none" stroke="#ffd98a" stroke-width="1.5"/></g>';
+    if (S.light !== 'none') h = h.slice(0, hl) + '<g' + M(S, 'light') + '>' + h.slice(hl) + '</g>';
     if (lit) h += '<rect width="360" height="300" fill="url(#' + id + 'gl)" pointer-events="none"/>';
     return h + '<rect width="360" height="300" fill="url(#' + id + 'vg)" pointer-events="none"/></svg>';
   }
 
-  /* ---------- state, prices ---------- */
-  var ORIG = { wall: '#e9dfcf', wallTex: 'plain', ceil: '#f4f1ea', ceilKind: 'plain', floor: 'wood', curtain: '#7a8fb8', sheer: false, light: 'none', sofa: '#6b7f6a', rug: false, plant: true };
-  var P = null, tol = 38, S = cl(ORIG), cat = 'walls', looks = [], cmpOn = false, sugI = 0, uidN = 0, msgT = 0;
-  var AREA = { wall: 420, ceil: 170, floor: 170 };
-  var RATE = { wall: { plain: 18, stripe: 55, jaali: 140, slat: 190 }, ceil: { cove: 95, wood: 150, plain: 20 }, floor: { wood: 160, marble: 220, tile: 85, check: 110 } };
-  var WN = { plain: 'Wall paint', stripe: 'Wallpaper', jaali: 'Jaali wall panels', slat: 'Wooden slat panelling' };
+  /* ---------- state ---------- */
+  var ORIG = { wall: '#e9dfcf', wallTex: 'plain', accent: null, ceil: '#f4f1ea', ceilKind: 'plain', floor: 'wood', curtain: '#7a8fb8', sheer: false, light: 'none', sofa: '#6b7f6a', rug: false, plant: true, pos: {} };
+  var P = null, tol = 38, S = cl(ORIG), cat = 'walls', cmpOn = false, sugI = 0, uidN = 0, msgT = 0, moveOn = false, hist = [], gstOn = true, size = { l: '', w: '', h: '' };
+  var WN = { plain: 'Wall paint', wallpaper: 'Wallpaper', jaali: 'Jaali wall panels', slat: 'Wooden slat panelling' };
   var CN = { cove: 'False ceiling with cove light', wood: 'Wooden ceiling', plain: 'Ceiling paint' };
-  var FN = { wood: 'Wooden flooring', marble: 'Marble flooring', tile: 'Grey tile flooring', check: 'Chequered tile flooring' };
-  var LN = { chand: ['Chandelier', 9500], pendant: ['Pendant lights', 6500], ring: ['Ring light', 5200] };
-  var COLN = { '#e9dfcf': 'Sand', '#cfe3d4': 'Sage', '#f0c9b8': 'Blush', '#c9d6ec': 'Sky', '#f2e4a8': 'Butter', '#d9c8ea': 'Lilac', '#7a8fb8': 'Slate blue', '#c0636b': 'Rose', '#e7d8a8': 'Straw', '#4e7d6b': 'Forest', '#3a3f55': 'Midnight', '#6b7f6a': 'Moss', '#2f4b7c': 'Navy', '#b45a3c': 'Rust', '#8a8a8a': 'Grey', '#e5dccb': 'Linen' };
-  function cl(o) { return JSON.parse(JSON.stringify(o)); }
-  function inr(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
-  function est(s) {
-    if (P) { var pi = P.regions.length ? [['Wall paint, ' + (COLN[S.wall] || 'chosen colour') + ' (your photo)', RATE.wall.plain * AREA.wall, inr(RATE.wall.plain) + '/sq ft \u00D7 ' + AREA.wall + ' sq ft']] : []; return { items: pi, total: pi.length ? pi[0][1] : 0 }; }
-    var it = [];
-    if (s.wall !== ORIG.wall || s.wallTex !== ORIG.wallTex) { var r = RATE.wall[s.wallTex]; it.push([WN[s.wallTex] + (s.wallTex === 'slat' ? '' : ', ' + (COLN[s.wall] || '')), r * AREA.wall, inr(r) + '/sq ft × ' + AREA.wall + ' sq ft']); }
-    if (s.ceilKind !== ORIG.ceilKind) { var c = RATE.ceil[s.ceilKind]; it.push([CN[s.ceilKind], c * AREA.ceil, inr(c) + '/sq ft × ' + AREA.ceil + ' sq ft']); }
-    if (s.floor !== ORIG.floor) { var f = RATE.floor[s.floor]; it.push([FN[s.floor], f * AREA.floor, inr(f) + '/sq ft × ' + AREA.floor + ' sq ft']); }
-    if (s.curtain !== ORIG.curtain) it.push(['Curtains, ' + (COLN[s.curtain] || ''), 3500, 'stitched pair, 1 window']);
-    if (s.sheer) it.push(['Sheer curtain layer', 1800, '1 window']);
-    if (s.light !== 'none') it.push([LN[s.light][0], LN[s.light][1], 'supply and fitting']);
-    if (s.sofa !== ORIG.sofa) it.push(['New sofa, ' + (COLN[s.sofa] || ''), 28000, '3 seater']);
-    if (s.rug) it.push(['Rug', 6500, '6 by 8 ft']);
-    return { items: it, total: it.reduce(function (a, x) { return a + x[1]; }, 0) };
+  var FN = { wood: 'Wooden flooring', marble: 'Marble flooring', tile: 'Grey tile flooring', chequered: 'Chequered tile flooring' };
+  var LN = { chandelier: 'Chandelier', pendants: 'Pendant lights', 'ring light': 'Ring light' };
+  var COLN = { '#e9dfcf': 'Sand', '#cfe3d4': 'Sage', '#f0c9b8': 'Blush', '#c9d6ec': 'Sky', '#f2e4a8': 'Butter', '#d9c8ea': 'Lilac', '#7a8fb8': 'Slate blue', '#c0636b': 'Rose', '#e7d8a8': 'Straw', '#4e7d6b': 'Forest', '#3a3f55': 'Midnight', '#6b7f6a': 'Moss', '#2f4b7c': 'Navy', '#b45a3c': 'Rust', '#8a8a8a': 'Grey', '#e5dccb': 'Linen', '#ffffff': 'White', '#f7ead2': 'Cream' };
+  function rgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  function nameOf(hex) {
+    if (COLN[hex]) return tr(COLN[hex]) + ' ' + hex;
+    var a = rgb(hex), best = null, bd = 1e9; Object.keys(COLN).forEach(function (k) { var b = rgb(k), d = Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2); if (d < bd) { bd = d; best = k; } });
+    return tr(COLN[best]) + ' ' + tr('(approx.)') + ' ' + hex;
   }
-  function range(t) { return inr(Math.round(t * .85 / 500) * 500) + ' – ' + inr(Math.round(t * 1.15 / 500) * 500); }
+  function hexRgb(h) { return rgb(h); }
+  function say(t) { var m = $('dsMsg'); m.textContent = tr(t); clearTimeout(msgT); msgT = setTimeout(function () { m.textContent = tr('The room is an illustration. Prices are indicative and real quotes come from businesses.'); }, 6000); }
+
+  /* ---------- storage (try/catch, in-memory fallback) ---------- */
+  var memLooks = [], memSize = null;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function loadLooks() {
+    var raw = lsGet('nz_studio_looks'), v = null;
+    if (raw) { try { v = JSON.parse(raw); } catch (e) { v = null; } }
+    if (!Array.isArray(v)) return memLooks.slice();
+    return v.filter(function (l) { return l && l.s && typeof l.s === 'object' && typeof l.s.wall === 'string'; }).slice(0, 3).map(function (l) {
+      var s = Object.assign(cl(ORIG), l.s); if (!s.pos || typeof s.pos !== 'object') s.pos = {};
+      var tm = { stripe: 'wallpaper' }, fm = { check: 'chequered' }, lm = { chand: 'chandelier', pendant: 'pendants', ring: 'ring light' };
+      if (tm[s.wallTex]) s.wallTex = tm[s.wallTex]; if (fm[s.floor]) s.floor = fm[s.floor]; if (lm[s.light]) s.light = lm[s.light];
+      return { s: s };
+    });
+  }
+  function saveLooks(l) { memLooks = l.slice(); if (!lsSet('nz_studio_looks', JSON.stringify(l.map(function (x) { return { s: x.s }; })))) say('Could not save on this device. The look is kept until you close the page.'); }
+  var looks = loadLooks();
+  try { var sz = JSON.parse(lsGet('nz_studio_size') || 'null'); if (sz && typeof sz === 'object') size = { l: sz.l || '', w: sz.w || '', h: sz.h || '' }; } catch (e) {}
+
+  /* ---------- estimate ---------- */
+  function areasFromSize() {
+    var l = +size.l, w = +size.w, h = +size.h, o = {};
+    if (l >= 4 && w >= 4 && l <= 100 && w <= 100) { o.floor = Math.round(l * w); o.ceil = Math.round(l * w); }
+    if (l >= 4 && w >= 4 && h >= 6 && l <= 100 && w <= 100 && h <= 30) o.wall = Math.max(60, Math.round(2 * (l + w) * h - 48));
+    return o;
+  }
+  function calc(s) {
+    var o = { areas: areasFromSize(), gst: gstOn };
+    try {
+      if (P) return E.est({ photoWalls: P.regions.map(function (r) { return { painted: true, area: r.area || 0 }; }) }, ORIG, R, o);
+      return E.est(s || S, ORIG, R, o);
+    } catch (er) { return { error: String(er && er.message || er), empty: true, lines: [], needsInput: false, needsPrice: [], low: 0, high: 0, total: 0, gst: 0, subtotal: 0, fixedTotal: 0 }; }
+  }
+  function range(r) { return r.low === r.high ? inr(r.low) : inr(r.low) + ' – ' + inr(r.high); }
+  var TRADE = { wall: 'painter', prep: 'painter', accent: 'painter', prepAcc: 'painter', paint: 'painter', floor: 'flooring', floorRemoval: 'flooring', light: 'electrician', lightWiring: 'electrician', lightRemoval: 'electrician' };
+  var TRADE_NAME = { painter: 'WALLS (painter)', flooring: 'FLOOR (flooring)', electrician: 'LIGHTS (electrician)', 'interior-designer': 'CEILING, CURTAINS AND FURNITURE (interior designer)' };
+  function tradeOf(k) { return TRADE[k] || 'interior-designer'; }
+  function lineLabel(l) {
+    var k = l.key;
+    if (k === 'wall') return tr(WN[S.wallTex] || 'Walls');
+    if (k === 'accent') return tr('Accent wall') + ': ' + tr(WN[(S.accent && S.accent.tex) || 'plain']);
+    if (k === 'ceil') return tr(CN[S.ceilKind] || 'Ceiling');
+    if (k === 'floor') return tr(FN[S.floor] || 'Floor');
+    if (k === 'light') return tr(LN[S.light] || 'Light');
+    var m = { prep: 'Wall preparation and primer', prepAcc: 'Accent wall preparation', floorRemoval: 'Removing old floor', curtains: 'New curtains', sheer: 'Sheer curtains', lightWiring: 'Wiring for new light', lightRemoval: 'Removing old light', sofa: 'Reupholster sofa', rug: 'Rug', plant: 'Plant', mobilisation: 'Transport and site visit' };
+    return m[k] ? tr(m[k]) : l.label;
+  }
+  function sizeText() {
+    var a = areasFromSize();
+    return (a.floor && a.wall) ? tr('Room size') + ': ' + size.l + ' x ' + size.w + ' x ' + size.h + ' ft' : tr('Room size not given by the customer, a typical 12 x 14 ft room is assumed.');
+  }
   function summary() {
-    var e = est(S), l = ['Design from NIRMAZA Design Studio (' + (P ? 'customer\'s own room photo, wall colour only' : 'sample room, about 12 by 14 ft') + ')'];
-    if (!e.items.length) l.push('No changes chosen yet.');
-    e.items.forEach(function (x) { l.push('- ' + x[0] + ' (' + x[2] + ')'); });
-    if (e.items.length) l.push('Indicative estimate: ' + range(e.total) + '. Please send your own quote.');
-    return l.join('\n');
+    var r = calc(), L = [];
+    L.push(tr(DISC)); if (r.isExample) L.push('*** ' + tr(EXN) + ' ***');
+    L.push(tr('Design from NIRMAZA Design Studio') + (P ? ' (' + tr('customer\'s own room photo, wall colour only') + ')' : ''));
+    L.push(sizeText());
+    if (!P) {
+      L.push(tr('Compared with the current room') + ': ' + tr(COLN[ORIG.wall]) + ' ' + tr('walls') + ', ' + tr(FN[ORIG.floor]));
+      L.push(tr('Wall colour') + ': ' + nameOf(S.wall) + (S.accent && S.accent.colour ? '; ' + tr('Accent wall') + ': ' + nameOf(S.accent.colour) : ''));
+    } else if (P.regions.length) L.push(tr('Wall colour') + ': ' + nameOf(S.wall));
+    if (!r.lines.length) L.push(tr('No changes chosen yet.'));
+    var g = {}; r.lines.forEach(function (l) { var t = tradeOf(l.key); (g[t] = g[t] || []).push(l); });
+    ['painter', 'flooring', 'electrician', 'interior-designer'].forEach(function (t) {
+      if (!g[t]) return; L.push(''); L.push(TRADE_NAME[t]);
+      g[t].forEach(function (l) { L.push('- ' + lineLabel(l) + ': ' + inr(l.total) + ' (' + tr('material') + ' ' + inr(l.mat) + ', ' + tr('labour') + ' ' + inr(l.lab) + ')'); });
+    });
+    if (r.lines.length) { L.push(''); if (r.gst) L.push('GST ' + r.gstPct + '%: ' + inr(r.gst)); L.push(tr('Estimate') + ': ' + range(r)); }
+    var tr2 = Object.keys(g); L.trades = tr2; L.push(''); L.push(tr(DISC));
+    var out = L.join('\n'); return { text: out, trades: tr2 };
   }
-  function say(t) { var m = $('dsMsg'); m.textContent = t; clearTimeout(msgT); msgT = setTimeout(function () { m.textContent = 'The room is an illustration. Prices are indicative and real quotes come from businesses.'; }, 5000); }
+  var TRADE_MAP = { painter: 'painter', flooring: 'flooring', electrician: 'electrician', 'interior-designer': 'interior-designer' };
+  function pickSlug(trades) { return trades.length === 1 ? TRADE_MAP[trades[0]] : 'interior-designer'; }
+
+  function renderEst() {
+    var r = calc(), v = $('dsEv'), bk = $('dsBk');
+    $('dsEx').hidden = !r.isExample && !R._isExample; $('dsEx').textContent = tr(EXN); $('dsDisc').textContent = tr(DISC);
+    if (r.error) { v.textContent = tr('Could not work out a price'); bk.innerHTML = ''; bk.appendChild(document.createTextNode(r.error)); $('dsQuote').disabled = true; return; }
+    if (r.needsInput) v.textContent = tr('Enter the wall size to see an estimate');
+    else v.textContent = r.empty ? tr('No changes yet') : range(r);
+    bk.innerHTML = '';
+    if (!r.lines.length) { var s0 = document.createElement('small'); s0.textContent = tr(P ? 'Tap a wall in your photo, then enter its size.' : 'Change anything in the room to see its cost here.'); bk.appendChild(s0); }
+    r.lines.forEach(function (l) {
+      var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
+      a.textContent = lineLabel(l); a.appendChild(document.createElement('br')); sm.textContent = tr('Material') + ' ' + inr(l.mat) + ' · ' + tr('Labour') + ' ' + inr(l.lab); a.appendChild(sm); b.textContent = inr(l.total); d.appendChild(a); d.appendChild(b); bk.appendChild(d);
+    });
+    if (r.lines.length) {
+      if (r.gst) { var g = document.createElement('div'); g.innerHTML = '<span></span><b></b>'; g.firstChild.textContent = 'GST ' + r.gstPct + '%'; g.lastChild.textContent = inr(r.gst); bk.appendChild(g); }
+      var n = document.createElement('small'); n.textContent = tr('Compared with your current room. Choosing what is already there costs nothing. Range is plus or minus') + ' ' + Math.round(R.spread * 100) + '%.'; bk.appendChild(n);
+    }
+    $('dsQuote').disabled = r.empty || r.needsInput;
+  }
+
+  /* ---------- undo ---------- */
+  function updUn() { $('dsUn').disabled = P ? !P.regions.length : !hist.length; }
+  function snap() { if (P) return; hist.push(cl(S)); if (hist.length > 20) hist.shift(); updUn(); }
 
   /* ---------- drawing ---------- */
-  var drag = null, dragged = false;
+  var drag = null, dragged = false, kbSnap = false;
+  var BAND = { light: [-30, 40], sofa: [-60, 60], table: [-60, 60], rug: [-50, 50], plant: [-60, 50], frameA: [-30, 70], frameB: [-30, 70], window: [-30, 50] };
+  function clampPos(g, k, nx, ny) {
+    var b; try { b = g.getBBox(); } catch (e) { b = null; }
+    if (b && b.width > 0) {
+      nx = Math.max(-b.x - .6 * b.width, Math.min(360 - .4 * b.width - b.x, nx));
+      ny = Math.max(-b.y - .6 * b.height, Math.min(300 - .4 * b.height - b.y, ny));
+    }
+    var bd = BAND[k]; if (bd) ny = Math.max(bd[0], Math.min(bd[1], ny));
+    return [nx, ny];
+  }
+  function applyPos(g, k, nx, ny) { var c = clampPos(g, k, nx, ny); S.pos = S.pos || {}; S.pos[k] = c; g.setAttribute('transform', 'translate(' + c[0].toFixed(1) + ' ' + c[1].toFixed(1) + ')'); }
   function wireDrag(svg) {
     function pt(e) { var q = svg.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; var m = svg.getScreenCTM(); return m ? q.matrixTransform(m.inverse()) : null; }
     svg.addEventListener('pointerdown', function (e) {
-      var g = e.target.closest && e.target.closest('[data-m]'); if (!g) return; var q = pt(e); if (!q) return;
-      var m = g.getAttribute('data-m'), b = (S.pos && S.pos[m]) || [0, 0];
-      drag = { g: g, m: m, x: q.x, y: q.y, bx: b[0], by: b[1], moved: false };
+      var g = e.target.closest && e.target.closest('[data-m]'); if (!g) return;
+      if (e.pointerType === 'touch' && !moveOn) return;       // phones: scroll unless Move items is on
+      var q = pt(e); if (!q) return; var m = g.getAttribute('data-m'), b = (S.pos && S.pos[m]) || [0, 0];
+      drag = { g: g, m: m, x: q.x, y: q.y, cx: e.clientX, cy: e.clientY, bx: b[0], by: b[1], moved: false, id: e.pointerId };
       try { g.setPointerCapture(e.pointerId); } catch (er) {}
-      e.preventDefault();
     });
     svg.addEventListener('pointermove', function (e) {
-      if (!drag) return; var q = pt(e); if (!q) return; var dx = q.x - drag.x, dy = q.y - drag.y;
-      if (!drag.moved && Math.hypot(dx, dy) < 3) return; drag.moved = true;
-      var nx = Math.max(-300, Math.min(300, drag.bx + dx)), ny = Math.max(-250, Math.min(250, drag.by + dy));
-      S.pos = S.pos || {}; S.pos[drag.m] = [nx, ny]; drag.g.setAttribute('transform', 'translate(' + nx.toFixed(1) + ' ' + ny.toFixed(1) + ')');
+      if (!drag || e.pointerId !== drag.id) return; var q = pt(e); if (!q) return;
+      if (!drag.moved) { if (Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) < 6) return; drag.moved = true; snap(); }
+      applyPos(drag.g, drag.m, drag.bx + (q.x - drag.x), drag.by + (q.y - drag.y));
     });
-    function up() { if (drag && drag.moved) { dragged = true; setTimeout(function () { dragged = false; }, 60); } drag = null; }
-    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    function up() { if (drag && drag.moved) { dragged = true; setTimeout(function () { dragged = false; }, 0); renderOpts(); } drag = null; }
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { svg.addEventListener(n, up); });
+    svg.addEventListener('keydown', function (e) {
+      var g = e.target.closest && e.target.closest('[data-m]'); if (!g) return;
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return;
+      e.preventDefault(); var st = e.shiftKey ? 16 : 4, m = g.getAttribute('data-m'), b = (S.pos && S.pos[m]) || [0, 0];
+      if (!kbSnap) { snap(); kbSnap = true; } applyPos(g, m, b[0] + d[0] * st, b[1] + d[1] * st);
+    });
+    svg.addEventListener('focusout', function () { kbSnap = false; });
   }
+  window.addEventListener('pointerup', function () { if (drag) { drag = null; } });
   function renderStage() {
     if (P) { paintPhoto(); applyCmp(); return; }
     $('dsL0').innerHTML = room(S, 'a' + (++uidN));
     $('dsL1').innerHTML = room(ORIG, 'o' + uidN);
-    applyCmp();
-    wireDrag($('dsL0').querySelector('svg'));
-    $('dsL0').querySelector('svg').addEventListener('click', function (e) {
+    var svg = $('dsL0').querySelector('svg'); wireDrag(svg);
+    svg.addEventListener('click', function (e) {
       if (dragged) return;
       var t = e.target.closest('[data-p]'); if (!t) { var mg = e.target.closest('[data-m]'); t = mg && mg.querySelector('[data-p]'); } if (!t) return;
-      setCat({ ceil: 'ceiling', wall: 'walls', floor: 'floor', curtain: 'curtains', sofa: 'furniture' }[t.getAttribute('data-p')]);
+      var c = { ceil: 'ceiling', wall: 'walls', floor: 'floor', curtain: 'curtains', sofa: 'furniture' }[t.getAttribute('data-p')]; if (c) setCat(c);
     });
+    applyCmp();
   }
   function flash() {
-    var m = { ceiling: 'ceil', walls: 'wall', floor: 'floor', curtains: 'curtain', furniture: 'sofa' }[cat]; if (!m) return;
+    var m = { ceiling: 'ceil', walls: 'wall', floor: 'floor', curtains: 'curtain', furniture: 'sofa' }[cat]; if (!m || P) return;
     $('dsL0').querySelectorAll('[data-p="' + m + '"]').forEach(function (el) { (el.tagName === 'g' ? el.querySelectorAll('path,rect,polygon') : [el]).forEach(function (x) { x.classList.add('ds-pick'); }); });
     setTimeout(function () { document.querySelectorAll('#dsL0 .ds-pick').forEach(function (x) { x.classList.remove('ds-pick'); }); }, 1400);
-  }
-  function renderEst() {
-    var e = est(S); $('dsEv').textContent = e.items.length ? range(e.total) : 'No changes yet';
-    $('dsBk').innerHTML = e.items.length ? e.items.map(function (x) { return '<div><span>' + x[0] + '<br><small>' + x[2] + '</small></span><b>' + inr(x[1]) + '</b></div>'; }).join('') + '<small>Indicative range of ±15%. Real quotes come from businesses.</small>' : '<small>Change anything in the room to see its cost here.</small>';
-    $('dsQuote').disabled = !e.items.length;
   }
   var CATS = [['walls', 'Walls'], ['ceiling', 'Ceiling'], ['floor', 'Floor'], ['curtains', 'Curtains'], ['lights', 'Lights'], ['furniture', 'Furniture']];
   function renderCats() {
@@ -267,51 +550,82 @@
     CATS.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', c[0] === cat); b.textContent = c[1]; b.addEventListener('click', function () { setCat(c[0]); }); $('dsCats').appendChild(b); });
   }
   function lab(t) { var l = document.createElement('div'); l.className = 'ds-lab'; l.textContent = t; return l; }
-  function sw(list, key) {
+  function sw(list, get, set) {
     var d = document.createElement('div'); d.className = 'ds-row';
-    list.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-sw'; b.style.background = c[0]; b.setAttribute('aria-label', c[1]); b.title = c[1]; b.setAttribute('aria-pressed', S[key] === c[0]); b.addEventListener('click', function () { S[key] = c[0]; if (P && P.regions.length) P.regions[P.regions.length - 1].col = hexRgb(c[0]); redraw(!!P); }); d.appendChild(b); });
+    list.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-sw'; b.style.background = c[0]; b.setAttribute('aria-label', c[1]); b.title = c[1]; b.setAttribute('aria-pressed', get() === c[0]); b.addEventListener('click', function () { snap(); set(c[0]); redraw(!!P); }); d.appendChild(b); });
     return d;
   }
   function chips(list, get, set) {
     var d = document.createElement('div'); d.className = 'ds-row';
-    list.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-opt'; b.innerHTML = '<span>' + c[1] + '</span>' + (c[2] ? '<small>' + c[2] + '</small>' : ''); b.setAttribute('aria-pressed', get(c[0])); b.addEventListener('click', function () { set(c[0]); redraw(); }); d.appendChild(b); });
+    list.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-opt'; var s1 = document.createElement('span'); s1.textContent = c[1]; b.appendChild(s1); if (c[2]) { var s2 = document.createElement('small'); s2.textContent = c[2]; b.appendChild(s2); } b.setAttribute('aria-pressed', get(c[0])); b.addEventListener('click', function () { snap(); set(c[0]); redraw(); }); d.appendChild(b); });
     return d;
   }
+  function rateTxt(r) { return '₹' + (r.mat + r.lab) + '/sq ft'; }
+  var WCOL = [['#e9dfcf', 'Sand'], ['#cfe3d4', 'Sage'], ['#f0c9b8', 'Blush'], ['#c9d6ec', 'Sky'], ['#f2e4a8', 'Butter'], ['#d9c8ea', 'Lilac']];
+  var TABKEYS = { curtains: ['window'], lights: ['light'], furniture: ['sofa', 'table', 'rug', 'plant', 'frameA', 'frameB'] };
   function renderOpts() {
     var o = $('dsOpts'); o.innerHTML = '';
     if (P) {
       o.appendChild(lab('Tap a wall in your photo, then pick a colour'));
-      o.appendChild(sw([['#e9dfcf', 'Sand'], ['#cfe3d4', 'Sage'], ['#f0c9b8', 'Blush'], ['#c9d6ec', 'Sky'], ['#f2e4a8', 'Butter'], ['#d9c8ea', 'Lilac'], ['#c0636b', 'Rose'], ['#4e7d6b', 'Forest'], ['#2f4b7c', 'Navy'], ['#b45a3c', 'Rust']], 'wall'));
+      o.appendChild(sw(WCOL.concat([['#c0636b', 'Rose'], ['#4e7d6b', 'Forest'], ['#2f4b7c', 'Navy'], ['#b45a3c', 'Rust']]), function () { return S.wall; }, function (c) { S.wall = c; if (P.regions.length) P.regions[P.regions.length - 1].col = hexRgb(c); }));
       o.appendChild(lab('Match strictness (raise it if the wall is only part coloured)'));
       var rg = document.createElement('input'); rg.type = 'range'; rg.min = 12; rg.max = 90; rg.value = tol; rg.setAttribute('aria-label', 'Match strictness'); rg.style.width = '100%'; rg.addEventListener('input', function () { tol = +rg.value; }); o.appendChild(rg);
+      if (P.regions.length) o.appendChild(lab('Size of each painted wall (feet), needed for the estimate'));
+      P.regions.forEach(function (r, i) {
+        var d = document.createElement('div'); d.className = 'ds-row';
+        var nm = document.createElement('span'); nm.className = 'ds-wn'; nm.textContent = tr('Wall') + ' ' + (i + 1); d.appendChild(nm);
+        function inp(key, ph) { var x = document.createElement('input'); x.type = 'number'; x.inputMode = 'decimal'; x.min = 1; x.max = 200; x.step = '0.5'; x.className = 'ds-num'; x.placeholder = tr(ph); x.setAttribute('aria-label', tr('Wall') + ' ' + (i + 1) + ' ' + tr(ph)); x.value = r[key] || ''; x.addEventListener('input', function () { r[key] = +x.value > 0 ? +x.value : 0; r.area = (r.w > 0 && r.h > 0) ? Math.round(r.w * r.h) : 0; renderEst(); }); return x; }
+        d.appendChild(inp('w', 'Width')); var t = document.createElement('span'); t.textContent = '×'; d.appendChild(t); d.appendChild(inp('h', 'Height')); o.appendChild(d);
+      });
       var u = document.createElement('button'); u.type = 'button'; u.className = 'ds-opt'; u.textContent = 'Undo last wall'; u.addEventListener('click', function () { P.regions.pop(); redraw(true); }); o.appendChild(u);
+      var cn = document.createElement('p'); cn.className = 'ds-note'; cn.textContent = 'Colours look different on every screen. Check a shade card before you buy paint.'; o.appendChild(cn);
       return;
     }
     if (cat === 'walls') {
-      o.appendChild(lab('Colour')); o.appendChild(sw([['#e9dfcf', 'Sand'], ['#cfe3d4', 'Sage'], ['#f0c9b8', 'Blush'], ['#c9d6ec', 'Sky'], ['#f2e4a8', 'Butter'], ['#d9c8ea', 'Lilac']], 'wall'));
-      o.appendChild(lab('Finish')); o.appendChild(chips([['plain', 'Plain paint', '₹18/sq ft'], ['stripe', 'Wallpaper', '₹55/sq ft'], ['jaali', 'Jaali panel', '₹140/sq ft'], ['slat', 'Wood slats', '₹190/sq ft']], function (k) { return S.wallTex === k; }, function (k) { S.wallTex = k; }));
+      o.appendChild(lab('Colour')); o.appendChild(sw(WCOL, function () { return S.wall; }, function (c) { S.wall = c; }));
+      o.appendChild(lab('Finish')); o.appendChild(chips([['plain', 'Plain paint', rateTxt({ mat: R.wall.plain.mat + R.prepWall.mat, lab: R.wall.plain.lab + R.prepWall.lab })], ['wallpaper', 'Wallpaper', rateTxt(R.wall.wallpaper)], ['jaali', 'Jaali panel', rateTxt(R.wall.jaali)], ['slat', 'Wood slats', rateTxt(R.wall.slat)]], function (k) { return S.wallTex === k; }, function (k) { S.wallTex = k; }));
+      o.appendChild(chips([['acc', S.accent ? 'Accent wall: on' : 'Add an accent wall', 'left wall']], function () { return !!S.accent; }, function () { S.accent = S.accent ? null : { colour: '#2f4b7c', tex: 'plain' }; }));
+      if (S.accent) {
+        o.appendChild(lab('Accent wall colour')); o.appendChild(sw([['#2f4b7c', 'Navy'], ['#b45a3c', 'Rust'], ['#4e7d6b', 'Forest'], ['#c0636b', 'Rose'], ['#3a3f55', 'Midnight']], function () { return S.accent.colour; }, function (c) { S.accent.colour = c; }));
+        o.appendChild(lab('Accent wall finish')); o.appendChild(chips([['plain', 'Plain paint'], ['wallpaper', 'Wallpaper'], ['jaali', 'Jaali panel'], ['slat', 'Wood slats']], function (k) { return S.accent.tex === k; }, function (k) { S.accent.tex = k; }));
+      }
     } else if (cat === 'ceiling') {
-      o.appendChild(lab('Ceiling design')); o.appendChild(chips([['plain', 'Plain', '₹20/sq ft'], ['cove', 'False ceiling, cove light', '₹95/sq ft'], ['wood', 'Wooden', '₹150/sq ft']], function (k) { return S.ceilKind === k; }, function (k) { S.ceilKind = k; }));
+      o.appendChild(lab('Ceiling design')); o.appendChild(chips([['plain', 'Plain', rateTxt(R.ceil.plain)], ['cove', 'False ceiling, cove light', rateTxt(R.ceil.cove)], ['wood', 'Wooden', rateTxt(R.ceil.wood)]], function (k) { return S.ceilKind === k; }, function (k) { S.ceilKind = k; }));
     } else if (cat === 'floor') {
-      o.appendChild(lab('Flooring')); o.appendChild(chips([['wood', 'Wood', '₹160/sq ft'], ['marble', 'Marble', '₹220/sq ft'], ['tile', 'Grey tile', '₹85/sq ft'], ['check', 'Chequered tile', '₹110/sq ft']], function (k) { return S.floor === k; }, function (k) { S.floor = k; }));
+      o.appendChild(lab('Flooring')); o.appendChild(chips([['wood', 'Wood', rateTxt(R.floor.wood)], ['marble', 'Marble', rateTxt(R.floor.marble)], ['tile', 'Grey tile', rateTxt(R.floor.tile)], ['chequered', 'Chequered tile', rateTxt(R.floor.chequered)]], function (k) { return S.floor === k; }, function (k) { S.floor = k; }));
     } else if (cat === 'curtains') {
-      o.appendChild(lab('Curtain colour')); o.appendChild(sw([['#7a8fb8', 'Slate blue'], ['#c0636b', 'Rose'], ['#e7d8a8', 'Straw'], ['#4e7d6b', 'Forest'], ['#3a3f55', 'Midnight']], 'curtain'));
-      o.appendChild(chips([['sheer', 'Add a sheer layer', '₹1,800']], function () { return S.sheer; }, function () { S.sheer = !S.sheer; }));
+      o.appendChild(lab('Curtain colour')); o.appendChild(sw([['#7a8fb8', 'Slate blue'], ['#c0636b', 'Rose'], ['#e7d8a8', 'Straw'], ['#4e7d6b', 'Forest'], ['#3a3f55', 'Midnight']], function () { return S.curtain; }, function (c) { S.curtain = c; }));
+      o.appendChild(chips([['sheer', 'Add a sheer layer', inr(R.flat.sheer.mat + R.flat.sheer.lab)]], function () { return S.sheer; }, function () { S.sheer = !S.sheer; }));
     } else if (cat === 'lights') {
-      o.appendChild(lab('Ceiling light')); o.appendChild(chips([['none', 'None'], ['chand', 'Chandelier', '₹9,500'], ['pendant', 'Pendants', '₹6,500'], ['ring', 'Ring light', '₹5,200']], function (k) { return S.light === k; }, function (k) { S.light = k; }));
+      o.appendChild(lab('Ceiling light')); o.appendChild(chips([['none', 'None'], ['chandelier', 'Chandelier', inr(R.flat.chandelier.mat + R.flat.chandelier.lab)], ['pendants', 'Pendants', inr(R.flat.pendants.mat + R.flat.pendants.lab)], ['ring light', 'Ring light', inr(R.flat.ring.mat + R.flat.ring.lab)]], function (k) { return S.light === k; }, function (k) { S.light = k; }));
     } else {
-      o.appendChild(lab('Sofa colour')); o.appendChild(sw([['#6b7f6a', 'Moss'], ['#2f4b7c', 'Navy'], ['#b45a3c', 'Rust'], ['#8a8a8a', 'Grey'], ['#e5dccb', 'Linen']], 'sofa'));
-      o.appendChild(chips([['rug', 'Rug', '₹6,500'], ['plant', 'Plant', '₹1,200']], function (k) { return S[k]; }, function (k) { S[k] = !S[k]; }));
+      o.appendChild(lab('Sofa colour (reupholstering)')); o.appendChild(sw([['#6b7f6a', 'Moss'], ['#2f4b7c', 'Navy'], ['#b45a3c', 'Rust'], ['#8a8a8a', 'Grey'], ['#e5dccb', 'Linen']], function () { return S.sofa; }, function (c) { S.sofa = c; }));
+      o.appendChild(chips([['rug', 'Rug', inr(R.flat.rug.mat + R.flat.rug.lab)], ['plant', 'Plant', inr(R.flat.plant.mat + R.flat.plant.lab)]], function (k) { return S[k]; }, function (k) { S[k] = !S[k]; }));
+    }
+    var keys = TABKEYS[cat]; if (keys && keys.some(function (k) { return S.pos && S.pos[k]; })) {
+      var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'ds-opt'; pb.textContent = 'Put back moved items';
+      pb.addEventListener('click', function () { snap(); keys.forEach(function (k) { if (S.pos) delete S.pos[k]; }); redraw(true); }); o.appendChild(pb);
     }
   }
   function renderLooks() {
     var lk = $('dsLk'); lk.innerHTML = '';
     for (var i = 0; i < 3; i++) {
-      if (looks[i]) { (function (l, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-look'; b.setAttribute('aria-label', 'Open saved look ' + (i + 1)); b.innerHTML = '<div class="th">' + room(l.s, 't' + (++uidN)) + '</div><b>Look ' + (i + 1) + ' · ' + (l.t ? inr(l.t) : 'Original') + '</b>'; b.addEventListener('click', function () { S = cl(l.s); redraw(); }); lk.appendChild(b); })(looks[i], i); }
-      else { var e = document.createElement('div'); e.className = 'ds-look empty'; e.textContent = i === 0 ? 'Save a look to compare' : 'Empty'; lk.appendChild(e); }
+      if (looks[i]) {
+        (function (l, i) {
+          var w = document.createElement('div'); w.className = 'ds-lw';
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-look'; b.setAttribute('aria-label', tr('Open saved look') + ' ' + (i + 1));
+          var th = document.createElement('div'); th.className = 'th'; th.innerHTML = room(l.s, 't' + (++uidN)); b.appendChild(th);
+          var bb = document.createElement('b'), r = E.est(l.s, ORIG, R, { areas: areasFromSize(), gst: gstOn }); bb.textContent = tr('Look') + ' ' + (i + 1) + ' · ' + (r.empty ? tr('Original') : inr(r.total)); b.appendChild(bb);
+          b.addEventListener('click', function () { if (P) { P = null; mode(); } snap(); S = cl(l.s); redraw(); });
+          var x = document.createElement('button'); x.type = 'button'; x.className = 'ds-x'; x.textContent = '×'; x.setAttribute('aria-label', tr('Delete saved look') + ' ' + (i + 1));
+          x.addEventListener('click', function () { looks.splice(i, 1); saveLooks(looks); renderLooks(); say('Look deleted.'); });
+          w.appendChild(b); w.appendChild(x); lk.appendChild(w);
+        })(looks[i], i);
+      } else { var e = document.createElement('div'); e.className = 'ds-look empty'; e.textContent = i === 0 ? tr('Save a look to compare') : tr('Empty'); lk.appendChild(e); }
     }
   }
-  function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+
+  /* ---------- photo mode ---------- */
   function paintPhoto() {
     var w = P.w, h = P.h, c = document.createElement('canvas'), x;
     c.width = w; c.height = h; x = c.getContext('2d');
@@ -324,7 +638,7 @@
     });
     x.putImageData(im, 0, 0); P.out = c;
     var o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').putImageData(P.orig, 0, 0);
-    [c, o].forEach(function (cv) { cv.style.cssText = 'width:100%;height:auto;display:block'; });
+    [c, o].forEach(function (cv) { cv.style.cssText = 'width:100%;height:auto;display:block;touch-action:pan-y'; });
     c.style.cursor = 'crosshair'; c.setAttribute('aria-label', 'Your room photo. Tap a wall to paint it.');
     c.addEventListener('click', function (e) { var r2 = c.getBoundingClientRect(); fillAt(Math.floor((e.clientX - r2.left) / r2.width * w), Math.floor((e.clientY - r2.top) / r2.height * h)); });
     $('dsL0').innerHTML = ''; $('dsL0').appendChild(c); $('dsL1').innerHTML = ''; $('dsL1').appendChild(o);
@@ -335,88 +649,113 @@
     function ok(q) { if (mask[q]) return; var k = q * 4, dr = d[k] - r0, dg = d[k + 1] - g0, db = d[k + 2] - b0; if (dr * dr + dg * dg + db * db <= t2) { mask[q] = 1; st.push(q); } }
     while (st.length) { var q = st.pop(), x = q % w; cnt++; if (x > 0) ok(q - 1); if (x < w - 1) ok(q + 1); if (q >= w) ok(q - w); if (q < w * (h - 1)) ok(q + w); }
     if (cnt < 40) { say('That spot is too small. Tap a bigger part of the wall.'); return; }
-    P.regions.push({ mask: mask, col: hexRgb(S.wall), sl: Math.max(30, .299 * r0 + .587 * g0 + .114 * b0) });
+    if (P.regions.length >= 10) { say('You can paint up to 10 walls. Undo one to add another.'); return; }
+    P.regions.push({ mask: mask, col: hexRgb(S.wall), sl: Math.max(30, .299 * r0 + .587 * g0 + .114 * b0), w: 0, h: 0, area: 0 });
     redraw(true); if (cnt > w * h * .85) say('Almost the whole photo was painted. Lower the strictness slider and tap again.');
   }
   function loadPhoto(file) {
-    if (!file) return; var img = new Image(), u = URL.createObjectURL(file);
-    img.onload = function () {
-      var m = 900, k = Math.min(1, m / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k)), c = document.createElement('canvas');
-      c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(u);
-      P = { w: w, h: h, orig: x.getImageData(0, 0, w, h), regions: [] }; S.wall = '#cfe3d4'; mode();
-      say('Photo added. Tap a wall to paint it.');
-    };
-    img.onerror = function () { say('Could not open that picture. Try a JPG or PNG photo.'); };
-    img.src = u;
+    if (!file) return;
+    if (file.size > 15 * 1024 * 1024) { say('That picture is too big (over 15 MB). Please choose a smaller photo.'); return; }
+    if (/heic|heif/i.test(file.type + file.name)) { say('This phone format (HEIC) cannot be opened. Please take a JPEG photo or use the camera directly.'); return; }
+    var cores = navigator.hardwareConcurrency || 4, m = cores <= 4 ? 720 : 900;
+    function done(src, nw, nh) {
+      var k = Math.min(1, m / Math.max(nw, nh)), w = Math.max(1, Math.round(nw * k)), h = Math.max(1, Math.round(nh * k)), c = document.createElement('canvas');
+      c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(src, 0, 0, w, h);
+      P = { w: w, h: h, orig: x.getImageData(0, 0, w, h), regions: [] }; S.wall = '#cfe3d4'; mode(); say('Photo added. Tap a wall to paint it.');
+    }
+    function viaImg() { var img = new Image(), u = URL.createObjectURL(file); img.onload = function () { URL.revokeObjectURL(u); done(img, img.naturalWidth, img.naturalHeight); }; img.onerror = function () { say('Could not open that picture. Try a JPG or PNG photo.'); }; img.src = u; }
+    if (window.createImageBitmap) createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bm) { done(bm, bm.width, bm.height); }, viaImg); else viaImg();
   }
   function mode() {
     $('dsUp').textContent = P ? 'Use sample room' : 'Use my photo'; $('dsBd').textContent = P ? 'Your photo' : 'Sample room';
-    ['dsSug', 'dsSv'].forEach(function (i) { $(i).disabled = !!P; });
+    ['dsSug', 'dsSv', 'dsMv'].forEach(function (i) { $(i).disabled = !!P; }); $('dsSize').hidden = false;
     renderCats(); redraw(true);
   }
-  $('dsUp').addEventListener('click', function () { if (P) { P = null; S = cl(ORIG); mode(); } else $('dsFile').click(); });
-  $('dsFile').addEventListener('change', function () { loadPhoto(this.files[0]); this.value = ''; });
   function applyCmp() {
     $('dsL1').hidden = !cmpOn; $('dsDv').hidden = !cmpOn; $('dsCw').hidden = !cmpOn; $('dsBd2').hidden = !cmpOn;
     $('dsCm').setAttribute('aria-pressed', cmpOn); $('dsCm').textContent = cmpOn ? 'Hide compare' : 'Compare';
     var p = +$('dsCmp').value; $('dsL1').style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)'; $('dsDv').style.left = 'calc(' + p + '% - 1.5px)';
+    $('dsCmpNote').textContent = cmpOn && !P ? tr('The Original side shows the room with everything in its starting place.') : '';
   }
-  function redraw(nf) { renderStage(); renderOpts(); renderEst(); if (nf !== true) flash(); }
+  function redraw(nf) { renderStage(); renderOpts(); renderEst(); updUn(); if (nf !== true) flash(); }
   function setCat(c) { cat = c; renderCats(); renderOpts(); flash(); }
 
   /* ---------- buttons ---------- */
   $('dsCmp').addEventListener('input', applyCmp);
   $('dsCm').addEventListener('click', function () { cmpOn = !cmpOn; applyCmp(); });
-  $('dsRs').addEventListener('click', function () { if (P) { P.regions = []; redraw(true); } else { S = cl(ORIG); redraw(); } });
+  $('dsRs').addEventListener('click', function () { if (P) { P.regions = []; redraw(true); } else { snap(); S = cl(ORIG); redraw(); } });
+  $('dsUn').addEventListener('click', function () { if (P) { P.regions.pop(); redraw(true); } else if (hist.length) { S = hist.pop(); redraw(true); } });
   $('dsEb').addEventListener('click', function () { var h = $('dsBk').hidden; $('dsBk').hidden = !h; this.setAttribute('aria-expanded', h); if (h) $('dsBk').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
-  $('dsSv').addEventListener('click', function () { looks.unshift({ s: cl(S), t: est(S).total }); looks = looks.slice(0, 3); renderLooks(); say('Look saved. You can keep up to three.'); });
+  $('dsSv').addEventListener('click', function () {
+    if (looks.length >= 3) { looks.pop(); say('Three looks are saved, so the oldest was replaced.'); } else say('Look saved. You can keep up to three.');
+    looks.unshift({ s: cl(S) }); looks = looks.slice(0, 3); saveLooks(looks); renderLooks();
+  });
+  $('dsMv').addEventListener('click', function () { moveOn = !moveOn; this.setAttribute('aria-pressed', moveOn); $('dsMain').classList.toggle('moveon', moveOn); say(moveOn ? 'Move items is on. Drag an item to move it. Tap again to scroll the page.' : 'Move items is off.'); });
   var SUG = [
-    { wall: '#f0c9b8', wallTex: 'jaali', ceil: '#f7ead2', ceilKind: 'cove', floor: 'marble', curtain: '#c0636b', sheer: true, light: 'chand', sofa: '#b45a3c', rug: true },
-    { wall: '#c9d6ec', wallTex: 'plain', ceil: '#ffffff', ceilKind: 'cove', floor: 'tile', curtain: '#3a3f55', sheer: false, light: 'ring', sofa: '#2f4b7c', rug: false },
-    { wall: '#e9dfcf', wallTex: 'slat', ceil: '#f4f1ea', ceilKind: 'wood', floor: 'wood', curtain: '#4e7d6b', sheer: true, light: 'pendant', sofa: '#e5dccb', rug: true }
+    { wall: '#f0c9b8', wallTex: 'jaali', ceil: '#f7ead2', ceilKind: 'cove', floor: 'marble', curtain: '#c0636b', sheer: true, light: 'chandelier', sofa: '#b45a3c', rug: true },
+    { wall: '#c9d6ec', wallTex: 'plain', ceil: '#ffffff', ceilKind: 'cove', floor: 'tile', curtain: '#3a3f55', sheer: false, light: 'ring light', sofa: '#2f4b7c', rug: false },
+    { wall: '#e9dfcf', wallTex: 'slat', ceil: '#f4f1ea', ceilKind: 'wood', floor: 'wood', curtain: '#4e7d6b', sheer: true, light: 'pendants', sofa: '#e5dccb', rug: true }
   ];
-  $('dsSug').addEventListener('click', function () { S = Object.assign(cl(ORIG), SUG[sugI++ % SUG.length]); redraw(); say('A ready-made look. Change anything you like.'); });
+  $('dsSug').addEventListener('click', function () { snap(); S = Object.assign(cl(ORIG), SUG[sugI++ % SUG.length]); redraw(); say('A ready-made look. Moved items were put back. Change anything you like.'); });
+  $('dsUp').addEventListener('click', function () { if (P) { P = null; S = cl(ORIG); hist = []; mode(); } else $('dsFile').click(); });
+  $('dsFile').addEventListener('change', function () { loadPhoto(this.files[0]); this.value = ''; });
+  $('dsGst').addEventListener('change', function () { gstOn = this.checked; renderEst(); renderLooks(); });
+  ['dsSl', 'dsSw', 'dsSh'].forEach(function (id, i) { var key = ['l', 'w', 'h'][i], el = $(id); if (size[key]) el.value = size[key];
+    el.addEventListener('input', function () { size[key] = el.value; lsSet('nz_studio_size', JSON.stringify(size)); var a = areasFromSize(); $('dsSn').textContent = tr((a.floor && a.wall) ? 'Areas worked out from your room size.' : 'Based on a typical 12 by 14 ft room.'); renderEst(); }); });
+  (function () { var a = areasFromSize(); $('dsSn').textContent = tr((a.floor && a.wall) ? 'Areas worked out from your room size.' : 'Based on a typical 12 by 14 ft room.'); })();
 
+  function wrapText(x, text, maxW) { var words = String(text).split(' '), lines = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }); if (cur) lines.push(cur); return lines; }
   function savePicture() {
-    var e = est(S), svg = P ? '' : room(S, 'p' + (++uidN)), img = new Image(), url = P ? '' : URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-    img.onload = function () {
-      var W = 1080, H = P ? Math.round(1080 * P.h / P.w) : 900, c = document.createElement('canvas'); c.width = W; c.height = H + 90; var x = c.getContext('2d');
-      x.fillStyle = '#fff'; x.fillRect(0, 0, W, H + 90); x.drawImage(P ? P.out : img, 0, 0, W, H);
-      x.fillStyle = '#0f1b3d'; x.fillRect(0, H, W, 90);
-      x.fillStyle = '#fff'; x.font = '700 30px sans-serif'; x.fillText('NIRMAZA Design Studio', 28, H + 40);
-      x.font = '500 24px sans-serif'; x.fillStyle = '#c8d3ea'; x.fillText(e.items.length ? 'Indicative estimate ' + range(e.total) : (P ? 'Your room' : 'Sample room'), 28, H + 72);
+    var r = calc(), svg = P ? '' : room(S, 'p' + (++uidN)), img = new Image(), url = P ? '' : URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    function build() {
+      var W = 1080, H = P ? Math.round(1080 * P.h / P.w) : 900, c = document.createElement('canvas'), x = c.getContext('2d');
+      x.font = '500 22px sans-serif'; var dl = wrapText(x, tr(DISC), W - 56), FH = 96 + dl.length * 28 + (r.isExample ? 44 : 0);
+      c.width = W; c.height = H + FH; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H + FH); x.drawImage(P ? P.out : img, 0, 0, W, H);
+      x.fillStyle = '#0f1b3d'; x.fillRect(0, H, W, FH); var y = H + 38;
+      x.fillStyle = '#fff'; x.font = '700 30px sans-serif'; x.fillText('NIRMAZA Design Studio', 28, y); x.textAlign = 'right'; x.font = '500 20px sans-serif'; x.fillStyle = '#c8d3ea'; x.fillText(new Date().toLocaleDateString(HI ? 'hi-IN' : 'en-IN'), W - 28, y); x.textAlign = 'left';
+      y += 36; x.font = '600 26px sans-serif'; x.fillStyle = '#fff'; x.fillText(r.needsInput ? tr('Enter the wall size to see an estimate') : (r.empty ? tr(P ? 'Your room' : 'Sample room') : tr('Estimate') + ' ' + range(r)), 28, y);
+      if (r.isExample) { y += 34; x.fillStyle = '#ffd36b'; x.font = '700 22px sans-serif'; x.fillText(tr(EXN), 28, y); }
+      x.fillStyle = '#c8d3ea'; x.font = '500 22px sans-serif'; dl.forEach(function (t) { y += 28; x.fillText(t, 28, y); });
       if (url) URL.revokeObjectURL(url);
-      try {
-        c.toBlob(function (b) { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'nirmaza-design.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); say('Picture saved to your downloads.'); }, 'image/png');
-      } catch (er) { say('Could not save the picture on this device.'); }
-    };
-    img.onerror = function () { say('Could not save the picture on this device.'); };
-    if (P) img.onload(); else img.src = url;
+      c.toBlob(function (b) { if (!b) { say('Could not save the picture on this device.'); return; } var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'nirmaza-design.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); say('Picture saved to your downloads.'); }, 'image/png');
+    }
+    var go = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(build, build); };
+    if (P) go(); else { img.onload = go; img.onerror = function () { say('Could not save the picture on this device.'); }; img.src = url; }
   }
   $('dsPic').addEventListener('click', savePicture);
 
+  /* app mode fails closed: show neither button unless NZ_APP says which app this is */
+  $('dsQuote').hidden = true; $('dsCopy').hidden = true;
   if (BIZ) {
-    $('dsQuote').hidden = true; $('dsPaint').hidden = true; $('dsCopy').hidden = false;
+    $('dsPaint').hidden = true; $('dsCopy').hidden = false;
     $('dsCopy').addEventListener('click', function () {
-      var t = summary();
+      var t = summary().text;
       function fb() { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); say('Design list copied.'); } catch (e) { say('Could not copy on this device.'); } ta.remove(); }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { say('Design list copied.'); }, fb); else fb();
     });
-  } else {
+  } else if (window.NZ_APP === 'customer') {
+    $('dsQuote').hidden = false;
     $('dsQuote').addEventListener('click', function () {
-      if (!est(S).items.length) return;
-      try { sessionStorage.setItem('nz_studio_summary', summary()); } catch (e) {}
+      var r = calc(); if (r.empty || r.needsInput) { say(r.needsInput ? 'Enter the wall size first.' : 'Change something in the room first.'); return; }
+      var s = summary(), stored = false;
+      try { localStorage.setItem('nz_studio_summary', JSON.stringify({ text: s.text, slug: pickSlug(s.trades), savedAt: Date.now() })); stored = true; } catch (e) {}
+      if (!stored) { say('Could not hand the design over on this device. Use Copy design list and paste it into the quote form.'); $('dsCopy').hidden = false; $('dsCopy').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(s.text).then(function () { say('Design list copied.'); }); }; return; }
       location.href = 'quote.html?from=studio';
     });
-  }
+  } else { console.warn('NZ_APP is not set, so the quote and copy buttons stay hidden.'); }
 
-  function setMode(m3) {
-    document.querySelector('main.ds').classList.toggle('m3', m3); $('ds3d').hidden = !m3;
-    $('dsM2').setAttribute('aria-selected', !m3); $('dsM3').setAttribute('aria-selected', m3);
-    if (m3 && !$('ds3f').getAttribute('src')) $('ds3f').setAttribute('src', 'room3d.html?embed=1');
+  /* ---------- the three views ---------- */
+  var VIEWS = { design: 'dsM2', items: 'dsMI', '3d': 'dsM3' };
+  function setMode(v) {
+    var main = $('dsMain'); main.classList.toggle('m3', v !== 'design'); $('ds3d').hidden = v !== '3d'; $('dsIt').hidden = v !== 'items';
+    Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k]).setAttribute('aria-selected', k === v); });
+    if (v === '3d' && !$('ds3f').getAttribute('src')) $('ds3f').setAttribute('src', 'room3d.html?embed=1');
+    if (v === 'items' && !$('dsIf').getAttribute('src')) $('dsIf').setAttribute('src', 'placer.html?embed=1');
   }
-  $('dsM2').addEventListener('click', function () { setMode(false); }); $('dsM3').addEventListener('click', function () { setMode(true); });
-  if (/[?&]mode=3d/.test(location.search)) setMode(true);
+  $('dsM2').addEventListener('click', function () { setMode('design'); });
+  $('dsMI').addEventListener('click', function () { setMode('items'); });
+  $('dsM3').addEventListener('click', function () { setMode('3d'); });
+  var qm = /[?&]mode=(3d|items)/.exec(location.search); if (qm) setMode(qm[1]);
   renderCats(); redraw(true); renderLooks();
 })();
 </script>
