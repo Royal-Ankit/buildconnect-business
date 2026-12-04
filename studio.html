@@ -62,6 +62,12 @@
   .ds-modes button { font: inherit; font-weight: 700; font-size: 14px; border: 1px solid var(--line); background: #fff; color: var(--text); padding: 9px 16px; border-radius: 99px; cursor: pointer; }
   .ds-modes button[aria-selected="true"] { background: var(--dark); color: #fff; border-color: var(--dark); }
   .ds-3d { grid-column: 1 / -1; }
+  /* 3D tab: fills the whole window (and the real full screen where the device allows it) */
+  .ds-3d.full { position: fixed; inset: 0; z-index: 2000000000; background: #f4f1ec; margin: 0; }
+  .ds-3d.full iframe { width: 100%; height: 100%; height: 100dvh; border: 0; border-radius: 0; }
+  #ds3x { display: none; }
+  .ds-3d.full #ds3x { display: flex; align-items: center; justify-content: center; position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 12px); width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--card, #fff); color: var(--fg, #222); font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+  html.ds-full { overflow: hidden; } html.ds-full #nzMb, html.ds-full #nzTheme { display: none !important; }
   .ds-3d iframe { width: 100%; height: max(560px, calc(100vh - 150px)); height: max(560px, calc(100dvh - 150px)); border: 1px solid var(--line); border-radius: 20px; background: #f4f1ec; display: block; }
   .ds.m3 { display: block; } .ds.m3 > * { margin-bottom: 16px; }
   .ds.m3 .ds-head { margin-bottom: 8px; } .ds.m3 .ds-stage, .ds.m3 .ds-ctl, .ds.m3 .ds-looks, .ds.m3 .ds-break { display: none; }
@@ -143,7 +149,7 @@
     <p class="ds-note" id="dsPaint">Want to try colours on your own wall photo? Use the <a href="paint-visualizer.html">Virtual Wall Painter</a>.</p>
   </section>
 
-  <section class="ds-3d" id="ds3d" hidden aria-label="3D room"><iframe id="ds3f" title="3D Room" loading="lazy" allow="fullscreen"></iframe></section>
+  <section class="ds-3d" id="ds3d" hidden aria-label="3D room"><iframe id="ds3f" title="3D Room" allow="fullscreen"></iframe><button type="button" id="ds3x" aria-label="Close full screen and go back to the Studio" title="Back to Studio">&#10005;</button></section>
   <section class="ds-3d" id="dsIt" hidden aria-label="Add items to my room"><iframe id="dsIf" title="Add items to my room" loading="lazy" allow="fullscreen"></iframe></section>
 
   <section class="ds-looks" aria-label="Saved looks">
@@ -880,9 +886,18 @@ var NZ_EST = (function () {
   function setMode(v) {
     var main = $('dsMain'); main.classList.toggle('m3', v !== 'design'); $('ds3d').hidden = v !== '3d'; $('dsIt').hidden = v !== 'items';
     Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k]).setAttribute('aria-selected', k === v); });
+    var full = v === '3d', box = $('ds3d'), root = document.documentElement;
+    box.classList.toggle('full', full); root.classList.toggle('ds-full', full);
+    try {
+      if (full && box.requestFullscreen && !document.fullscreenElement) { var pr = box.requestFullscreen(); if (pr && pr.catch) pr.catch(function () {}); }   /* works after a tap; the full-window view is the fallback (iPhone, or opened by link) */
+      else if (!full && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+    } catch (e) {}
+    if (full) $('ds3x').focus();
     if (v === '3d' && !$('ds3f').getAttribute('src')) $('ds3f').setAttribute('src', 'room3d.html?embed=1');
     if (v === 'items' && !$('dsIf').getAttribute('src')) $('dsIf').setAttribute('src', 'placer.html?embed=1');
   }
+  $('ds3x').addEventListener('click', function () { setMode('design'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('ds3d').classList.contains('full') && !document.fullscreenElement) setMode('design'); });
   $('dsM2').addEventListener('click', function () { setMode('design'); });
   $('dsMI').addEventListener('click', function () { setMode('items'); });
   $('dsM3').addEventListener('click', function () { setMode('3d'); });
