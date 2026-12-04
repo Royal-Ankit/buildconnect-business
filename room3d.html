@@ -13,7 +13,7 @@
 [hidden]{display:none!important}
 html,body{height:100%}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--f-body)}
 #app{position:fixed;inset:0;overflow:hidden}
-#panel{position:absolute;top:0;bottom:0;left:0;z-index:20;width:min(380px,84vw);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border-right:1px solid var(--line);padding:max(16px,env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px;min-width:0;transform:translateX(-104%);transition:transform .22s ease;box-shadow:none;visibility:hidden}
+#panel{box-sizing:border-box;position:absolute;top:0;bottom:0;left:0;z-index:20;width:min(380px,84vw);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border-right:1px solid var(--line);padding:max(16px,env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px;min-width:0;transform:translateX(-104%);transition:transform .22s ease;box-shadow:none;visibility:hidden}
 #panel.open{transform:none;box-shadow:6px 0 28px rgba(0,0,0,.28);visibility:visible}
 #panel .hd{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}#panel .hd>div{min-width:0}#closeTools{flex:none;width:38px;height:38px;border-radius:50%;padding:0;font-size:18px;line-height:1}
 h1{font:600 21px/1.15 var(--f-head);margin:0}h2{font:600 11px/1 var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:0 0 9px}
@@ -51,11 +51,20 @@ input[type=text]{width:100%;box-sizing:border-box;font:inherit;color:var(--fg);b
 .swc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.swc .sw{width:28px;height:28px}input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
 .cb a.lnk{font-size:12px;color:var(--accent);font-weight:600;align-self:center}
 .hud .ico{font-weight:700}
+#toast{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);z-index:30;max-width:min(92vw,460px);background:#1f1b16;color:#fff;font-size:13px;line-height:1.4;padding:10px 14px;border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.35);text-align:center}
+#toast[hidden]{display:none}
+#tagbox{position:absolute;left:12px;bottom:70px;z-index:6;max-width:min(330px,calc(100% - 24px));background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.45;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+#tagbox[hidden]{display:none}#tagbox b{font-weight:700}#tagbox .tg1{display:block;margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid var(--line)}#tagbox a{color:var(--accent);font-weight:600}
+.pr{display:grid;grid-template-columns:1fr 92px;gap:8px}.lkimgs{display:flex;gap:6px;flex-wrap:wrap}.lkimgs button{width:58px;height:58px;padding:0;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:var(--chip)}.lkimgs button[aria-pressed=true]{border-color:var(--accent)}.lkimgs img{width:100%;height:100%;object-fit:cover;display:block}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.cb input[type=range]{min-width:90px}
+@media (max-width:820px){#tagbox{bottom:122px}#toast{bottom:130px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 @media (max-width:380px){.hud.top{left:58px}.hud button,.chip{padding:6px 8px;font-size:12px}}
 html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{display:none!important}html.embed .hud.top{left:12px;right:64px}
 </style>
 <script>if(/[?&]embed=1/.test(location.search))document.documentElement.className+=" embed"</script>
+<script src="config.js"></script>
 </head><body>
 <div id="app">
  <aside id="panel">
@@ -70,8 +79,14 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
     <div class="size"><label for="lk-w">Width (ft)<input type="number" id="lk-w" min="0.2" max="15" step="0.1" inputmode="decimal"></label><label for="lk-d">Depth (ft)<input type="number" id="lk-d" min="0.1" max="15" step="0.1" inputmode="decimal"></label><label for="lk-h">Height (ft)<input type="number" id="lk-h" min="0.1" max="15" step="0.1" inputmode="decimal"></label></div>
     <p class="note" id="lk-dn"></p>
     <div><span class="note">Colour</span><div class="swc" id="lk-sw"></div></div>
-    <label for="lk-photo">Product photo (optional, only for the small picture on the card)<input type="file" id="lk-photo" accept="image/*"></label>
-    <div class="row"><button type="button" class="primary" id="lk-add" style="flex:1">Add to my room</button><button type="button" id="lk-cancel">Cancel</button></div>
+    <div class="pr"><label for="lk-price">Price (optional)<input type="number" id="lk-price" min="1" max="999999999" step="any" inputmode="decimal" placeholder="e.g. 14999"></label><label for="lk-cur">Currency<select id="lk-cur"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option></select></label></div>
+    <p class="note" id="lk-pn"></p>
+    <div id="lk-online" hidden><button type="button" id="lk-fetch" style="width:100%">Get name, price and photos from the page</button><div class="lkimgs" id="lk-imgs" style="margin-top:8px"></div></div>
+    <p class="note" id="lk-off"></p>
+    <label for="lk-photo">Your own photo (optional, only for the small picture on the card)<input type="file" id="lk-photo" accept="image/*"></label>
+    <div id="lk-prog" hidden><p class="note" id="lk-pt"></p><div class="bar"><i id="lk-pb"></i></div><button type="button" id="lk-stop" style="margin-top:6px">Stop waiting</button></div>
+    <div class="row"><button type="button" class="primary" id="lk-add" style="flex:1">Add simple model</button><button type="button" id="lk-cancel">Cancel</button></div>
+    <button type="button" id="lk-3d" hidden style="width:100%">Make a real 3D model from the photo (about 2 minutes)</button>
    </div>
    <p class="note" style="margin-top:8px">We never open the shopping page. We read the product name from the link, then build a simple 3D model with the size and colour you confirm. It will look like that kind of item, not like the exact product.</p></section>
   <section><h2>Room size (feet)</h2>
@@ -89,7 +104,9 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
   <div class="hud top"><button type="button" id="tools" class="ico" aria-expanded="false" aria-controls="panel">&#9776; Tools</button><button type="button" id="addbtn" class="ico">+ Add item</button><span class="chip" id="chip">10 × 10 × 20 ft</span>
    <button type="button" data-view="corner" aria-pressed="true">Corner</button><button type="button" data-view="front">Front</button><button type="button" data-view="top">Top</button><button type="button" data-view="inside">Inside</button></div>
   <div class="hud bot"><button type="button" data-light="day" aria-pressed="true">Day</button><button type="button" data-light="eve" aria-pressed="false">Evening lights</button>
-   <label class="tg" for="auto"><input type="checkbox" id="auto"> Auto-rotate</label><button type="button" id="fsb" aria-label="Full screen">&#9974; Full screen</button><span class="hint">Drag to rotate · scroll or pinch to zoom · drag furniture to move it</span></div>
+   <label class="tg" for="auto"><input type="checkbox" id="auto"> Auto-rotate</label><button type="button" id="fsb" aria-label="Full screen">&#9974; Full screen</button><button type="button" id="rotbtn" aria-label="Rotate screen">&#10227; Rotate screen</button><span class="hint">Drag to rotate · scroll or pinch to zoom · drag furniture to move it</span></div>
+  <div id="tagbox" hidden aria-live="polite"></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
   <div id="nogl" hidden><p>This device could not start 3D graphics. Try another browser, or update this one.</p></div>
  </main>
 </div>
@@ -517,7 +534,7 @@ function render(t) {
   var I = I4(); drawGroups(roomGp, I, { wood: TEX.wood });
   ORDER.forEach(function (k) {
     var it = ITEMS[k]; if (!it.show || !it.b) return;
-    drawGroups(it.gp, it.M);
+    drawGroups(it.gp, it.M, it.tex);
     if (it.spinGp) { it.ang = (it.ang || 0) + (spinOn ? 0.11 : 0); var M2 = mul(it.M, mul(Tm(0, it.fy, 0), RYm(it.ang))); drawGroups(it.spinGp, M2); }
   });
   // soft shadows, then glow
@@ -573,20 +590,20 @@ canvas.addEventListener('wheel', function (e) { e.preventDefault(); goal = null;
 
 /* ================= panel ================= */
 var selected = 'tv';
-function select(k) { selected = k; ORDER.forEach(function (n) { var c = $('card-' + n); if (c) c.classList.toggle('sel', n === k); }); }
+function select(k) { selected = k; if (typeof updateTags === 'function' && $('tagbox')) updateTags(); ORDER.forEach(function (n) { var c = $('card-' + n); if (c) c.classList.toggle('sel', n === k); }); }
 function buildCards() {
   var box = $('cards'); box.textContent = '';
   ORDER.forEach(function (k) {
     var it = ITEMS[k], c = document.createElement('div'); c.className = 'card'; c.id = 'card-' + k;
     var h = '<div class="ch"><img alt="" src="' + esc(it.thumb) + '"><div class="ct"><label class="nm"><input type="checkbox" id="show-' + k + '" checked> ' + esc(it.name) + '</label><span class="nt">' + esc(it.note) + '</span></div></div><div class="cb">';
-    if (it.custom) { if (it.kind === 'floor') h += '<button type="button" id="turn-' + k + '">Turn 90°</button><button type="button" id="ctrf-' + k + '">Centre</button>'; if (it.kind === 'ceiling') h += '<label for="cfy-' + k + '">Height</label><input type="range" id="cfy-' + k + '" min="6" max="' + Math.max(7, H - 1.5) + '" step="0.5">'; h += '<button type="button" id="del-' + k + '">Remove</button>'; if (it.url) h += '<a class="lnk" id="lnk-' + k + '" target="_blank" rel="noopener noreferrer">Open product page</a>'; }
+    if (it.custom) { if (it.kind === 'floor') h += '<button type="button" id="turn-' + k + '">Turn 90°</button><button type="button" id="ctrf-' + k + '">Centre</button>'; if (it.kind === 'ceiling') h += '<label for="cfy-' + k + '">Height</label><input type="range" id="cfy-' + k + '" min="6" max="' + Math.max(7, H - 1.5) + '" step="0.5">'; if (it.spec.glb) h += '<label for="gs-' + k + '">Size</label><input type="range" id="gs-' + k + '" min="50" max="200" step="5" value="' + Math.round((it.scale || 1) * 100) + '">'; h += '<button type="button" id="del-' + k + '">Remove</button>'; if (it.url) h += '<a class="lnk" id="lnk-' + k + '" target="_blank" rel="noopener noreferrer">Open product page</a>'; }
     if (it.kind === 'wall') h += '<label for="wall-' + k + '">On</label><select id="wall-' + k + '">' + Object.keys(WALLS).map(function (w) { return '<option value="' + w + '">' + WALLS[w] + '</option>'; }).join('') + '</select><button type="button" id="ctr-' + k + '">Centre</button>';
     if (k === 'sofa') h += '<button type="button" id="rot-sofa">Turn 90°</button><button type="button" id="face-sofa">Face the TV</button><button type="button" id="ctr-sofa">Centre</button>';
     if (k === 'fan') h += '<label for="fy-fan">Height</label><input type="range" id="fy-fan" min="7" max="19" step="0.5"><output id="fyo-fan"></output><button type="button" id="spin-fan" aria-pressed="true">Spin</button>';
     h += '</div>'; c.innerHTML = h; box.appendChild(c);
     c.addEventListener('pointerdown', function () { select(k); });
     if (it.custom) wireCustomCard(k);
-    $('show-' + k).addEventListener('change', function () { it.show = this.checked; lightDirty = true; });
+    $('show-' + k).addEventListener('change', function () { it.show = this.checked; lightDirty = true; updateTags(); });
     if (it.kind === 'wall') {
       $('wall-' + k).addEventListener('change', function () { moveToWall(k, this.value); });
       $('ctr-' + k).addEventListener('click', function () { it.off = 0; place(k); lightDirty = true; });
@@ -652,6 +669,7 @@ var TYPES = {
 };
 var MAXCUSTOM = 12, custN = 0;
 function buildCustom(it) {
+  if (it.spec.glb) return buildGLBItem(it);
   var sp = it.spec, w = sp.w, dp = sp.d, h = sp.h, c = HX(sp.color), dk = shade(c, 0.78), lt = shade(c, 1.14), wood = COL.walnut, woodD = COL.walnutD, b = new Builder(), i, sx, t = sp.type;
   function legs(x, z, hh, r) { [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { b.cyl(r || 0.06, hh, { p: [q[0] * x, hh / 2, q[1] * z], c: woodD }, (r || 0.06) * 0.8, 8); }); }
   if (t === 'sofa') {
@@ -715,8 +733,9 @@ var GUESS = [[/\b(bedside|side table|coffee table|dining|study table|desk|table|
 function guessType(t) { t = String(t || '').toLowerCase(); for (var i = 0; i < GUESS.length; i++) if (GUESS[i][0].test(t)) return GUESS[i][1]; return 'other'; }
 function toFt(v, u) { v = parseFloat(v); u = String(u).toLowerCase(); return u === 'cm' ? v / 30.48 : u === 'mm' ? v / 304.8 : (u === 'm' ? v * 3.2808 : (/^in/.test(u) ? v / 12 : v)); }
 function dimsFromText(t) {
-  var m = /(\d+(?:\.\d+)?)\s*(?:x|×|by)\s*(\d+(?:\.\d+)?)(?:\s*(?:x|×|by)\s*(\d+(?:\.\d+)?))?\s*(cm|mm|inches|inch|in|ft|feet|m)\b/i.exec(String(t || ''));
-  if (!m) return null; var r = [toFt(m[1], m[4]), toFt(m[2], m[4])]; if (m[3]) r.push(toFt(m[3], m[4]));
+  var m = /(\d+(?:\.\d+)?)\s*(?:cm|mm|inches|inch|in|ft|feet|m)?\s*(?:x|×|by)\s*(\d+(?:\.\d+)?)(?:\s*(?:x|×|by)\s*(\d+(?:\.\d+)?))?\s*(cm|mm|inches|inch|in|ft|feet|m)\b/i.exec(String(t || ''));
+  if (!m) { var n2 = /(?:^|[^\d.])(\d+(?:\.\d+)?)\s*[*x×]\s*(\d+(?:\.\d+)?)(?![\d.]*\s*(?:cm|mm|in|m\b|ft|feet))/i.exec(String(t || '')); if (n2 && +n2[1] >= 1.5 && +n2[1] <= 12 && +n2[2] >= 1.5 && +n2[2] <= 12) return [+n2[1], +n2[2]]; return null; }   /* "6*6" with no unit means feet */
+  var r = [toFt(m[1], m[4]), toFt(m[2], m[4])]; if (m[3]) r.push(toFt(m[3], m[4]));
   return r.every(function (v) { return v >= 0.2 && v <= 15; }) ? r : null;
 }
 function cleanTitle(t) {
@@ -726,8 +745,11 @@ function cleanTitle(t) {
 }
 // Reads a pasted link or a typed name. Never fetches anything. Returns {title, store, url, warn, err}.
 function parseLink(raw) {
-  raw = String(raw == null ? '' : raw).trim().slice(0, 600);
+  raw = String(raw == null ? '' : raw).trim().slice(0, 4000);
   if (!raw) return { err: 'Paste a link or type the item name first.' };
+  var label = '', um = /https?:\/\/[^\s)\]>"']+/i.exec(raw);      /* a link pasted together with its title, e.g. copied from a search result */
+  if (um) { label = raw.replace(um[0], ' ').replace(/[\[\]()]/g, ' ').replace(/^\s*\d+[.)]\s*/, '').replace(/\s+/g, ' ').trim().split(/ Price in India| - Buy | \| /i)[0].trim().slice(0, 200); raw = um[0]; }
+  raw = raw.slice(0, 600);
   var looksUrl = !/\s/.test(raw) && (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) || /^[\w-]+(\.[\w-]+)+(\/|\?|$)/.test(raw)), u = null;
   if (looksUrl) { try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : 'https://' + raw); } catch (e) { u = null; } }
   if (looksUrl && (!u || !/^https?:$/.test(u.protocol))) return { err: 'That does not look like a web link. Paste a link that starts with https://, or type the name.' };
@@ -741,6 +763,7 @@ function parseLink(raw) {
   if (!cand) { var q = u.searchParams.get('q') || u.searchParams.get('k') || u.searchParams.get('keywords') || u.searchParams.get('name'); if (q) cand = q; }
   var out = { store: store, url: u.href.slice(0, 500) };
   if (cand) { out.title = cleanTitle(cand); out.raw = cand.replace(/[-_+]+/g, ' '); }
+  if (label.length > 8) { out.label = label; out.title = cleanTitle(label); if (!out.raw) out.raw = label; }
   if (!out.title) out.warn = SHORT[host] ? 'This is a short link, so it does not contain the product name. Open it, copy the long link, or just type the name below.' : 'This link does not show the product name. Please type the name below.';
   return out;
 }
@@ -754,6 +777,7 @@ function setLkColor(c) { lkColor = c; $('lk-sw').querySelectorAll('.sw').forEach
 })();
 function msg(t, err) { var m = $('lk-msg'); m.textContent = t || ''; m.className = 'msg' + (err ? ' err' : ''); }
 function applyTypeDefaults(type, dims) {
+  if (type === 'bed' && dims && dims[0] > dims[1]) dims = [dims[1], dims[0]].concat(dims.slice(2));   /* bed: width is the shorter side */
   var T = TYPES[type] || TYPES.other, d = dims || T.d; $('lk-w').value = Math.round(d[0] * 10) / 10; $('lk-d').value = Math.round(d[1] * 10) / 10; $('lk-h').value = Math.round((dims && dims[2] ? dims[2] : T.d[2]) * 10) / 10;
   if (dims && !dims[2]) $('lk-h').value = T.d[2]; $('lk-dn').textContent = dims ? 'Size read from the text. Please check it against the product page.' : 'Typical size for this kind of item. Change it to match the product page (look for “Dimensions”).';
   if (!dims && type !== 'other') {} setLkColor(T.col);
@@ -764,10 +788,13 @@ function checkLink() {
   var r = parseLink($('lk-in').value);
   if (r.err) { msg(r.err, true); $('lk-form').hidden = true; return; }
   if (ORDER.filter(function (k) { return ITEMS[k].custom; }).length >= MAXCUSTOM) { msg('You can add up to ' + MAXCUSTOM + ' items. Remove one first.', true); return; }
-  lkUrl = r.url || ''; lkStore = r.store || ''; lkThumb = '';
-  $('lk-name').value = r.title || ''; var type = guessType((r.raw || '') + ' ' + (r.title || '')); $('lk-type').value = type;
-  applyTypeDefaults(type, dimsFromText(r.raw || ''));
-  $('lk-form').hidden = false; msg(r.warn || (lkStore ? 'Found: ' + (r.title || 'item') + ' from ' + lkStore + '. Check the details below.' : 'Check the details below.'), !!r.warn && !r.title);
+  lkUrl = r.url || ''; lkStore = r.store || ''; lkThumb = ''; $('lk-price').value = ''; $('lk-pn').textContent = ''; setImgs([]);
+  $('lk-name').value = r.title || ''; var type = guessType((r.label || '') + ' ' + (r.raw || '') + ' ' + (r.title || '')); $('lk-type').value = type;
+  var dm = dimsFromText((r.label || '') + ' ' + (r.raw || ''));
+  if (type === 'bed' && dm && dm[0] > dm[1]) dm = [dm[1], dm[0]].concat(dm.slice(2));   /* bed: width is the shorter side */
+  applyTypeDefaults(type, dm);
+  if (type === 'sofa' && dm && dm[1] > 3.6) { $('lk-d').value = 3; $('lk-dn').textContent = 'The size in the title (' + Math.round(dm[0] * 10) / 10 + ' × ' + Math.round(dm[1] * 10) / 10 + ' ft) looks like the opened-bed size, so the sofa is shown folded. Change the depth if you want it opened.'; }
+  showOnlineState(); $('lk-form').hidden = false; msg(r.warn || (lkStore ? 'Found: ' + (r.title || 'item') + ' from ' + lkStore + '. Check the details below.' : 'Check the details below.'), !!r.warn && !r.title);
   $('lk-name').focus();
 }
 $('lk-photo').addEventListener('change', function () {
@@ -778,18 +805,201 @@ $('lk-photo').addEventListener('change', function () {
   img.onerror = function () { URL.revokeObjectURL(url); msg('That photo could not be opened. Try a JPEG or PNG.', true); }; img.src = url;
 });
 $('lk-cancel').addEventListener('click', function () { $('lk-form').hidden = true; msg(''); });
-$('lk-add').addEventListener('click', function () {
+function readPrice() {
+  var raw = $('lk-price').value; if (raw === '' || raw == null) return { price: null };
+  var n = parseFloat(raw); if (!(n > 0 && n < 1e9)) return { err: 'Price must be a number above 0. Leave it empty if you do not know it.' };
+  return { price: { amount: Math.round(n * 100) / 100, currency: $('lk-cur').value } };
+}
+// Reads and checks the form. Returns a spec, or null after showing a message.
+function collectSpec() {
   var type = $('lk-type').value, T = TYPES[type] || TYPES.other, w = parseFloat($('lk-w').value), d = parseFloat($('lk-d').value), h = parseFloat($('lk-h').value), name = $('lk-name').value.trim().slice(0, 60);
-  if (!name) { msg('Please type a name for the item.', true); $('lk-name').focus(); return; }
-  if (!(w >= 0.2 && w <= 15) || !(d >= 0.1 && d <= 15) || !(h >= 0.1 && h <= 15)) { msg('Sizes must be between 0.1 and 15 feet.', true); return; }
-  var note = '';
-  if (T.kind !== 'ceiling') { var lim = (T.kind === 'wall' ? W : Math.min(W, D)) - 0.4; if (w > lim) { w = Math.max(0.5, Math.round(lim * 10) / 10); note = ' (made narrower to fit the room)'; } }
+  if (!name) { msg('Please type a name for the item.', true); $('lk-name').focus(); return null; }
+  if (!(w >= 0.2 && w <= 15) || !(d >= 0.1 && d <= 15) || !(h >= 0.1 && h <= 15)) { msg('Sizes must be between 0.1 and 15 feet.', true); return null; }
+  var pr = readPrice(); if (pr.err) { msg(pr.err, true); return null; }
+  if (T.kind !== 'ceiling') { var lim = (T.kind === 'wall' ? W : Math.min(W, D)) - 0.4; if (w > lim) w = Math.max(0.5, Math.round(lim * 10) / 10); }
   if (T.kind === 'floor' && d > D - 0.4) d = Math.max(0.5, Math.round((D - 0.4) * 10) / 10);
-  if (T.kind !== 'wall' && h > H - 0.5) { h = Math.max(0.5, Math.round((H - 0.5) * 10) / 10); }
-  var key = addCustom({ name: name, type: type, w: w, d: d, h: h, color: lkColor, url: lkUrl, store: lkStore, thumb: lkThumb });
-  $('lk-form').hidden = true; $('lk-in').value = ''; msg('Added ' + name + note + '. Drag it in the room to move it.'); saveCustom();
-  openTools(false); select(key);
+  if (T.kind !== 'wall' && h > H - 0.5) h = Math.max(0.5, Math.round((H - 0.5) * 10) / 10);
+  return { name: name, type: type, w: w, d: d, h: h, color: lkColor, url: lkUrl, store: lkStore, thumb: lkThumb, price: pr.price };
+}
+$('lk-add').addEventListener('click', function () {
+  var sp = collectSpec(); if (!sp) return;
+  var key = addCustom(sp); $('lk-form').hidden = true; $('lk-in').value = ''; msg('Added ' + sp.name + '. Drag it in the room to move it.'); saveCustom(); openTools(false); select(key);
 });
+/* ---------- online lookup (needs the product-to-3d Supabase function) ---------- */
+var lkImgs = [], lkImg = '', lkRun = 0;
+function cfg() { var c = window.BUILDCONNECT_CONFIG; return c && c.SUPABASE_URL && c.SUPABASE_ANON_KEY ? c : null; }
+function authToken() {
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.+-auth-token$/.test(k)) { var j = JSON.parse(localStorage.getItem(k)), t = j && (j.access_token || (j.currentSession && j.currentSession.access_token)); if (t) return t; } } } catch (e) {}
+  return '';
+}
+function apiUrl() { var c = cfg(); return window.NZ_PRODUCT_API || (c ? c.SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/product-to-3d' : ''); }
+var ERR = { login_required: 'Please log in first (the online lookup is for signed-in users).', daily_limit: 'You have used today\'s limit for this feature. Please try again tomorrow.', site_blocked: 'That shop does not let us read its page. Type the name, price and size yourself, or add your own photo.', nothing_found: 'We could not find a product on that page. Type the details yourself.', blocked_host: 'That link cannot be used.', bad_url: 'That does not look like a product link.', not_configured: 'The 3D service is not switched on yet.', no_credits: 'The 3D service has run out of credits. Please tell the site owner.', busy: 'The 3D service is busy. Please try again in a minute.', bad_image: 'That photo could not be used. Pick another one.', fetch_failed: 'We could not open that page. Check the link.', too_big: 'That file is too big.', network: 'No internet, or the service is not reachable.', no_model: 'The 3D model is not ready.', server_error: 'Something went wrong on the server. Please try again.' };
+function api(action, body, binary) {
+  var url = apiUrl(), c = cfg(), tk = authToken();
+  if (!url) return Promise.reject({ code: 'not_configured' });
+  if (!tk) return Promise.reject({ code: 'login_required' });
+  var h = { 'content-type': 'application/json', authorization: 'Bearer ' + tk }; if (c) h.apikey = c.SUPABASE_ANON_KEY;
+  return fetch(url, { method: 'POST', headers: h, body: JSON.stringify(Object.assign({ action: action }, body)) }).catch(function () { throw { code: 'network' }; }).then(function (r) {
+    if (binary && r.ok && /gltf|octet/.test(r.headers.get('content-type') || '')) return r.arrayBuffer();
+    return r.json().catch(function () { return { ok: false, error: 'server_error' }; }).then(function (j) { if (!j.ok) throw { code: j.error || 'server_error' }; return j; });
+  });
+}
+function errText(e) { return ERR[e && e.code] || ERR.server_error; }
+function showOnlineState() {
+  var on = !!apiUrl(), tk = !!authToken(), isFloor = (TYPES[$('lk-type').value] || {}).kind === 'floor';
+  $('lk-online').hidden = !(on && tk); $('lk-3d').hidden = !(on && tk && isFloor && !!lkImg);
+  $('lk-off').textContent = !on ? 'Online lookup is not set up on this site yet. You can still type the name, size and price.' : (!tk ? 'Log in to this app to read the price and photos from the shop page automatically.' : '');
+}
+$('lk-type').addEventListener('change', showOnlineState);
+function setImgs(list) {
+  lkImgs = list || []; lkImg = lkImgs[0] || ''; var box = $('lk-imgs'); box.textContent = '';
+  lkImgs.forEach(function (u) { var b = document.createElement('button'), im = document.createElement('img'); b.type = 'button'; b.setAttribute('aria-label', 'Use this photo'); b.setAttribute('aria-pressed', String(u === lkImg)); im.src = u; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.loading = 'lazy'; b.appendChild(im); b.addEventListener('click', function () { lkImg = u; box.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); showOnlineState(); }); box.appendChild(b); });
+  showOnlineState();
+}
+$('lk-fetch').addEventListener('click', function () {
+  if (!lkUrl) { msg('Paste a product link (not just a name) to use this.', true); return; }
+  var btn = this; btn.disabled = true; msg('Reading the product page…');
+  api('scrape', { url: lkUrl }).then(function (r) {
+    if (r.title) { $('lk-name').value = r.title.slice(0, 60); var ty = guessType(r.title); $('lk-type').value = ty; applyTypeDefaults(ty, dimsFromText(r.title)); }
+    if (r.price) { $('lk-price').value = r.price.amount; if (/^[A-Z]{3}$/.test(r.price.currency)) { if (!$('lk-cur').querySelector('option[value="' + r.price.currency + '"]')) { var o = document.createElement('option'); o.textContent = r.price.currency; $('lk-cur').appendChild(o); } $('lk-cur').value = r.price.currency; }
+      $('lk-pn').textContent = r.price.confidence === 'low' ? 'The price was guessed from the page text. Please check it.' : 'Price read from the shop page. Prices can change, so check it before you buy.'; }
+    else $('lk-pn').textContent = 'No price found on that page. Type it if you know it.';
+    setImgs(r.images); msg((r.title ? 'Found: ' + r.title.slice(0, 50) + '. ' : '') + (r.price ? '' : 'No price found. ') + (r.images.length ? 'Pick the photo that shows the item best.' : 'No photo found.'));
+  }).catch(function (e) { msg(errText(e), true); }).then(function () { btn.disabled = false; });
+});
+/* ---------- real 3D from the photo ---------- */
+function progress(on, text, pct) { $('lk-prog').hidden = !on; if (on) { $('lk-pt').textContent = text; $('lk-pb').style.width = Math.max(3, Math.min(100, pct || 0)) + '%'; } $('lk-add').disabled = on; $('lk-3d').disabled = on; }
+$('lk-stop').addEventListener('click', function () { lkRun++; progress(false); msg('Stopped. You can add the simple model instead.'); });
+$('lk-3d').addEventListener('click', function () {
+  var sp = collectSpec(); if (!sp) return; if (!lkImg) { msg('Pick a photo first.', true); return; }
+  var run = ++lkRun, t0 = Date.now(); sp.imageUrl = lkImg; progress(true, 'Sending the photo…', 4);
+  var alive = function () { return run === lkRun; };
+  api('model3d_start', { imageUrl: lkImg }).then(function (r) {
+    function poll() {
+      if (!alive()) return;
+      if (Date.now() - t0 > 480000) { progress(false); msg('This is taking too long. Add the simple model instead, or try again later.', true); return; }
+      api('model3d_status', { taskId: r.taskId }).then(function (st) {
+        if (!alive()) return;
+        if (st.status === 'FAILED' || st.status === 'CANCELED') { progress(false); msg('The 3D service could not make a model from that photo' + (st.error ? ' (' + st.error.slice(0, 80) + ')' : '') + '. Try a photo of one item on a plain background.', true); return; }
+        if (st.status === 'SUCCEEDED' && st.hasModel) {
+          progress(true, 'Downloading the model…', 92);
+          return api('model3d_glb', { taskId: r.taskId }, true).then(function (buf) { if (!alive()) return; progress(true, 'Preparing the model…', 96); return parseGLB(buf); }).then(function (model) {
+            if (!alive() || !model) return; sp.glb = model; sp.glbBytes = 1; var key = addCustom(sp); progress(false); $('lk-form').hidden = true; $('lk-in').value = ''; setImgs([]);
+            msg('Your real 3D model is in the room. Real models are not remembered when you close this page, the simple version comes back instead.'); saveCustom(); openTools(false); select(key);
+          });
+        }
+        progress(true, st.status === 'PENDING' ? 'Waiting in line…' : 'Making your 3D model… ' + (st.progress || 0) + '%', 8 + (st.progress || 0) * 0.82);
+        setTimeout(poll, 4000);
+      }).catch(function (e) { if (alive()) { progress(false); msg(errText(e), true); } });
+    }
+    poll();
+  }).catch(function (e) { if (alive()) { progress(false); msg(errText(e), true); } });
+});
+/* ---------- reading a .glb file (the 3D model format) ---------- */
+function parseGLB(buf) {
+  return new Promise(function (resolve, reject) {
+    try {
+      var dv = new DataView(buf); if (buf.byteLength < 20 || dv.getUint32(0, true) !== 0x46546C67 || dv.getUint32(4, true) !== 2) throw new Error('This is not a 3D model file.');
+      var off = 12, json = null, bin = null;
+      while (off + 8 <= buf.byteLength) { var len = dv.getUint32(off, true), ty = dv.getUint32(off + 4, true); if (ty === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, off + 8, len))); else if (ty === 0x004E4942 && !bin) bin = new Uint8Array(buf, off + 8, len); off += 8 + len + ((4 - len % 4) % 4); }
+      if (!json || !bin) throw new Error('The model file is incomplete.');
+      var req = json.extensionsRequired || []; if (req.some(function (x) { return /draco|meshopt/i.test(x); })) throw new Error('This model is compressed in a way we cannot open yet.');
+      var CT = { 5120: [1, 'getInt8'], 5121: [1, 'getUint8'], 5122: [2, 'getInt16'], 5123: [2, 'getUint16'], 5125: [4, 'getUint32'], 5126: [4, 'getFloat32'] }, NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+      var bv = new DataView(bin.buffer, bin.byteOffset, bin.byteLength);
+      function acc(i) {
+        var a = json.accessors[i]; if (!a || a.sparse || !CT[a.componentType] || !NC[a.type]) throw new Error('Unsupported model data.');
+        var v = json.bufferViews[a.bufferView], nc = NC[a.type], cs = CT[a.componentType][0], rd = CT[a.componentType][1], stride = v.byteStride || nc * cs, base = (v.byteOffset || 0) + (a.byteOffset || 0), out = new Float32Array(a.count * nc);
+        if (base + (a.count - 1) * stride + nc * cs > bin.byteLength) throw new Error('The model file is damaged.');
+        var nrm = a.normalized ? { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 }[a.componentType] : 0;
+        for (var n = 0; n < a.count; n++) for (var c = 0; c < nc; c++) { var x = bv[rd](base + n * stride + c * cs, true); out[n * nc + c] = nrm ? Math.max(-1, x / nrm) : x; }
+        return out;
+      }
+      var mats = (json.materials || []).map(function (m) { var pb = m.pbrMetallicRoughness || {}, f = pb.baseColorFactor || [1, 1, 1, 1]; return { color: [f[0], f[1], f[2]], tex: pb.baseColorTexture ? pb.baseColorTexture.index : -1 }; });
+      mats.push({ color: [0.75, 0.75, 0.75], tex: -1 });
+      var tris = [], MAXT = 200000, sc = json.scenes && json.scenes[json.scene || 0], roots = sc ? sc.nodes : (json.nodes || []).map(function (_n, i) { return i; });
+      function trs(n) {
+        if (n.matrix) return n.matrix.slice();
+        var t = n.translation || [0, 0, 0], q = n.rotation || [0, 0, 0, 1], sv = n.scale || [1, 1, 1], x = q[0], y = q[1], z = q[2], w = q[3];
+        return [(1 - 2 * (y * y + z * z)) * sv[0], 2 * (x * y + z * w) * sv[0], 2 * (x * z - y * w) * sv[0], 0, 2 * (x * y - z * w) * sv[1], (1 - 2 * (x * x + z * z)) * sv[1], 2 * (y * z + x * w) * sv[1], 0, 2 * (x * z + y * w) * sv[2], 2 * (y * z - x * w) * sv[2], (1 - 2 * (x * x + y * y)) * sv[2], 0, t[0], t[1], t[2], 1];
+      }
+      function walk(i, M, depth) {
+        if (depth > 24) return; var n = json.nodes[i]; if (!n) return; var W = mul(M, trs(n));
+        if (n.mesh != null && json.meshes[n.mesh]) json.meshes[n.mesh].primitives.forEach(function (pr) {
+          if ((pr.mode != null && pr.mode !== 4) || pr.attributes.POSITION == null) return;
+          var P = acc(pr.attributes.POSITION), N = pr.attributes.NORMAL != null ? acc(pr.attributes.NORMAL) : null, U = pr.attributes.TEXCOORD_0 != null ? acc(pr.attributes.TEXCOORD_0) : null, I = pr.indices != null ? acc(pr.indices) : null, cnt = I ? I.length : P.length / 3, mi = pr.material != null && mats[pr.material] ? pr.material : mats.length - 1;
+          for (var k = 0; k + 2 < cnt; k += 3) {
+            if (tris.length >= MAXT) throw new Error('This model is too detailed for a phone.');
+            var ids = I ? [I[k], I[k + 1], I[k + 2]] : [k, k + 1, k + 2], t = { p: [], n: [], u: [], m: mi };
+            for (var q = 0; q < 3; q++) { var j = ids[q], p3 = xp(W, [P[j * 3], P[j * 3 + 1], P[j * 3 + 2]]); t.p.push([p3[0], p3[1], p3[2]]); if (N) { var nn = xp(W, [N[j * 3], N[j * 3 + 1], N[j * 3 + 2]], 0); t.n.push(norm([nn[0], nn[1], nn[2]])); } t.u.push(U ? [U[j * 2], U[j * 2 + 1]] : [0, 0]); }
+            if (!N) { var fn = norm(cross(sub(t.p[1], t.p[0]), sub(t.p[2], t.p[0]))); t.n = [fn, fn, fn]; }
+            tris.push(t);
+          }
+        });
+        (n.children || []).forEach(function (c) { walk(c, W, depth + 1); });
+      }
+      roots.forEach(function (r) { walk(r, I4(), 0); });
+      if (!tris.length) throw new Error('The model has no shape in it.');
+      var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; tris.forEach(function (t) { t.p.forEach(function (p) { for (var c = 0; c < 3; c++) { if (p[c] < mn[c]) mn[c] = p[c]; if (p[c] > mx[c]) mx[c] = p[c]; } }); });
+      if (!(mx[0] - mn[0] > 1e-6 && mx[1] - mn[1] > 1e-6 && mx[2] - mn[2] > 1e-6) && (mx[0] - mn[0] + mx[1] - mn[1] + mx[2] - mn[2]) < 1e-6) throw new Error('The model is empty.');
+      // pictures inside the file, used as colour textures (resized to a power of two so they look right when far away)
+      var used = {}; mats.forEach(function (m) { if (m.tex >= 0) used[m.tex] = 1; });
+      var jobs = Object.keys(used).map(function (ti) {
+        var tx = json.textures && json.textures[ti], im = tx && json.images && json.images[tx.source]; if (!im || im.bufferView == null) return Promise.resolve([ti, null]);
+        var v = json.bufferViews[im.bufferView], blob = new Blob([bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)], { type: im.mimeType || 'image/png' });
+        return new Promise(function (ok) { var img = new Image(), u = URL.createObjectURL(blob); img.onload = function () { var z = 1; while (z < Math.min(1024, Math.max(img.width, img.height))) z *= 2; var cv = document.createElement('canvas'); cv.width = cv.height = z; cv.getContext('2d').drawImage(img, 0, 0, z, z); URL.revokeObjectURL(u); ok([ti, cv]); }; img.onerror = function () { URL.revokeObjectURL(u); ok([ti, null]); }; img.src = u; });
+      });
+      Promise.all(jobs).then(function (done) { var pics = {}; done.forEach(function (d) { pics[d[0]] = d[1]; }); resolve({ tris: tris, mats: mats, pics: pics, min: mn, max: mx }); });
+    } catch (e) { reject(e); }
+  });
+}
+function texFromCanvas(cv) {
+  var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+  gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  return t;
+}
+// Fits the model inside the width x depth x height the customer confirmed, stands it on the floor, centres it.
+function buildGLBItem(it) {
+  var sp = it.spec, m = sp.glb, sx = m.max[0] - m.min[0], sy = m.max[1] - m.min[1], sz = m.max[2] - m.min[2], k = Math.min(sp.w / Math.max(sx, 1e-6), sp.h / Math.max(sy, 1e-6), sp.d / Math.max(sz, 1e-6)) * (it.scale || 1);
+  var cx = (m.min[0] + m.max[0]) / 2, cz = (m.min[2] + m.max[2]) / 2, b = new Builder();
+  if (!it.tex) { it.tex = {}; m.mats.forEach(function (mt, i) { if (mt.tex >= 0 && m.pics[mt.tex]) it.tex['m' + i] = texFromCanvas(m.pics[mt.tex]); }); }
+  m.tris.forEach(function (t) {
+    var mt = m.mats[t.m], g = it.tex['m' + t.m] ? 'm' + t.m : 'solid'; b.use(g);
+    b.tri(t.p.map(function (p) { return [(p[0] - cx) * k, (p[1] - m.min[1]) * k, (p[2] - cz) * k]; }), t.n, g === 'solid' ? mt.color : [Math.min(1, mt.color[0]), Math.min(1, mt.color[1]), Math.min(1, mt.color[2])], t.u, 0);
+  });
+  b.use('solid'); b.width = sx * k; b.shadow = [sx * k + 0.6, sz * k + 0.6]; return b;
+}
+/* ---------- price tags and running total ---------- */
+function money(a, c) { try { return new Intl.NumberFormat(c === 'INR' ? 'en-IN' : undefined, { style: 'currency', currency: c, maximumFractionDigits: a % 1 ? 2 : 0 }).format(a); } catch (e) { return c + ' ' + a; } }
+function updateTags() {
+  var box = $('tagbox'), list = ORDER.filter(function (k) { return ITEMS[k].custom; }); if (!list.length) { box.hidden = true; return; }
+  var shown = list.filter(function (k) { return ITEMS[k].show; }), tot = {}, priced = 0, unpriced = 0;
+  shown.forEach(function (k) { var pr = ITEMS[k].spec.price; if (pr) { tot[pr.currency] = (tot[pr.currency] || 0) + pr.amount; priced++; } else unpriced++; });
+  box.textContent = '';
+  var sel = ITEMS[selected]; if (sel && sel.custom) {
+    var l1 = document.createElement('span'); l1.className = 'tg1'; var nm = document.createElement('b'); nm.textContent = sel.name; l1.appendChild(nm);
+    l1.appendChild(document.createTextNode(sel.spec.price ? ' · ' + money(sel.spec.price.amount, sel.spec.price.currency) : ' · no price')); if (sel.url) { l1.appendChild(document.createTextNode(' · ')); var a = document.createElement('a'); a.href = sel.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open product page'; l1.appendChild(a); }
+    box.appendChild(l1);
+  }
+  var cur = Object.keys(tot), l2 = document.createElement('span');
+  l2.textContent = 'Total: ' + (cur.length ? cur.map(function (c) { return money(tot[c], c); }).join(' + ') : 'no prices yet') + ' (' + priced + ' priced' + (unpriced ? ', ' + unpriced + ' without price' : '') + ')';
+  box.appendChild(l2); box.hidden = false;
+}
+/* ---------- rotate the screen (phones and tablets) ---------- */
+var toastT = 0;
+function toast(t) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { e.hidden = true; }, 5000); }
+function topDoc() { try { return window.top.document; } catch (e) { return document; } }
+$('rotbtn').addEventListener('click', function () {
+  var so = screen.orientation, NO = 'Your browser does not let a web page turn the screen (iPhone and iPad Safari never do). Turn your phone sideways instead, and make sure Rotation Lock is off.';
+  if (!so || typeof so.lock !== 'function') { toast(NO); return; }
+  var want = String(so.type || '').indexOf('landscape') === 0 ? 'portrait' : 'landscape';
+  function lock() { so.lock(want).then(function () { toast('Screen turned to ' + want + '.'); }, function () { toast(NO); }); }
+  var td = topDoc();
+  if (td.fullscreenElement || document.fullscreenElement) { lock(); return; }
+  var el = (td.getElementById && td.getElementById('ds3d')) || td.documentElement;      // the browser only allows locking in full screen
+  try { var pr = el.requestFullscreen(); if (pr && pr.then) pr.then(lock, function () { toast(NO); }); else lock(); } catch (e) { toast(NO); }
+});
+topDoc().addEventListener('fullscreenchange', function () { if (!topDoc().fullscreenElement) { try { screen.orientation.unlock(); } catch (e) {} } });
+
 function freeSpot(k) {
   var it = ITEMS[k], e = halfExt(it), cands = [[0, 0], [-W / 4, 0], [W / 4, 0], [0, D / 4], [0, -D / 4], [-W / 4, D / 4], [W / 4, D / 4], [-W / 4, -D / 4], [W / 4, -D / 4], [-W / 3, 0], [W / 3, 0]];
   for (var i = 0; i < cands.length; i++) {
@@ -802,11 +1012,11 @@ function addCustom(sp, quiet) {
   var T = TYPES[sp.type] || TYPES.other, key = 'c' + (++custN), used = {};
   ORDER.forEach(function (n) { var o = ITEMS[n]; if (o.kind === 'wall' && o.show) used[o.wall] = 1; });
   var wall = ['back', 'right', 'left', 'front'].filter(function (w) { return !used[w]; })[0] || 'back';
-  var tag = T.label.replace(/ \(.*/, '') + ' · ' + sp.w + ' × ' + sp.d + ' × ' + sp.h + ' ft' + (sp.store ? ' · ' + sp.store : '');
+  var tag = T.label.replace(/ \(.*/, '') + ' · ' + sp.w + ' × ' + sp.d + ' × ' + sp.h + ' ft' + (sp.store ? ' · ' + sp.store : '') + (sp.price ? ' · ' + money(sp.price.amount, sp.price.currency) : '') + (sp.glb ? ' · real 3D' : '');
   ITEMS[key] = { name: sp.name, kind: T.kind, wall: wall, off: 0, x: 0, z: 0, rot: 0, fy: Math.max(6, H - 2.2), show: true, thumb: sp.thumb || thumbFor(sp.color, sp.name), note: tag, spec: sp, custom: true, url: /^https?:\/\//.test(sp.url || '') ? sp.url : '' };
   ORDER.push(key); rebuildItem(key); if (T.kind === 'floor') { freeSpot(key); clampItem(key); place(key); }
   lightDirty = true; if (!quiet) { buildCards(); syncCards(); }
-  return key;
+  updateTags(); return key;
 }
 function wireCustomCard(k) {
   var it = ITEMS[k];
@@ -815,18 +1025,19 @@ function wireCustomCard(k) {
     $('ctrf-' + k).addEventListener('click', function () { it.x = 0; it.z = 0; clampItem(k); place(k); lightDirty = true; });
   }
   if (it.kind === 'ceiling') { var r = $('cfy-' + k); r.value = it.fy; r.addEventListener('input', function () { it.fy = +r.value; rebuildItem(k); lightDirty = true; }); }
+  if (it.spec.glb) $('gs-' + k).addEventListener('input', function () { it.scale = this.value / 100; rebuildItem(k); lightDirty = true; });
   $('del-' + k).addEventListener('click', function () { removeCustom(k); });
   var a = $('lnk-' + k); if (a && it.url) a.setAttribute('href', it.url);
 }
 function removeCustom(k) {
-  var i = ORDER.indexOf(k); if (i < 0) return; ORDER.splice(i, 1); delete ITEMS[k]; if (selected === k) selected = ORDER[0];
-  buildCards(); syncCards(); lightDirty = true; saveCustom(); msg('Item removed.');
+  var i = ORDER.indexOf(k); if (i < 0) return; if (ITEMS[k].tex) for (var tg in ITEMS[k].tex) gl.deleteTexture(ITEMS[k].tex[tg]); ORDER.splice(i, 1); delete ITEMS[k]; if (selected === k) selected = ORDER[0];
+  buildCards(); syncCards(); lightDirty = true; saveCustom(); updateTags(); msg('Item removed.');
 }
 function syncCustom() {
   ORDER.forEach(function (k) { var it = ITEMS[k]; if (!it.custom) return; if (it.kind === 'ceiling' && $('cfy-' + k)) { $('cfy-' + k).max = Math.max(7, H - 1.5); $('cfy-' + k).value = it.fy; } });
 }
 function saveCustom() {
-  try { var arr = ORDER.filter(function (k) { return ITEMS[k].custom; }).map(function (k) { var sp = ITEMS[k].spec; return { name: sp.name, type: sp.type, w: sp.w, d: sp.d, h: sp.h, color: sp.color, url: sp.url || '', store: sp.store || '' }; }); localStorage.setItem('nz_room_custom', JSON.stringify(arr)); } catch (e) {}
+  try { var arr = ORDER.filter(function (k) { return ITEMS[k].custom; }).map(function (k) { var sp = ITEMS[k].spec; return { name: sp.name, type: sp.type, w: sp.w, d: sp.d, h: sp.h, color: sp.color, url: sp.url || '', store: sp.store || '', price: sp.price || null }; }); localStorage.setItem('nz_room_custom', JSON.stringify(arr)); } catch (e) {}
 }
 function loadCustom() {
   var arr = []; try { arr = JSON.parse(localStorage.getItem('nz_room_custom') || '[]'); } catch (e) { arr = []; }
@@ -835,7 +1046,7 @@ function loadCustom() {
     if (!x || typeof x !== 'object' || !TYPES[x.type]) return;
     var n = function (v, lo, hi) { v = parseFloat(v); return v >= lo && v <= hi ? v : null; }, w = n(x.w, 0.2, 15), d = n(x.d, 0.1, 15), h = n(x.h, 0.1, 15);
     if (w == null || d == null || h == null || typeof x.name !== 'string' || !/^#[0-9a-f]{6}$/i.test(x.color)) return;
-    addCustom({ name: x.name.slice(0, 60), type: x.type, w: w, d: d, h: h, color: x.color, url: /^https?:\/\//.test(x.url) ? String(x.url).slice(0, 500) : '', store: String(x.store || '').slice(0, 40), thumb: '' }, true);
+    addCustom({ name: x.name.slice(0, 60), type: x.type, w: w, d: d, h: h, color: x.color, url: /^https?:\/\//.test(x.url) ? String(x.url).slice(0, 500) : '', store: String(x.store || '').slice(0, 40), thumb: '', price: x.price && x.price.amount > 0 && x.price.amount < 1e9 && /^[A-Z]{3}$/.test(x.price.currency) ? { amount: +x.price.amount, currency: x.price.currency } : null }, true);
   });
 }
 /* ================= tools drawer, full screen ================= */

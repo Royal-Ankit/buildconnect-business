@@ -890,7 +890,7 @@ var NZ_EST = (function () {
     box.classList.toggle('full', full); root.classList.toggle('ds-full', full);
     try {
       if (full && box.requestFullscreen && !document.fullscreenElement) { var pr = box.requestFullscreen(); if (pr && pr.catch) pr.catch(function () {}); }   /* works after a tap; the full-window view is the fallback (iPhone, or opened by link) */
-      else if (!full && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+      else if (!full) { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); try { screen.orientation.unlock(); } catch (e2) {} }
     } catch (e) {}
     if (full) $('ds3x').focus();
     if (v === '3d' && !$('ds3f').getAttribute('src')) $('ds3f').setAttribute('src', 'room3d.html?embed=1');
