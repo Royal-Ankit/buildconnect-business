@@ -116,9 +116,9 @@
     <div class="ds-opts" id="dsOpts"></div>
     <details class="ds-size" id="dsSize"><summary>Room size (optional)</summary>
       <div class="ds-row" style="margin-top:8px">
-        <label class="ds-fld">Length (ft)<input type="number" id="dsSl" inputmode="decimal" min="4" max="100" step="0.5"></label>
-        <label class="ds-fld">Width (ft)<input type="number" id="dsSw" inputmode="decimal" min="4" max="100" step="0.5"></label>
-        <label class="ds-fld">Height (ft)<input type="number" id="dsSh" inputmode="decimal" min="6" max="30" step="0.5"></label>
+        <label class="ds-fld">Length (ft)<input type="text" id="dsSl" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="14"></label>
+        <label class="ds-fld">Width (ft)<input type="text" id="dsSw" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="12"></label>
+        <label class="ds-fld">Height (ft)<input type="text" id="dsSh" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="9"></label>
       </div>
       <p class="ds-note" id="dsSn">Based on a typical 12 by 14 ft room.</p>
     </details>
@@ -133,6 +133,7 @@
       <input type="file" id="dsFile" accept="image/*" hidden>
       <button class="btn ghost" id="dsMv" type="button" aria-pressed="false">Move items</button>
       <button class="btn ghost" id="dsPic" type="button">Save picture</button>
+      <button class="btn ghost" id="dsClear" type="button">Clear my saved design</button>
       <button class="btn ghost" id="dsCopy" type="button" hidden>Copy design list</button>
       <button class="btn wide" id="dsQuote" type="button" hidden>Get quotes for this design</button>
     </div>
@@ -150,7 +151,6 @@
     <div class="ds-lk" id="dsLk"></div>
   </section>
 </main>
-
 <script>
 // NIRMAZA Design Studio: the ONLY file the owner edits to change prices.
 // All numbers are in rupees. "mat" = material, "lab" = labour. Per-sq-ft rates unless noted.
@@ -163,6 +163,7 @@ var NZ_RATES = {
   gstPct: 18,          // shown as a separate line; set 0 to hide
   spread: 0.20,        // range shown = total -20% / +20%
   roundTo: 500,
+  typicalRoom: { L: 14, W: 12, H: 9 },   // feet. Used when a customer gives no room size; areas below match it (walls 420, floor and ceiling about 170 sq ft)
   areas: { wall: 420, ceil: 170, floor: 170 },   // sq ft, used until the user enters room size
   wall:  { plain:{mat:7,lab:11}, wallpaper:{mat:38,lab:17}, jaali:{mat:105,lab:35}, slat:{mat:140,lab:50} },
   ceil:  { plain:{mat:8,lab:12}, cove:{mat:55,lab:40}, wood:{mat:105,lab:45} },
@@ -172,7 +173,10 @@ var NZ_RATES = {
   items: {                                // things the customer adds from photos; installation included
     sofa:    { mat:26000, lab:2000 }, fan:     { mat:2800,  lab:1200 }, window:  { mat:12000, lab:3500 },
     almirah: { mat:22000, lab:2000 }, table:   { mat:9000,  lab:500 },  bed:     { mat:24000, lab:2000 },
-    tvunit:  { mat:14000, lab:1500 }, picture: { mat:1500,  lab:300 },  planter: { mat:1800,  lab:0 }            // 'other' has no rate: customer types a price
+    tvunit:  { mat:14000, lab:1500 }, picture: { mat:1500,  lab:300 },  planter: { mat:1800,  lab:0 },
+    chair:   { mat:3500,  lab:200 }, sidetable:{ mat:3500, lab:200 }, tv:      { mat:32000, lab:1500 }, curtain: { mat:2800,  lab:700 },
+    chandelier:{ mat:8000, lab:1500 }, ceilinglight:{ mat:2500, lab:800 }, floorlamp:{ mat:3500, lab:0 },
+    mirror:  { mat:4500,  lab:500 }, rug:     { mat:6500,  lab:0 },    decor:   { mat:1500,  lab:0 }            // 'other' has no rate: customer types a price
   },
   flat: {                                 // per item, not per sq ft
     curtains:        { mat:2800, lab:700 },   // a colour change means a new set
@@ -191,112 +195,220 @@ var NZ_RATES = {
 };
 if (typeof module !== 'undefined') module.exports = NZ_RATES;
 
-// NIRMAZA Design Studio: the single estimate function used by BOTH the sample room and photo mode.
-// Pure function, no DOM. The build step inlines this file into the page.
+// NIRMAZA 3D Room Creator, Phase 1: room dimensions. Pure functions, no DOM.
+// Everything is stored in whole millimetres. Wall naming follows the capture guide:
+//   Front/Back walls are WIDTH wide; Left/Right walls are LENGTH wide; floor and ceiling are LENGTH x WIDTH.
+var NZ_ROOM = (function () {
+  'use strict';
+  var MM = { ft: 304.8, in: 25.4, m: 1000, cm: 10 };
+  var LIMITS = { L: [1000, 30000], W: [1000, 30000], H: [2100, 6000] };   // 3.3 to 98 ft (so a 4 x 5 ft bathroom works); height 6.9 to 19.7 ft
+  // "12", "12.5", "12,5", "12 ft", "12'6\"", "3.6 m", "360 cm", "144 in". Returns whole mm, or null if it cannot be read.
+  function parseLength(text, unit) {
+    var t = String(text == null ? '' : text).replace(/[\u0966-\u096F]/g, function (c) { return c.charCodeAt(0) - 0x0966; }).trim().toLowerCase().replace(/\s+/g, ' ');
+    var m = /^(\d+)\s*(?:'|ft|feet)\s*(\d+(?:[.,]\d+)?)\s*(?:"|in|inch|inches)?$/.exec(t);   // 12'6" or 12 ft 6
+    if (m) return Math.round(+m[1] * MM.ft + parseFloat(m[2].replace(',', '.')) * MM.in);
+    m = /^(\d+(?:[.,]\d+)?)\s*(ft|feet|'|in|inch|inches|"|m|metre|metres|meter|meters|cm)?$/.exec(t);
+    if (!m) return null;
+    var u = m[2] ? ({ feet: 'ft', "'": 'ft', inch: 'in', inches: 'in', '"': 'in', metre: 'm', metres: 'm', meter: 'm', meters: 'm' }[m[2]] || m[2]) : (unit || 'ft');
+    if (!MM[u]) return null;
+    var v = parseFloat(m[1].replace(',', '.'));
+    return v > 0 ? Math.round(v * MM[u]) : null;
+  }
+  function fromMm(mm, unit, digits) { var d = digits == null ? 2 : digits, v = mm / MM[unit], k = Math.pow(10, d); return Math.round(v * k) / k; }
+  // dims: {L, W, H} in mm. Returns {ok, errors:{L,W,H}} with plain-language messages.
+  function check(d) {
+    var e = {}, names = { L: 'Length', W: 'Width', H: 'Height' };
+    ['L', 'W', 'H'].forEach(function (k) {
+      var v = d && d[k];
+      if (!(v > 0)) e[k] = names[k] + ' is missing or not a positive number.';
+      else if (v < LIMITS[k][0] || v > LIMITS[k][1]) e[k] = names[k] + ' looks wrong. Expected between ' + fromMm(LIMITS[k][0], 'ft', 1) + ' and ' + fromMm(LIMITS[k][1], 'ft', 1) + ' ft.';
+    });
+    return { ok: Object.keys(e).length === 0, errors: e };
+  }
+  // openings: [{wall:'front'|'back'|'left'|'right', w, h, x, y}] in mm (x from the wall's left edge, y from the floor).
+  function surfaces(d, openings) {
+    var s = { front: { w: d.W, h: d.H }, back: { w: d.W, h: d.H }, left: { w: d.L, h: d.H }, right: { w: d.L, h: d.H }, floor: { w: d.L, h: d.W }, ceiling: { w: d.L, h: d.W } };
+    var errors = [], placed = [], open = { front: 0, back: 0, left: 0, right: 0 };
+    (openings || []).forEach(function (o, i) {
+      var w = s[o.wall];
+      if (!w || o.wall === 'floor' || o.wall === 'ceiling') { errors.push('Opening ' + (i + 1) + ' is on an unknown wall.'); return; }
+      if (!(o.w > 0 && o.h > 0) || o.x < 0 || o.y < 0 || o.x + o.w > w.w || o.y + o.h > w.h) { errors.push('Opening ' + (i + 1) + ' does not fit on the ' + o.wall + ' wall.'); return; }
+      for (var q = 0; q < placed.length; q++) { var z = placed[q]; if (z.wall === o.wall && o.x < z.x + z.w && z.x < o.x + o.w && o.y < z.y + z.h && z.y < o.y + o.h) { errors.push('Opening ' + (i + 1) + ' overlaps opening ' + (z.i + 1) + '.'); return; } }
+      placed.push({ wall: o.wall, x: o.x, y: o.y, w: o.w, h: o.h, i: i });
+      open[o.wall] += o.w * o.h;
+    });
+    Object.keys(open).forEach(function (k) { s[k].openingMm2 = open[k]; s[k].netMm2 = s[k].w * s[k].h - open[k]; if (open[k] > 0.6 * s[k].w * s[k].h) errors.push('Openings cover more than 60% of the ' + k + ' wall. Please check them.'); });
+    var sqft = function (mm2) { return mm2 / (MM.ft * MM.ft); };
+    return { surfaces: s, errors: errors, wallNetSqFt: sqft(s.front.netMm2 + s.back.netMm2 + s.left.netMm2 + s.right.netMm2), floorSqFt: sqft(d.L * d.W), ceilingSqFt: sqft(d.L * d.W) };
+  }
+  return { parseLength: parseLength, fromMm: fromMm, check: check, surfaces: surfaces, LIMITS: LIMITS, MM: MM };
+})();
+if (typeof module !== 'undefined') module.exports = NZ_ROOM;
+
+// NIRMAZA Design Studio: the single estimate function used by the sample room, photo mode and the item placer.
+// Pure function, no DOM, NEVER throws: bad input gives a readable "needs input" result or a line in needsType / needsPrice / badPrice.
 // The estimate is the cost of CHANGING the current room (ORIG), not of building it from scratch.
-// Customer-typed prices are FINAL prices (taken as GST included): no GST, no mobilisation and no +/- range is added to them.
+// Typed prices are FIXED: shown exactly as typed, no transport, no +/- range. By default they are taken as GST included;
+// o.fixedIncludesGst === false adds GST on top. o.gst === false removes GST from the non-typed lines.
 var NZ_EST = (function () {
   'use strict';
-  var MAX_PRICE = 10000000, MAX_AREA = 5000, MAX_QTY = 99;      // sanity caps: Rs 1 crore, 5000 sq ft
-  function inr(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }   // Rs 1,50,000
+  var MAXPRICE = 5000000, MAX_PRICE = MAXPRICE, MAX_AREA = 5000, MAX_QTY = 99, MAX_TOTAL = 50000000;
+  var LIGHTS = { chandelier: 1, pendants: 1, ring: 1 };
+  var has = function (o, k) { return o != null && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k); };
+  function inr(n) { n = Number(n); return '₹' + (isFinite(n) ? Math.round(n) : 0).toLocaleString('en-IN'); }
   function step(n, s, dir) { var f = n / s; return (dir === 'down' ? Math.floor(f) : dir === 'up' ? Math.ceil(f) : Math.round(f)) * s; }
-  // Reads a typed price such as "45,000", "Rs 45000.50" or " 7000 ". Returns 0 if there is no usable number.
-  function parsePrice(s) {
-    if (typeof s === 'number') return isFinite(s) && s > 0 ? Math.min(Math.round(s), MAX_PRICE) : 0;
-    var m = String(s == null ? '' : s).replace(/[,\s₹]|rs\.?/gi, '').match(/^\d+(\.\d+)?/);
-    return m ? Math.min(Math.round(parseFloat(m[0])), MAX_PRICE) : 0;
+  // Devanagari digits and the Hindi decimal sign to ASCII
+  function ascii(t) { return String(t == null ? '' : t).replace(/[०-९]/g, function (c) { return c.charCodeAt(0) - 0x0966; }).replace(/٫|।/g, '.'); }
+  // readPrice: returns {v: whole rupees (0 if none), bad: true when something was typed but cannot be used}
+  // Understands 45000, 45,000, 4,50,000, Rs 45000.50, 1.5 lakh, 2 lac, 1.2L, 45k, 1 crore, and Devanagari digits.
+  function readPrice(s) {
+    if (s == null || s === '' || s === 0) return { v: 0, bad: false };
+    var n;
+    if (typeof s === 'number') n = s;
+    else {
+      var t = ascii(s).toLowerCase().replace(/[₹,\s]/g, '').replace(/^(rs\.?|inr)/, '');
+      var m = /^(\d+(?:\.\d+)?|\.\d+)(lakhs?|lacs?|lac|l|crores?|cr|k|thousand)?(?:\/-|only)?$/.exec(t);
+      if (!m) return { v: 0, bad: t.length > 0 };
+      var mult = !m[2] ? 1 : /^(l|lac|lacs|lakh|lakhs)$/.test(m[2]) ? 100000 : /^(cr|crore|crores)$/.test(m[2]) ? 10000000 : 1000;
+      n = parseFloat(m[1]) * mult;
+    }
+    if (!isFinite(n) || n < 0) return { v: 0, bad: true };
+    if (n === 0) return { v: 0, bad: false };
+    n = Math.round(n);
+    if (n < 1 || n > MAXPRICE) return { v: 0, bad: true };      // 0.4 or 5 crore: a typing slip, so ask again, never guess
+    return { v: n, bad: false };
   }
-  function cleanPrice(p) { return parsePrice(p); }
-  // Quantity is a whole number from 1 to MAX_QTY. Anything else (0, negative, 2.5, text, NaN) becomes 1; bigger numbers are capped.
-  function parseQty(q) { var n = Math.floor(Number(q)); return isFinite(n) && n >= 1 ? Math.min(n, MAX_QTY) : 1; }
-  function blank(R, extra) {      // every return has the same fields, so callers never hit undefined
-    var o = { needsInput: false, empty: true, lines: [], subtotal: 0, gst: 0, total: 0, low: 0, high: 0, isExample: !!R._isExample, needsPrice: [], reason: '' };
-    for (var k in extra) o[k] = extra[k];
-    return o;
+  function parsePrice(s) { return readPrice(s).v; }
+  function parseQty(q) { var n = Math.floor(Number(ascii(q))); return isFinite(n) && n >= 1 ? Math.min(n, MAX_QTY) : 1; }
+  function num(v) { var n = typeof v === 'number' ? v : Number(ascii(v).replace(/,/g, '')); return isFinite(n) ? n : NaN; }
+  function roomAreas(L, W, H) { L = num(L); W = num(W); H = num(H); return { floor: L * W, ceil: L * W, wall: Math.max(1, 2 * (L + W) * H - 48) }; }
+  // Checks that rates.js is complete and sane. Returns a list of problems (empty = fine).
+  function checkRates(R) {
+    var bad = [], i, k;
+    function rate(p, r) { if (!r || typeof r !== 'object' || !(r.mat >= 0) || !(r.lab >= 0) || !isFinite(r.mat) || !isFinite(r.lab)) bad.push(p); }
+    if (!R || typeof R !== 'object') return ['rates'];
+    ['gstPct', 'spread', 'roundTo'].forEach(function (k) { if (typeof R[k] !== 'number' || !isFinite(R[k]) || R[k] < 0) bad.push(k); });
+    if (R.roundTo === 0) bad.push('roundTo');
+    if (R.spread > 0.9) bad.push('spread');
+    if (R.gstPct > 100) bad.push('gstPct');
+    ['wall', 'ceil', 'floor', 'items', 'flat', 'areas'].forEach(function (g) { if (!R[g] || typeof R[g] !== 'object') bad.push(g); });
+    if (bad.length) return bad;
+    ['wall', 'ceil', 'floor', 'items', 'flat'].forEach(function (g) { for (k in R[g]) rate(g + '.' + k, R[g][k]); });
+    rate('prepWall', R.prepWall); rate('removalFloor', R.removalFloor); rate('flat.mobilisation', R.flat.mobilisation);
+    for (k in R.areas) if (!(R.areas[k] > 0 && R.areas[k] <= MAX_AREA)) bad.push('areas.' + k);
+    return bad;
   }
 
   function est(S, ORIG, R, o) {
-    o = o || {};
-    var A = {}, k;
-    for (k in R.areas) A[k] = (isFinite(o.areas && o.areas[k]) && o.areas[k] > 0 && o.areas[k] <= MAX_AREA) ? o.areas[k] : R.areas[k];
-    var lines = [], needs = [];
-    function add(key, label, rate, qty, fixed) {
-      if (!rate) throw new Error('No rate for "' + label + '" (' + key + '). Add it to rates.js.');
-      qty = qty == null ? 1 : qty;
-      var mat = Math.round(rate.mat * qty), lab = Math.round(rate.lab * qty);
-      if (mat + lab > 0) lines.push({ key: key, label: label, mat: mat, lab: lab, total: mat + lab, fixed: !!fixed });
+    o = o && typeof o === 'object' ? o : {};
+    var lines = [], needs = [], types = [], bad = [];
+    function out(extra) {
+      var r = { needsInput: false, error: null, reason: '', empty: true, lines: [], subtotal: 0, gst: 0, total: 0, low: 0, high: 0, isExample: !!(R && R._isExample),
+        needsPrice: needs, needsType: types, badPrice: bad, gstApplied: false, gstPct: 0, fixedTotal: 0, partial: false };
+      for (var k in extra) r[k] = extra[k];
+      r.partial = needs.length + types.length + bad.length > 0;
+      return r;
     }
-    function finish() {
-      var sub = 0, fixed = 0, i;
-      for (i = 0; i < lines.length; i++) { sub += lines[i].total; if (lines[i].fixed) fixed += lines[i].total; }
-      var vary = sub - fixed;
-      if (vary > 0) { add('mobilisation', 'Transport and site visit', R.flat.mobilisation); var m = R.flat.mobilisation.mat + R.flat.mobilisation.lab; sub += m; vary += m; }
-      var pct = o.gst === false ? 0 : R.gstPct, gst = Math.round(vary * pct / 100), total = sub + gst, varTotal = vary + gst;
-      var low = 0, high = 0;
-      if (sub > 0) {
-        if (varTotal === 0) { low = high = fixed; }       // only typed prices: show exactly what was typed
-        else { low = step(fixed + varTotal * (1 - R.spread), R.roundTo, 'down'); high = step(fixed + varTotal * (1 + R.spread), R.roundTo, 'up'); }
-      }
-      return blank(R, { empty: sub === 0, lines: lines, subtotal: sub, gst: gst, total: total, low: low, high: high, needsPrice: needs, gstPct: pct, fixedTotal: fixed });
-    }
+    function stop(reason, error) { return out({ needsInput: true, reason: reason, error: error || null }); }   // error is only set for real faults (rates, state, error)
+    try {
+      if (checkRates(R).length) return stop('rates', 'rates');
+      if (!S || typeof S !== 'object') return stop('state', 'state');
+      ORIG = ORIG && typeof ORIG === 'object' ? ORIG : {};
+      var A = {}, k;
+      for (k in R.areas) { var ov = o.areas ? num(o.areas[k]) : NaN; A[k] = (ov > 0 && ov <= MAX_AREA) ? ov : R.areas[k]; }
+      if (o.areas) for (k in R.areas) { var o1 = o.areas[k]; if (o1 != null && o1 !== '' && !(num(o1) > 0 && num(o1) <= MAX_AREA)) return stop(num(o1) > MAX_AREA ? 'area-too-big' : 'area'); }
+      var add = function (key, label, rate, qty, fixed) {
+        qty = qty == null ? 1 : qty;
+        var mat = Math.round(rate.mat * qty), lab = Math.round(rate.lab * qty);
+        if (mat + lab > 0) lines.push({ key: key, label: label, mat: mat, lab: lab, total: mat + lab, fixed: !!fixed });
+      };
+      var needRate = function (g, name, label, key, qty) {      // own-property lookup; unknown name = ask, never crash
+        if (has(R[g], name)) { add(key, label, R[g][name], qty); return true; }
+        needs.push(label); return false;
+      };
+      var finish = function () {
+        var i, vs = 0, fs = 0, mob = R.flat.mobilisation;
+        for (i = 0; i < lines.length; i++) { if (lines[i].fixed) fs += lines[i].total; else vs += lines[i].total; }
+        if (vs > 0) { add('mobilisation', 'Transport and site visit', mob); vs += mob.mat + mob.lab; }   // typed prices alone never trigger transport
+        var pct = o.gst === false ? 0 : R.gstPct, fixGst = o.fixedIncludesGst === false;
+        var gv = Math.round(vs * pct / 100), gf = fixGst ? Math.round(fs * R.gstPct / 100) : 0;
+        var sub = vs + fs, gst = gv + gf, total = sub + gst, any = sub > 0, vt = vs + gv, ft = fs + gf;
+        if (total > MAX_TOTAL) return stop('total-too-big');
+        var low = 0, high = 0;
+        if (any) {
+          if (vt === 0) low = high = ft;     // only typed prices: exactly what was typed
+          else { low = step(vt * (1 - R.spread) + ft, R.roundTo, 'down'); high = step(vt * (1 + R.spread) + ft, R.roundTo, 'up'); }
+        }
+        return out({ empty: !any, lines: lines, subtotal: sub, gst: gst, total: total, low: low, high: high, gstApplied: gst > 0, gstPct: pct, fixedTotal: ft });
+      };
 
-    // Photo mode: wall paint only, sized by what the user entered. No size, no price.
-    if (S.photoWalls) {
-      var painted = S.photoWalls.filter(function (w) { return w.painted; }), area = 0, j;
-      if (!painted.length) return finish();
-      for (j = 0; j < painted.length; j++) {
-        var a = painted[j].area;
-        if (!(a > 0) || !isFinite(a)) return blank(R, { needsInput: true, reason: 'area' });
-        if (a > MAX_AREA) return blank(R, { needsInput: true, reason: 'area-too-big' });
-        area += a;
+      // Photo mode: wall paint only, sized by what the user entered. No size, no price.
+      if (S.photoWalls != null) {
+        var pw = Array.isArray(S.photoWalls) ? S.photoWalls : [];
+        var painted = pw.filter(function (w) { return w && w.painted; }), area = 0, j;
+        if (!painted.length) return finish();
+        for (j = 0; j < painted.length; j++) {
+          var a = num(painted[j].area);
+          if (!(a > 0)) return stop('area');
+          if (a > MAX_AREA) return stop('area-too-big');
+          area += a;
+        }
+        if (area > MAX_AREA) return stop('area-too-big');
+        add('paint', 'Wall paint (' + Math.round(area) + ' sq ft)', R.wall.plain, area);
+        add('prep', 'Wall preparation and primer', R.prepWall, area);
+        return finish();
       }
-      if (area > MAX_AREA) return blank(R, { needsInput: true, reason: 'area-too-big' });
-      add('paint', 'Wall paint (' + area + ' sq ft)', R.wall.plain, area);
-      add('prep', 'Wall preparation and primer', R.prepWall, area);
+
+      // Sample room
+      var acc = 0, accTex = 'plain';
+      if (S.accent && S.accent.colour) {
+        var aa = num(S.accent.area); acc = Math.min(aa > 0 ? aa : Math.round(A.wall * 0.25), A.wall);
+        if (typeof S.accent.tex === 'string') accTex = S.accent.tex;
+      }
+      var main = A.wall - acc;
+      if (S.wallTex !== ORIG.wallTex || S.wall !== ORIG.wall) {
+        if (needRate('wall', S.wallTex, 'Walls: ' + S.wallTex, 'wall', main)) add('prep', 'Wall preparation and primer', R.prepWall, main);
+      }
+      if (acc) { if (needRate('wall', accTex, 'Accent wall: ' + accTex, 'accent', acc)) add('prepAcc', 'Accent wall preparation', R.prepWall, acc); }
+      if (S.ceilKind !== ORIG.ceilKind || S.ceil !== ORIG.ceil) needRate('ceil', S.ceilKind, 'Ceiling: ' + S.ceilKind, 'ceil', A.ceil);
+      if (S.floor !== ORIG.floor) { if (needRate('floor', S.floor, 'Floor: ' + S.floor, 'floor', A.floor)) add('floorRemoval', 'Removing old floor', R.removalFloor, A.floor); }
+      if (S.curtain !== ORIG.curtain) add('curtains', 'New curtains', R.flat.curtains);
+      if (S.sheer && !ORIG.sheer) add('sheer', 'Sheer curtains', R.flat.sheer);
+      if (S.light !== ORIG.light) {
+        if (S.light !== 'none') {
+          var lk = S.light === 'ring light' ? 'ring' : S.light;
+          if (has(LIGHTS, lk) && has(R.flat, lk)) { add('light', 'Light: ' + S.light, R.flat[lk]); add('lightWiring', 'Wiring for new light', R.flat.electricalPoint); }
+          else needs.push('Light: ' + S.light);
+        }
+        if (ORIG.light && ORIG.light !== 'none') add('lightRemoval', 'Removing old light', R.flat.lightRemoval);
+      }
+      if (S.sofaNew) {
+        var sp = readPrice(S.sofaPrice);
+        if (sp.bad) bad.push('Sofa');
+        if (sp.v > 0) add('sofaNew', 'Sofa (your price)', { mat: sp.v, lab: 0 }, 1, true);
+        else add('sofaNew', 'New sofa, delivered', R.flat.sofaNew);
+      } else if (S.sofa !== ORIG.sofa) add('sofa', 'Reupholster sofa', R.flat.sofaReupholster);
+      if (S.rug && !ORIG.rug) add('rug', 'Rug', R.flat.rug);
+      if (S.plant && !ORIG.plant) add('plant', 'Plant', R.flat.plant);
+      (Array.isArray(S.items) ? S.items : []).forEach(function (it, i) {
+        if (!it || typeof it !== 'object') return;
+        if (it.include === false) return;      // shopping-list-only item left out of the budget
+        var type = typeof it.type === 'string' ? it.type : '', label = String(it.label || type || ('item ' + (i + 1))).slice(0, 60);
+        var rate = type && has(R.items, type) ? R.items[type] : null;
+        if (!type || (!rate && type !== 'other')) { types.push(label); return; }   // type not chosen: never guess a price
+        var pr = readPrice(it.price), q = parseQty(it.qty), ql = q > 1 ? ' × ' + q : '';
+        if (pr.bad) { bad.push(label); }
+        if (pr.v > 0) add('item' + i, label + ql + ' (your price each)', { mat: pr.v, lab: 0 }, q, true);
+        else if (rate) add('item' + i, label + ql, rate, q);
+        else needs.push(label);
+      });
       return finish();
+    } catch (e) {
+      return stop('error', 'error');       // last line of defence: an odd input must never break the page
     }
-
-    // Sample room
-    var acc = S.accent && S.accent.colour ? Math.min(S.accent.area || Math.round(A.wall * 0.25), A.wall) : 0;
-    var main = A.wall - acc;
-    if (S.wallTex !== ORIG.wallTex || S.wall !== ORIG.wall) {
-      add('wall', 'Walls: ' + S.wallTex, R.wall[S.wallTex], main);
-      add('prep', 'Wall preparation and primer', R.prepWall, main);
-    }
-    if (acc) {
-      var at = S.accent.tex || 'plain';
-      add('accent', 'Accent wall: ' + at, R.wall[at], acc);
-      add('prepAcc', 'Accent wall preparation', R.prepWall, acc);
-    }
-    if (S.ceilKind !== ORIG.ceilKind || S.ceil !== ORIG.ceil) add('ceil', 'Ceiling: ' + S.ceilKind, R.ceil[S.ceilKind], A.ceil);
-    if (S.floor !== ORIG.floor) {
-      add('floor', 'Floor: ' + S.floor, R.floor[S.floor], A.floor);
-      add('floorRemoval', 'Removing old floor', R.removalFloor, A.floor);
-    }
-    if (S.curtain !== ORIG.curtain) add('curtains', 'New curtains', R.flat.curtains);
-    if (S.sheer && !ORIG.sheer) add('sheer', 'Sheer curtains', R.flat.sheer);
-    if (S.light !== ORIG.light) {
-      if (S.light !== 'none') { add('light', 'Light: ' + S.light, R.flat[S.light === 'ring light' ? 'ring' : S.light]); add('lightWiring', 'Wiring for new light', R.flat.electricalPoint); }
-      if (ORIG.light !== 'none') add('lightRemoval', 'Removing old light', R.flat.lightRemoval);
-    }
-    if (S.sofaNew) {
-      var sp = cleanPrice(S.sofaPrice);
-      if (sp > 0) add('sofaNew', 'Sofa (your price)', { mat: sp, lab: 0 }, 1, true);
-      else add('sofaNew', 'New sofa, delivered', R.flat.sofaNew);
-    } else if (S.sofa !== ORIG.sofa) add('sofa', 'Reupholster sofa', R.flat.sofaReupholster);
-    if (S.rug && !ORIG.rug) add('rug', 'Rug', R.flat.rug);
-    if (S.plant && !ORIG.plant) add('plant', 'Plant', R.flat.plant);
-    (S.items || []).forEach(function (it, i) {
-      if (it.include === false) return;      // shopping-list-only item the customer left out of the budget
-      var rate = R.items && R.items[it.type], label = it.label || it.type, p = cleanPrice(it.price), q = parseQty(it.qty);
-      var shown = q > 1 ? label + ' \u00D7 ' + q : label;       // "Fan × 3"
-      if (p > 0) add('item' + i, shown + ' (your price)', { mat: p, lab: 0 }, q, true);   // line = quantity x unit price, final
-      else if (rate) add('item' + i, shown, rate, q); else needs.push(label);
-    });
-    // Removing the plant or the rug is free and produces no line.
-    return finish();
   }
-  var api = { est: est, inr: inr, parsePrice: parsePrice, parseQty: parseQty, MAX_PRICE: MAX_PRICE, MAX_AREA: MAX_AREA, MAX_QTY: MAX_QTY };
+  var api = { est: est, inr: inr, parsePrice: parsePrice, readPrice: readPrice, parseQty: parseQty, roomAreas: roomAreas, checkRates: checkRates,
+    MAXPRICE: MAXPRICE, MAX_PRICE: MAX_PRICE, MAX_AREA: MAX_AREA, MAX_QTY: MAX_QTY, MAX_TOTAL: MAX_TOTAL };
   if (typeof module !== 'undefined') module.exports = api;
   return api;
 })();
@@ -414,17 +526,24 @@ var NZ_EST = (function () {
 
   /* ---------- estimate ---------- */
   function areasFromSize() {
-    var l = +size.l, w = +size.w, h = +size.h, o = {};
-    if (l >= 4 && w >= 4 && l <= 100 && w <= 100) { o.floor = Math.round(l * w); o.ceil = Math.round(l * w); }
-    if (l >= 4 && w >= 4 && h >= 6 && l <= 100 && w <= 100 && h <= 30) o.wall = Math.max(60, Math.round(2 * (l + w) * h - 48));
+    // Accepts 12, 12.5, 12 ft, 12'6", 3.6 m, 360 cm and Devanagari digits. Small rooms such as 4 x 5 ft work.
+    var R0 = window.NZ_ROOM, rd = function (t) { var mm = R0.parseLength(t, 'ft'); return mm == null ? 0 : mm / 304.8; }, o = {};
+    var l = rd(size.l), w = rd(size.w), h = rd(size.h);
+    var okLW = l >= 3.3 && w >= 3.3 && l <= 98 && w <= 98;
+    if (okLW) { o.floor = Math.round(l * w); o.ceil = Math.round(l * w); }
+    if (okLW && h >= 6.9 && h <= 19.7) o.wall = Math.max(60, Math.round(2 * (l + w) * h - 48));
     return o;
+  }
+  function sizeNote() {
+    var a = areasFromSize(), typed = !!(String(size.l).trim() || String(size.w).trim() || String(size.h).trim());
+    $('dsSn').textContent = tr((a.floor && a.wall) ? 'Areas worked out from your room size.' : typed ? 'Could not read the room size, so a typical 12 by 14 ft room is used. Try numbers like 12, 14 and 9.' : 'Based on a typical 12 by 14 ft room.');
   }
   function calc(s) {
     var o = { areas: areasFromSize(), gst: gstOn };
     try {
       if (P) return E.est({ photoWalls: P.regions.map(function (r) { return { painted: true, area: r.area || 0 }; }) }, ORIG, R, o);
       return E.est(s || S, ORIG, R, o);
-    } catch (er) { return { error: String(er && er.message || er), empty: true, lines: [], needsInput: false, needsPrice: [], low: 0, high: 0, total: 0, gst: 0, subtotal: 0, fixedTotal: 0 }; }
+    } catch (er) { return { error: 'error', empty: true, lines: [], needsInput: false, needsPrice: [], needsType: [], badPrice: [], partial: false, low: 0, high: 0, total: 0, gst: 0, subtotal: 0, fixedTotal: 0 }; }
   }
   function range(r) { return r.low === r.high ? inr(r.low) : inr(r.low) + ' – ' + inr(r.high); }
   var TRADE = { wall: 'painter', prep: 'painter', accent: 'painter', prepAcc: 'painter', paint: 'painter', floor: 'flooring', floorRemoval: 'flooring', light: 'electrician', lightWiring: 'electrician', lightRemoval: 'electrician' };
@@ -442,7 +561,7 @@ var NZ_EST = (function () {
   }
   function sizeText() {
     var a = areasFromSize();
-    return (a.floor && a.wall) ? tr('Room size') + ': ' + size.l + ' x ' + size.w + ' x ' + size.h + ' ft' : tr('Room size not given by the customer, a typical 12 x 14 ft room is assumed.');
+    return (a.floor && a.wall) ? tr('Room size') + ': ' + String(size.l).slice(0, 12) + ' x ' + String(size.w).slice(0, 12) + ' x ' + String(size.h).slice(0, 12) + ' ft (' + tr('as typed by the customer') + ')' : tr('Room size not given by the customer, a typical 12 x 14 ft room is assumed.');
   }
   function summary() {
     var r = calc(), L = [];
@@ -459,7 +578,9 @@ var NZ_EST = (function () {
       if (!g[t]) return; L.push(''); L.push(TRADE_NAME[t]);
       g[t].forEach(function (l) { L.push('- ' + lineLabel(l) + ': ' + inr(l.total) + ' (' + tr('material') + ' ' + inr(l.mat) + ', ' + tr('labour') + ' ' + inr(l.lab) + ')'); });
     });
-    if (r.lines.length) { L.push(''); if (r.gst) L.push('GST ' + r.gstPct + '%: ' + inr(r.gst)); L.push(tr('Estimate') + ': ' + range(r)); }
+    if (r.lines.length) { L.push(''); L.push(r.gst ? 'GST ' + r.gstPct + '%: ' + inr(r.gst) + ' (' + tr('included in the estimate') + ')' : tr('GST is not included in this estimate.')); L.push(tr('Estimate') + ': ' + range(r)); }
+    var miss = (r.needsPrice || []).concat(r.needsType || [], r.badPrice || []);
+    if (miss.length) { L.push(''); L.push(tr('NOT included in the estimate (no price yet)') + ': ' + miss.slice(0, 10).join(', ')); }
     var tr2 = Object.keys(g); L.trades = tr2; L.push(''); L.push(tr(DISC));
     var out = L.join('\n'); return { text: out, trades: tr2 };
   }
@@ -470,7 +591,8 @@ var NZ_EST = (function () {
     var r = calc(), v = $('dsEv'), bk = $('dsBk');
     $('dsEx').hidden = !r.isExample && !R._isExample; $('dsEx').textContent = tr(EXN); $('dsDisc').textContent = tr(DISC);
     if (r.error) { v.textContent = tr('Could not work out a price'); bk.innerHTML = ''; bk.appendChild(document.createTextNode(r.error)); $('dsQuote').disabled = true; return; }
-    if (r.needsInput) v.textContent = tr('Enter the wall size to see an estimate');
+    var RS = { 'area-too-big': 'That size looks too big. Please check it.', rates: 'Prices are not set up correctly.', 'total-too-big': 'The total looks too big. Please check the sizes and prices.', state: 'Could not work out a price' };
+    if (r.needsInput) v.textContent = tr(RS[r.reason] || 'Enter the wall size to see an estimate');
     else v.textContent = r.empty ? tr('No changes yet') : range(r);
     bk.innerHTML = '';
     if (!r.lines.length) { var s0 = document.createElement('small'); s0.textContent = tr(P ? 'Tap a wall in your photo, then enter its size.' : 'Change anything in the room to see its cost here.'); bk.appendChild(s0); }
@@ -480,6 +602,9 @@ var NZ_EST = (function () {
     });
     if (r.lines.length) {
       if (r.gst) { var g = document.createElement('div'); g.innerHTML = '<span></span><b></b>'; g.firstChild.textContent = 'GST ' + r.gstPct + '%'; g.lastChild.textContent = inr(r.gst); bk.appendChild(g); }
+      var miss = (r.needsPrice || []).concat(r.needsType || [], r.badPrice || []);
+      if (miss.length) { var mw = document.createElement('small'); mw.style.color = '#b45a00'; mw.textContent = tr('Not included yet (no price)') + ': ' + miss.slice(0, 6).join(', '); bk.appendChild(mw); }
+      if (!r.gst) { var ng = document.createElement('small'); ng.textContent = tr('GST is not included in this estimate.'); bk.appendChild(ng); }
       var n = document.createElement('small'); n.textContent = tr('Compared with your current room. Choosing what is already there costs nothing. Range is plus or minus') + ' ' + Math.round(R.spread * 100) + '%.'; bk.appendChild(n);
     }
     $('dsQuote').disabled = r.empty || r.needsInput;
@@ -701,8 +826,8 @@ var NZ_EST = (function () {
   $('dsFile').addEventListener('change', function () { loadPhoto(this.files[0]); this.value = ''; });
   $('dsGst').addEventListener('change', function () { gstOn = this.checked; renderEst(); renderLooks(); });
   ['dsSl', 'dsSw', 'dsSh'].forEach(function (id, i) { var key = ['l', 'w', 'h'][i], el = $(id); if (size[key]) el.value = size[key];
-    el.addEventListener('input', function () { size[key] = el.value; lsSet('nz_studio_size', JSON.stringify(size)); var a = areasFromSize(); $('dsSn').textContent = tr((a.floor && a.wall) ? 'Areas worked out from your room size.' : 'Based on a typical 12 by 14 ft room.'); renderEst(); }); });
-  (function () { var a = areasFromSize(); $('dsSn').textContent = tr((a.floor && a.wall) ? 'Areas worked out from your room size.' : 'Based on a typical 12 by 14 ft room.'); })();
+    el.addEventListener('input', function () { size[key] = el.value; lsSet('nz_studio_size', JSON.stringify(size)); sizeNote(); renderEst(); }); });
+  sizeNote();
 
   function wrapText(x, text, maxW) { var words = String(text).split(' '), lines = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }); if (cur) lines.push(cur); return lines; }
   function savePicture() {
@@ -738,11 +863,17 @@ var NZ_EST = (function () {
     $('dsQuote').addEventListener('click', function () {
       var r = calc(); if (r.empty || r.needsInput) { say(r.needsInput ? 'Enter the wall size first.' : 'Change something in the room first.'); return; }
       var s = summary(), stored = false;
-      try { localStorage.setItem('nz_studio_summary', JSON.stringify({ text: s.text, slug: pickSlug(s.trades), savedAt: Date.now() })); stored = true; } catch (e) {}
+      try { localStorage.setItem('nz_studio_summary', JSON.stringify({ text: s.text, slug: pickSlug(s.trades), savedAt: Date.now(), v: 2 })); stored = true; } catch (e) {}
       if (!stored) { say('Could not hand the design over on this device. Use Copy design list and paste it into the quote form.'); $('dsCopy').hidden = false; $('dsCopy').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(s.text).then(function () { say('Design list copied.'); }); }; return; }
       location.href = 'quote.html?from=studio';
     });
   } else { console.warn('NZ_APP is not set, so the quote and copy buttons stay hidden.'); }
+
+  $('dsClear').addEventListener('click', function () {
+    try { localStorage.removeItem('nz_studio_summary'); localStorage.removeItem('nz_studio_size'); } catch (e) {}
+    size = { l: '', w: '', h: '' }; ['dsSl', 'dsSw', 'dsSh'].forEach(function (id) { if ($(id)) $(id).value = ''; }); renderEst();
+    say('Your saved design and room size were cleared from this device.');
+  });
 
   /* ---------- the three views ---------- */
   var VIEWS = { design: 'dsM2', items: 'dsMI', '3d': 'dsM3' };
