@@ -57,7 +57,7 @@ input[type=text]{width:100%;box-sizing:border-box;font:inherit;color:var(--fg);b
 #tagbox[hidden]{display:none}#tagbox b{font-weight:700}#tagbox .tg1{display:block;margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid var(--line)}#tagbox a{color:var(--accent);font-weight:600}
 .pr{display:grid;grid-template-columns:1fr 92px;gap:8px}.lkimgs{display:flex;gap:6px;flex-wrap:wrap}.lkimgs button{width:58px;height:58px;padding:0;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:var(--chip)}.lkimgs button[aria-pressed=true]{border-color:var(--accent)}.lkimgs img{width:100%;height:100%;object-fit:cover;display:block}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
-.cb input[type=range]{min-width:90px}
+.cb input[type=range]{min-width:90px}.cb input[type=number]{width:74px}.cb .sum{flex-basis:100%;font-size:12px;line-height:1.45;background:var(--chip);border-radius:8px;padding:6px 8px;color:var(--fg)}.cb .brk{flex-basis:100%;height:0}.qa{display:flex;gap:8px;margin-bottom:8px}.qa button{flex:1}
 @media (max-width:820px){#tagbox{bottom:122px}#toast{bottom:130px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 @media (max-width:380px){.hud.top{left:58px}.hud button,.chip{padding:6px 8px;font-size:12px}}
@@ -71,6 +71,7 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
   <div class="hd"><div><h1>NIRMAZA 3D Room</h1><p class="sub">Your items inside a 3D room. Drag the room to look around. Drag furniture to move it.</p></div><button type="button" id="closeTools" aria-label="Close tools">&#10005;</button></div>
   <section id="linkSec"><h2>Add from a shopping link</h2>
    <p class="note" style="margin-bottom:8px">Paste a product link (Amazon, Flipkart, Pepperfry, IKEA and others) or just type the item name.</p>
+   <div class="qa"><button type="button" id="qa-door">+ Door</button><button type="button" id="qa-paper">+ Wallpaper</button></div>
    <div class="lkrow"><input type="text" id="lk-in" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste link or type name" aria-label="Product link or name"><button type="button" id="lk-go">Check</button></div>
    <p class="msg" id="lk-msg" role="status"></p>
    <div class="lkf" id="lk-form" hidden>
@@ -79,7 +80,9 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
     <div class="size"><label for="lk-w">Width (ft)<input type="number" id="lk-w" min="0.2" max="15" step="0.1" inputmode="decimal"></label><label for="lk-d">Depth (ft)<input type="number" id="lk-d" min="0.1" max="15" step="0.1" inputmode="decimal"></label><label for="lk-h">Height (ft)<input type="number" id="lk-h" min="0.1" max="15" step="0.1" inputmode="decimal"></label></div>
     <p class="note" id="lk-dn"></p>
     <div><span class="note">Colour</span><div class="swc" id="lk-sw"></div></div>
-    <div class="pr"><label for="lk-price">Price (optional)<input type="number" id="lk-price" min="1" max="999999999" step="any" inputmode="decimal" placeholder="e.g. 14999"></label><label for="lk-cur">Currency<select id="lk-cur"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option></select></label></div>
+    <div id="lk-door" hidden class="size"><label for="lk-ds">Style<select id="lk-ds"><option value="wood">Wooden panel</option><option value="glass">Glass</option><option value="flush">Modern flush</option></select></label><label for="lk-dh">Hinge<select id="lk-dh"><option value="left">Left</option><option value="right">Right</option></select></label><label for="lk-dw">Opens<select id="lk-dw"><option value="in">Inward</option><option value="out">Outward</option></select></label></div>
+    <div id="lk-paper" hidden style="display:grid;gap:8px"><div class="size"><label for="lk-pw">Wall<select id="lk-pw"><option value="all">All walls</option><option value="left">Left</option><option value="back">Back</option><option value="right">Right</option><option value="front">Front</option></select></label><label for="lk-pat">Pattern<select id="lk-pat"><option value="plain">Plain</option><option value="stripes">Stripes</option><option value="dots">Dots</option><option value="diamonds">Diamonds</option><option value="bricks">Bricks</option></select></label><label for="lk-ru">Roll unit<select id="lk-ru"><option value="ft">feet</option><option value="in">inches</option></select></label></div><div class="size"><label for="lk-rw">Roll width<input type="number" id="lk-rw" min="0.1" max="200" step="any" inputmode="decimal"></label><label for="lk-rl">Roll length<input type="number" id="lk-rl" min="0.1" max="2000" step="any" inputmode="decimal"></label><label for="lk-wa" style="justify-content:flex-end;flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="lk-wa"> +10% extra</label></div><p class="note" id="lk-ra"></p></div>
+    <div class="pr"><label for="lk-price"><span id="lk-pl">Price (optional)</span><input type="number" id="lk-price" min="1" max="999999999" step="any" inputmode="decimal" placeholder="e.g. 14999"></label><label for="lk-cur">Currency<select id="lk-cur"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option></select></label></div>
     <p class="note" id="lk-pn"></p>
     <div id="lk-online" hidden><button type="button" id="lk-fetch" style="width:100%">Get name, price and photos from the page</button><div class="lkimgs" id="lk-imgs" style="margin-top:8px"></div></div>
     <p class="note" id="lk-off"></p>
@@ -444,7 +447,7 @@ function rebuildItem(k) {
 }
 function halfExt(it) { var bb = it.b.bb, c = Math.cos(it.rot || 0), s = Math.sin(it.rot || 0), cx = (bb[0] + bb[3]) / 2, cz = (bb[2] + bb[5]) / 2, hx = (bb[3] - bb[0]) / 2, hz = (bb[5] - bb[2]) / 2; return { hx: Math.abs(c) * hx + Math.abs(s) * hz, hz: Math.abs(s) * hx + Math.abs(c) * hz }; }
 function clampItem(k) {
-  var it = ITEMS[k];
+  var it = ITEMS[k]; if (it.kind === 'paper') return;
   if (it.kind === 'wall') { var lim = Math.max(0, (wallLen(it.wall) - it.b.width) / 2); it.off = Math.max(-lim, Math.min(lim, it.off)); }
   else if (it.kind === 'floor') { var e = halfExt(it), bb = it.b.bb, c = Math.cos(it.rot), s = Math.sin(it.rot); it.x = Math.max(-W / 2 + e.hx, Math.min(W / 2 - e.hx, it.x)); it.z = Math.max(-D / 2 + e.hz, Math.min(D / 2 - e.hz, it.z)); }
   else { it.fy = Math.max(6, Math.min(H - 1.5, it.fy)); it.x = Math.max(-W / 2 + 2.3, Math.min(W / 2 - 2.3, it.x)); it.z = Math.max(-D / 2 + 2.3, Math.min(D / 2 - 2.3, it.z)); }
@@ -494,7 +497,7 @@ function ray(px, py) { var r = canvas.getBoundingClientRect(), x = (px - r.left)
 function hitItem(rr) {
   var best = null, bt = 1e9;
   ORDER.forEach(function (k) {
-    var it = ITEMS[k]; if (!it.show || !it.b) return;
+    var it = ITEMS[k]; if (!it.show || !it.b || it.nohit) return;
     var o = xp(it.iM, rr.o), d = xp(it.iM, rr.d, 0), bb = it.b.bb, t0 = -1e9, t1 = 1e9, ax;
     for (ax = 0; ax < 3; ax++) { if (Math.abs(d[ax]) < 1e-6) { if (o[ax] < bb[ax] || o[ax] > bb[ax + 3]) return; } else { var a = (bb[ax] - o[ax]) / d[ax], c = (bb[ax + 3] - o[ax]) / d[ax]; if (a > c) { var t = a; a = c; c = t; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return; } }
     if (t1 > 0 && t0 < bt) { bt = t0 > 0 ? t0 : 0; best = k; }
@@ -596,7 +599,7 @@ function buildCards() {
   ORDER.forEach(function (k) {
     var it = ITEMS[k], c = document.createElement('div'); c.className = 'card'; c.id = 'card-' + k;
     var h = '<div class="ch"><img alt="" src="' + esc(it.thumb) + '"><div class="ct"><label class="nm"><input type="checkbox" id="show-' + k + '" checked> ' + esc(it.name) + '</label><span class="nt">' + esc(it.note) + '</span></div></div><div class="cb">';
-    if (it.custom) { if (it.kind === 'floor') h += '<button type="button" id="turn-' + k + '">Turn 90°</button><button type="button" id="ctrf-' + k + '">Centre</button>'; if (it.kind === 'ceiling') h += '<label for="cfy-' + k + '">Height</label><input type="range" id="cfy-' + k + '" min="6" max="' + Math.max(7, H - 1.5) + '" step="0.5">'; if (it.spec.glb) h += '<label for="gs-' + k + '">Size</label><input type="range" id="gs-' + k + '" min="50" max="200" step="5" value="' + Math.round((it.scale || 1) * 100) + '">'; h += '<button type="button" id="del-' + k + '">Remove</button>'; if (it.url) h += '<a class="lnk" id="lnk-' + k + '" target="_blank" rel="noopener noreferrer">Open product page</a>'; }
+    if (it.custom) { if (it.kind === 'floor') h += '<button type="button" id="turn-' + k + '">Turn 90°</button><button type="button" id="ctrf-' + k + '">Centre</button>'; if (it.kind === 'ceiling') h += '<label for="cfy-' + k + '">Height</label><input type="range" id="cfy-' + k + '" min="6" max="' + Math.max(7, H - 1.5) + '" step="0.5">'; if (it.spec.glb) h += '<label for="gs-' + k + '">Size</label><input type="range" id="gs-' + k + '" min="50" max="200" step="5" value="' + Math.round((it.scale || 1) * 100) + '">'; h += extraCard(k) + '<button type="button" id="del-' + k + '">Remove</button>'; if (it.url) h += '<a class="lnk" id="lnk-' + k + '" target="_blank" rel="noopener noreferrer">Open product page</a>'; }
     if (it.kind === 'wall') h += '<label for="wall-' + k + '">On</label><select id="wall-' + k + '">' + Object.keys(WALLS).map(function (w) { return '<option value="' + w + '">' + WALLS[w] + '</option>'; }).join('') + '</select><button type="button" id="ctr-' + k + '">Centre</button>';
     if (k === 'sofa') h += '<button type="button" id="rot-sofa">Turn 90°</button><button type="button" id="face-sofa">Face the TV</button><button type="button" id="ctr-sofa">Centre</button>';
     if (k === 'fan') h += '<label for="fy-fan">Height</label><input type="range" id="fy-fan" min="7" max="19" step="0.5"><output id="fyo-fan"></output><button type="button" id="spin-fan" aria-pressed="true">Spin</button>';
@@ -623,10 +626,10 @@ function syncCards() {
   syncCustom();
 }
 function moveToWall(k, w) {
-  var it = ITEMS[k], other = ORDER.filter(function (n) { return n !== k && ITEMS[n].kind === 'wall' && ITEMS[n].wall === w && ITEMS[n].show; })[0];
+  var it = ITEMS[k], isDoor = function (n) { return ITEMS[n].spec && ITEMS[n].spec.type === 'door'; }, other = isDoor(k) ? null : ORDER.filter(function (n) { return n !== k && ITEMS[n].kind === 'wall' && ITEMS[n].wall === w && ITEMS[n].show && !isDoor(n); })[0];
   var old = it.wall; it.wall = w; it.off = 0; rebuildItem(k);
   if (other) { ITEMS[other].wall = old; ITEMS[other].off = 0; rebuildItem(other); }
-  lightDirty = true; syncCards(); if (ITEMS.sofa.show) faceTV(true);
+  lightDirty = true; syncCards(); if (ITEMS.sofa.show) faceTV(true); updateTags(); saveCustom();
 }
 function faceTV(silent) {
   var s = ITEMS.sofa, tv = ITEMS.tv, w = tv.wall, rot = { front: Math.PI, back: 0, left: -Math.PI / 2, right: Math.PI / 2 }[w];
@@ -644,7 +647,7 @@ function applySize() {
   if (!(l >= 6 && l <= 60) || !(b >= 6 && b <= 60) || !(h >= 8 && h <= 40)) { $('sizemsg').textContent = 'Use sizes between 6 and 60 ft (height 8 to 40 ft).'; $('sizemsg').className = 'msg err'; return; }
   $('sizemsg').textContent = 'Room is ' + b + ' ft wide, ' + l + ' ft deep, ' + h + ' ft high.'; $('sizemsg').className = 'msg';
   D = l; W = b; H = h; $('chip').textContent = b + ' × ' + l + ' × ' + h + ' ft';
-  ITEMS.fan.fy = Math.min(ITEMS.fan.fy, H - 1.5); buildRoom(); ORDER.forEach(rebuildItem); faceTV(); buildBlobs(); lightDirty = true; syncCards();
+  ITEMS.fan.fy = Math.min(ITEMS.fan.fy, H - 1.5); buildRoom(); ORDER.forEach(rebuildItem); faceTV(); buildBlobs(); lightDirty = true; syncCards(); if (typeof updateTags === 'function' && $('tagbox')) updateTags();
   if (!goal && !orbit) goal = VIEWS.corner();
 }
 ['in-l', 'in-b', 'in-h'].forEach(function (id) { $(id).addEventListener('change', applySize); });
@@ -665,11 +668,12 @@ var TYPES = {
   tv: { label: 'TV on stand', kind: 'floor', d: [4.5, 1.3, 3], col: '#6a4630' }, lamp: { label: 'Floor lamp', kind: 'floor', d: [1, 1, 5.3], col: '#f1e3c2' },
   rug: { label: 'Rug or carpet', kind: 'floor', d: [6, 4, 0.1], col: '#b45a3c' }, plant: { label: 'Plant', kind: 'floor', d: [1.2, 1.2, 3.5], col: '#2e6b3b' },
   mirror: { label: 'Mirror (on wall)', kind: 'wall', d: [2, 0.2, 4], col: '#a97c48' }, picture: { label: 'Picture (on wall)', kind: 'wall', d: [2.5, 0.15, 1.8], col: '#3a5a8c' },
-  light: { label: 'Ceiling light', kind: 'ceiling', d: [1.8, 1.8, 1.2], col: '#f1e3c2' }, other: { label: 'Other (simple block)', kind: 'floor', d: [2, 2, 2], col: '#9a9a9a' }
+  light: { label: 'Ceiling light', kind: 'ceiling', d: [1.8, 1.8, 1.2], col: '#f1e3c2' }, door: { label: 'Door', kind: 'wall', d: [3, 0.2, 7], col: '#8a5a34' }, paper: { label: 'Wallpaper (whole wall)', kind: 'paper', d: [1.75, 0.02, 32.57], col: '#e9dfcf' }, other: { label: 'Other (simple block)', kind: 'floor', d: [2, 2, 2], col: '#9a9a9a' }
 };
 var MAXCUSTOM = 12, custN = 0;
 function buildCustom(it) {
   if (it.spec.glb) return buildGLBItem(it);
+  if (it.spec.type === 'paper') return buildPaper(it);
   var sp = it.spec, w = sp.w, dp = sp.d, h = sp.h, c = HX(sp.color), dk = shade(c, 0.78), lt = shade(c, 1.14), wood = COL.walnut, woodD = COL.walnutD, b = new Builder(), i, sx, t = sp.type;
   function legs(x, z, hh, r) { [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { b.cyl(r || 0.06, hh, { p: [q[0] * x, hh / 2, q[1] * z], c: woodD }, (r || 0.06) * 0.8, 8); }); }
   if (t === 'sofa') {
@@ -714,10 +718,90 @@ function buildCustom(it) {
     b.box(w - 0.5, (h - 0.5) * 0.55, 0.03, { p: [0, y1 + h * 0.62, 0.15], c: c }); b.box(w - 0.5, (h - 0.5) * 0.3, 0.03, { p: [0, y1 + h * 0.3, 0.15], c: dk });
   } else if (t === 'light') {
     var fy = it.fy, sr = w / 2; b.cyl(0.03, Math.max(0.2, H - fy), { p: [0, (H + fy) / 2, 0], c: COL.black }, 0.03, 6); b.cyl(sr, h * 0.7, { p: [0, fy, 0], c: c, e: 1 }, sr * 0.3, 16); b.sprite(0, fy - 0.2, 0, w * 1.8, 1);
+  } else if (t === 'door') {
+    buildDoor(b, it, w, c, dk, lt);
   } else { b.box(w, h, dp, { p: [0, h / 2, 0], c: c }); }
   if (t !== 'mirror' && t !== 'picture') b.width = w; else b.width = w;
   b.shadow = [w + 0.7, dp + 0.7]; return b;
 }
+
+/* ================= doors ================= */
+function doorH(sp) { return Math.max(3, Math.min(sp.h, H - 0.3)); }
+function doorOpt(sp) { var o = sp.o || {}; return { style: /^(wood|glass|flush)$/.test(o.style) ? o.style : 'wood', hinge: o.hinge === 'right' ? 'right' : 'left', swing: o.swing === 'out' ? 'out' : 'in' }; }
+function buildDoor(b, it, w, c, dk, lt) {
+  var sp = it.spec, h = doorH(sp), o = doorOpt(sp), cw = 0.2, fd = 0.14, hs = o.hinge === 'left' ? -1 : 1, lz = o.swing === 'in' ? 0.2 : 0.12, ld = 0.1, lw = w - cw * 2, lh = h - cw, fr = shade(c, 0.7);
+  b.box(cw, h, fd, { p: [-w / 2 + cw / 2, h / 2, fd / 2], c: fr }); b.box(cw, h, fd, { p: [w / 2 - cw / 2, h / 2, fd / 2], c: fr }); b.box(w, cw, fd, { p: [0, h - cw / 2, fd / 2], c: fr });
+  var zc = lz - ld / 2 + ld / 2, fz = lz + ld / 2 + 0.01;
+  if (o.style === 'glass') {
+    var rail = 0.28; b.box(lw, lh, ld, { p: [0, lh / 2, zc], c: c });
+    b.box(lw - rail * 2, lh - rail * 2, 0.03, { p: [0, lh / 2, fz], c: HX('#b9d3dc') }); b.box(0.06, lh - rail * 2, 0.04, { p: [0, lh / 2, fz + 0.01], c: c }); [0.33, 0.66].forEach(function (f) { b.box(lw - rail * 2, 0.06, 0.04, { p: [0, rail + (lh - rail * 2) * f, fz + 0.01], c: c }); });
+  } else if (o.style === 'flush') {
+    b.box(lw, lh, ld, { p: [0, lh / 2, zc], c: c }); b.box(lw - 0.1, 0.03, 0.02, { p: [0, lh * 0.5, fz], c: dk }); b.box(lw, 0.5, 0.02, { p: [0, 0.25, fz], c: dk });
+  } else {
+    b.box(lw, lh, ld, { p: [0, lh / 2, zc], c: c }); var pw = (lw - 0.9) / 2, ph = [lh * 0.2, lh * 0.34, lh * 0.2], y0 = 0.35, gap = (lh - 0.7 - ph[0] - ph[1] - ph[2]) / 2;
+    [-1, 1].forEach(function (sx) { var yy = y0; ph.forEach(function (hh) { b.box(pw, hh, 0.035, { p: [sx * (pw / 2 + 0.15), yy + hh / 2, fz], c: lt }); b.box(pw - 0.2, hh - 0.2, 0.03, { p: [sx * (pw / 2 + 0.15), yy + hh / 2, fz + 0.012], c: dk }); yy += hh + gap; }); });
+  }
+  [0.18, 0.5, 0.82].forEach(function (f) { b.cyl(0.05, 0.3, { p: [hs * (w / 2 - cw), h * f, fd + 0.02], c: COL.black }, 0.05, 8); });
+  b.box(0.5, 0.06, 0.08, { p: [-hs * (w / 2 - cw - 0.45), Math.min(3.1, h * 0.45), fz + 0.07], c: HX('#b9b2a4') });
+  b.width = w;
+  if (o.swing === 'in') {                                                    // floor marker: the path of the leaf as it swings into the room
+    var bb0 = b.bb.slice(), r = lw, px = hs * (w / 2 - cw), pz = fd, N = 18, i, a0, a1, n0 = [0, 1, 0]; b.use('solid');
+    function pt(a, rr) { return [px - hs * Math.cos(a) * rr, 0.03, pz + Math.sin(a) * rr]; }
+    for (i = 0; i < N; i++) { a0 = i / N * Math.PI / 2; a1 = (i + 1) / N * Math.PI / 2; b.rect([pt(a0, r - 0.04), pt(a0, r + 0.04), pt(a1, r + 0.04), pt(a1, r - 0.04)], n0, { c: HX('#c9b79c') }); }
+    b.rect([[px - 0.04, 0.03, pz], [px + 0.04, 0.03, pz], [pt(Math.PI / 2, r)[0] + 0.04, 0.03, pz + r], [pt(Math.PI / 2, r)[0] - 0.04, 0.03, pz + r]], n0, { c: HX('#c9b79c') });
+    b.bb = bb0;
+  }
+}
+/* ================= wallpaper ================= */
+var PATS = { plain: 'Plain', stripes: 'Stripes', dots: 'Dots', diamonds: 'Diamonds', bricks: 'Bricks' };
+function adj(hex, f) { var c = HX(hex); return 'rgb(' + c.map(function (v) { return Math.max(0, Math.min(255, Math.round(v * f * 255))); }).join(',') + ')'; }
+function patCanvas(pat, hex, photo) {
+  var cv = document.createElement('canvas'); cv.width = cv.height = 256; var g = cv.getContext('2d'), i, j;
+  if (photo) { var s0 = Math.min(photo.width, photo.height); g.drawImage(photo, (photo.width - s0) / 2, (photo.height - s0) / 2, s0, s0, 0, 0, 256, 256); return cv; }
+  g.fillStyle = hex; g.fillRect(0, 0, 256, 256); g.fillStyle = adj(hex, 0.86); g.strokeStyle = adj(hex, 0.8); g.lineWidth = 3;
+  if (pat === 'stripes') { for (i = 0; i < 4; i++) g.fillRect(i * 64, 0, 32, 256); }
+  else if (pat === 'dots') { for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { g.beginPath(); g.arc(32 + i * 64, 32 + j * 64, 11, 0, 7); g.fill(); } }
+  else if (pat === 'diamonds') { for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) { var cx = 64 + i * 128, cy = 64 + j * 128; g.beginPath(); g.moveTo(cx, cy - 46); g.lineTo(cx + 46, cy); g.lineTo(cx, cy + 46); g.lineTo(cx - 46, cy); g.closePath(); g.stroke(); g.beginPath(); g.arc(cx, cy, 8, 0, 7); g.fill(); } }
+  else if (pat === 'bricks') { g.fillStyle = adj(hex, 1.12); for (j = 0; j < 8; j++) { g.fillRect(0, j * 32, 256, 3); for (i = 0; i < 4; i++) g.fillRect(i * 64 + (j % 2 ? 32 : 0), j * 32, 3, 32); } }
+  return cv;
+}
+function wallsOf(sp) { var w = sp.o && sp.o.wall; return w === 'all' || !WALLS[w] ? (w === 'all' || !w ? ['front', 'back', 'left', 'right'] : ['back']) : [w]; }
+function buildPaper(it) {
+  var sp = it.spec, o = sp.o, b = new Builder(), tile = Math.max(0.5, o.rollW), pat = PATS[o.pat] ? o.pat : 'plain', photo = o.pat === 'photo' && it.photo;
+  var key = pat + '|' + sp.color + '|' + (photo ? 'p' : ''); if (it.texKey !== key) {
+    if (it.tex) for (var tg in it.tex) gl.deleteTexture(it.tex[tg]); it.tex = null; it.texKey = key;
+    if (photo || pat !== 'plain') it.tex = { paper: texFromCanvas(patCanvas(pat, sp.color, photo ? it.photo : null)) };
+  }
+  b.use(it.tex ? 'paper' : 'solid');
+  wallsOf(sp).forEach(function (w) {
+    var L = wallLen(w), wb = wallBase(w), m = mul(Tm(wb.p[0], 0, wb.p[2]), RYm(wb.r)), z = 0.03, P = [[-L / 2, 0, z], [L / 2, 0, z], [L / 2, H, z], [-L / 2, H, z]].map(function (q) { return xp(m, q); }), n = [Math.sin(wb.r), 0, Math.cos(wb.r)];
+    b.rect(P, n, { c: it.tex ? [1, 1, 1] : HX(sp.color) }, [[0, 0], [L / tile, 0], [L / tile, H / tile], [0, H / tile]]);
+  });
+  b.width = 0; b.shadow = [1, 1]; return b;
+}
+// Wall area, rolls and cost for one wallpaper item. Doors on the same walls are taken off.
+function paperCalc(it) {
+  var sp = it.spec, o = sp.o, walls = wallsOf(sp), gross = 0, doors = 0, rollA = Math.max(0.1, o.rollW * o.rollL);
+  walls.forEach(function (w) { gross += wallLen(w) * H; });
+  ORDER.forEach(function (n) { var d = ITEMS[n]; if (d && d.custom && d.spec.type === 'door' && d.show && walls.indexOf(d.wall) >= 0) doors += Math.min(d.spec.w, wallLen(d.wall)) * doorH(d.spec); });
+  var net = Math.max(0, gross - doors), need = net * (o.waste ? 1.1 : 1), rolls = need > 0 ? Math.ceil(need / rollA - 1e-9) : 0, up = o.up && o.up.amount > 0 ? o.up : null;
+  it.calc = { gross: gross, doors: doors, net: net, rolls: rolls, rollA: rollA, walls: walls.length };
+  sp.price = up ? { amount: Math.round(rolls * up.amount * 100) / 100, currency: up.currency } : null;
+  var wl = o.wall === 'all' || !o.wall ? 'all walls' : WALLS[o.wall].toLowerCase();
+  it.note = 'Wallpaper · ' + wl + ' · ' + Math.round(net) + ' sq ft · ' + rolls + ' roll' + (rolls === 1 ? '' : 's') + (sp.price ? ' · ' + money(sp.price.amount, sp.price.currency) : '');
+  var nt = document.querySelector('#card-' + Object.keys(ITEMS).filter(function (k) { return ITEMS[k] === it; })[0] + ' .nt'); if (nt) nt.textContent = it.note;
+  var k2 = Object.keys(ITEMS).filter(function (k) { return ITEMS[k] === it; })[0], sm = k2 && $('psum-' + k2);
+  if (sm) sm.textContent = 'Wall area ' + Math.round(gross) + ' sq ft' + (doors ? ' − doors ' + Math.round(doors) : '') + ' = ' + Math.round(net) + ' sq ft' + (o.waste ? ' (+10% = ' + Math.round(need) + ')' : '') + '. One roll covers ' + (Math.round(rollA * 10) / 10) + ' sq ft, so you need ' + rolls + ' roll' + (rolls === 1 ? '' : 's') + (sp.price ? ' = ' + money(sp.price.amount, sp.price.currency) + '.' : '. Type the price of one roll to add it to the total.');
+  var ra = $('ra-' + k2); if (ra) ra.textContent = '= ' + (Math.round(rollA * 10) / 10) + ' sq ft per roll';
+  return it.calc;
+}
+function toFtU(v, u) { return u === 'in' ? v / 12 : v; }
+function rollFromText(t) {
+  t = String(t || ''); var a = /(\d+(?:\.\d+)?)\s*(?:sq\.?\s*ft|sqft|square\s*f(?:ee|oo)t)/i.exec(t), d = /(\d+(?:\.\d+)?)\s*(cm|mm|m|inches|inch|in|ft|feet|")?\s*(?:x|×|\*|by)\s*(\d+(?:\.\d+)?)\s*(cm|mm|m|inches|inch|in|ft|feet|")/i.exec(t);
+  if (d) { var u2 = d[4] === '"' ? 'in' : d[4], u1 = d[2] === '"' ? 'in' : (d[2] || (+d[1] > 6 && /^(ft|feet|m)$/i.test(u2) ? 'in' : u2)), w = toFt(d[1], u1), l = toFt(d[3], u2); if (w > l) { var x = w; w = l; l = x; } if (w >= 0.3 && w <= 6 && l >= 3 && l <= 150) return { w: w, l: l }; }
+  if (a && +a[1] >= 5 && +a[1] <= 500) return { a: +a[1] }; return null;
+}
+function rollSize(r) { return r.w ? { w: r.w, l: r.l } : { w: 1.75, l: Math.round(r.a / 1.75 * 100) / 100 }; }
 function thumbFor(color, label) {
   var c = document.createElement('canvas'); c.width = c.height = 96; var g = c.getContext('2d');
   g.fillStyle = '#ece6dc'; g.fillRect(0, 0, 96, 96); g.fillStyle = color; g.beginPath(); if (g.roundRect) g.roundRect(14, 22, 68, 52, 10); else g.rect(14, 22, 68, 52); g.fill();
@@ -725,12 +809,14 @@ function thumbFor(color, label) {
   return c.toDataURL('image/png');
 }
 var STORES = { 'amazon.in': 'Amazon', 'amazon.com': 'Amazon', 'flipkart.com': 'Flipkart', 'pepperfry.com': 'Pepperfry', 'ikea.com': 'IKEA', 'urbanladder.com': 'Urban Ladder', 'woodenstreet.com': 'Wooden Street', 'meesho.com': 'Meesho', 'jiomart.com': 'JioMart', 'myntra.com': 'Myntra', 'snapdeal.com': 'Snapdeal', 'godrejinterio.com': 'Godrej Interio', 'hometown.in': 'HomeTown', 'nilkamal.com': 'Nilkamal', 'amzn.in': 'Amazon', 'amzn.to': 'Amazon', 'fkrt.it': 'Flipkart', 'fkrt.cc': 'Flipkart' };
-var SHORT = { 'amzn.in': 1, 'amzn.to': 1, 'a.co': 1, 'fkrt.it': 1, 'fkrt.cc': 1, 'bit.ly': 1, 'tinyurl.com': 1, 'goo.gl': 1, 'wa.me': 1 };
+var SHORT = { 'amzn.in': 1, 'amzn.to': 1, 'a.co': 1, 'fkrt.it': 1, 'fkrt.cc': 1, 'dl.flipkart.com': 1, 'bit.ly': 1, 'tinyurl.com': 1, 'goo.gl': 1, 'cutt.ly': 1, 'rb.gy': 1, 't.co': 1, 'wa.me': 1, 'myntr.it': 1, 'ajiio.in': 1, 'shp.ee': 1 };
+function isShortUrl(u) { var h = u.hostname.toLowerCase().replace(/^www\./, '').replace(/^m\./, ''); return !!SHORT[h] || (/myntra\.com$/.test(h) && /^\/mailers\//.test(u.pathname)) || (/meesho\.com$/.test(h) && /^\/s\//.test(u.pathname)); }
 var GUESS = [[/\b(bedside|side table|coffee table|dining|study table|desk|table|teapoy)\b/, 'table'], [/\b(tv unit|tv stand|television|tv)\b/, 'tv'], [/\b(sofa|couch|settee|loveseat|recliner|sectional)\b/, 'sofa'], [/\b(bed|cot|mattress|diwan)\b/, 'bed'],
   [/\b(chair|stool|ottoman|pouf|bench)\b/, 'chair'], [/\b(wardrobe|almirah|cupboard|cabinet|dresser|chest|sideboard|shoe rack|drawer)\b/, 'cabinet'], [/\b(bookshelf|bookcase|shelf|shelves|rack)\b/, 'shelf'],
   [/\b(lamp|floor light|standing light)\b/, 'lamp'], [/\b(rug|carpet|dhurrie|runner)\b/, 'rug'], [/\b(plant|planter|pot)\b/, 'plant'], [/\b(mirror)\b/, 'mirror'], [/\b(painting|poster|wall art|canvas|picture|photo frame)\b/, 'picture'],
   [/\b(chandelier|pendant|ceiling light|jhoomar|hanging light)\b/, 'light']];
-function guessType(t) { t = String(t || '').toLowerCase(); for (var i = 0; i < GUESS.length; i++) if (GUESS[i][0].test(t)) return GUESS[i][1]; return 'other'; }
+GUESS.unshift([/\b(wall\s?paper|wallpaper|wall covering)s?\b/, 'paper']);
+function guessType(t) { t = String(t || '').toLowerCase(); for (var i = 0; i < GUESS.length; i++) if (GUESS[i][0].test(t)) return GUESS[i][1]; if (/\bdoor\b/.test(t) && !/door\s*(mat|curtain|bell|handle|lock|stopper|hanger|knob|guard|screen|sticker|stop|closer)/.test(t)) return 'door'; return 'other'; }
 function toFt(v, u) { v = parseFloat(v); u = String(u).toLowerCase(); return u === 'cm' ? v / 30.48 : u === 'mm' ? v / 304.8 : (u === 'm' ? v * 3.2808 : (/^in/.test(u) ? v / 12 : v)); }
 function dimsFromText(t) {
   var m = /(\d+(?:\.\d+)?)\s*(?:cm|mm|inches|inch|in|ft|feet|m)?\s*(?:x|×|by)\s*(\d+(?:\.\d+)?)(?:\s*(?:x|×|by)\s*(\d+(?:\.\d+)?))?\s*(cm|mm|inches|inch|in|ft|feet|m)\b/i.exec(String(t || ''));
@@ -761,10 +847,10 @@ function parseLink(raw) {
   var skip = { dp: 1, gp: 1, p: 1, product: 1, products: 1, buy: 1, itm: 1, ip: 1, pd: 1, pdp: 1, item: 1, s: 1, search: 1, ref: 1 };
   var cand = segs.filter(function (x) { return !skip[x.toLowerCase()] && /[a-z]{3,}/i.test(x) && /[-_+ ]/.test(x); }).sort(function (a, b) { return b.length - a.length; })[0];
   if (!cand) { var q = u.searchParams.get('q') || u.searchParams.get('k') || u.searchParams.get('keywords') || u.searchParams.get('name'); if (q) cand = q; }
-  var out = { store: store, url: u.href.slice(0, 500) };
+  var out = { store: store, url: u.href.slice(0, 500), short: isShortUrl(u) };
   if (cand) { out.title = cleanTitle(cand); out.raw = cand.replace(/[-_+]+/g, ' '); }
   if (label.length > 8) { out.label = label; out.title = cleanTitle(label); if (!out.raw) out.raw = label; }
-  if (!out.title) out.warn = SHORT[host] ? 'This is a short link, so it does not contain the product name. Open it, copy the long link, or just type the name below.' : 'This link does not show the product name. Please type the name below.';
+  if (!out.title) out.warn = out.short ? 'This is a short share link. It has no product name in it, so we will open it for you if you are online. Otherwise type the name below.' : 'This link does not show the product name. Please type the name below.';
   return out;
 }
 var swc = ['#e9dfcf', '#c9b79c', '#a97c48', '#6a4630', '#2e4b3b', '#6b7f6a', '#3a5a8c', '#b45a3c', '#c0636b', '#2b2b2b', '#f5f5f5', '#9a9a9a'], lkColor = '#8a5a34', lkThumb = '', lkUrl = '', lkStore = '';
@@ -782,7 +868,22 @@ function applyTypeDefaults(type, dims) {
   if (dims && !dims[2]) $('lk-h').value = T.d[2]; $('lk-dn').textContent = dims ? 'Size read from the text. Please check it against the product page.' : 'Typical size for this kind of item. Change it to match the product page (look for “Dimensions”).';
   if (!dims && type !== 'other') {} setLkColor(T.col);
 }
-$('lk-type').addEventListener('change', function () { var d = dimsFromText($('lk-name').value); applyTypeDefaults(this.value, d); });
+function typeUI() {
+  var t = $('lk-type').value; $('lk-door').hidden = t !== 'door'; $('lk-paper').hidden = t !== 'paper';
+  document.querySelector('#lk-form .size').hidden = $('lk-dn').hidden = t === 'paper'; $('lk-pl').textContent = t === 'paper' ? 'Price of one roll (optional)' : 'Price (optional)';
+  if (t === 'paper' && !$('lk-rw').value) setRoll({ w: 1.75, l: 32.57 }, 'ft');
+}
+function setRoll(r, unit) { var f = unit === 'in' ? 12 : 1; $('lk-ru').value = unit; $('lk-rw').value = Math.round(r.w * f * 100) / 100; $('lk-rl').value = Math.round(r.l * f * 100) / 100; rollNote(); }
+function rollNote() { var a = toFtU(parseFloat($('lk-rw').value), $('lk-ru').value) * toFtU(parseFloat($('lk-rl').value), $('lk-ru').value); $('lk-ra').textContent = a > 0 ? '= ' + (Math.round(a * 10) / 10) + ' sq ft per roll. Check this against the product page.' : ''; }
+$('lk-ru').addEventListener('change', function () { var rw = parseFloat($('lk-rw').value), rl = parseFloat($('lk-rl').value), to = this.value, f = to === 'in' ? 12 : 1 / 12; if (rw > 0) $('lk-rw').value = Math.round(rw * f * 100) / 100; if (rl > 0) $('lk-rl').value = Math.round(rl * f * 100) / 100; rollNote(); });
+['lk-rw', 'lk-rl'].forEach(function (id) { $(id).addEventListener('input', rollNote); });
+$('lk-type').addEventListener('change', function () { var d = dimsFromText($('lk-name').value); applyTypeDefaults(this.value, d); typeUI(); if (!$('lk-name').value.trim() && (this.value === 'door' || this.value === 'paper')) $('lk-name').value = this.value === 'door' ? 'Door' : 'Wallpaper'; });
+function quickAdd(type) {
+  if (ORDER.filter(function (k) { return ITEMS[k].custom; }).length >= MAXCUSTOM) { msg('You can add up to ' + MAXCUSTOM + ' items. Remove one first.', true); return; }
+  lkUrl = ''; lkStore = ''; lkThumb = ''; $('lk-in').value = ''; $('lk-price').value = ''; $('lk-pn').textContent = ''; setImgs([]); $('lk-type').value = type; $('lk-name').value = type === 'door' ? 'Door' : 'Wallpaper';
+  applyTypeDefaults(type, null); $('lk-dn').textContent = type === 'door' ? 'Standard door is 3 × 7 ft. Change it to match yours.' : ''; typeUI(); showOnlineState(); $('lk-form').hidden = false; msg(type === 'door' ? 'Choose the style, then press Add.' : 'Choose the wall and the roll size, then press Add. You can paste a wallpaper link above instead to read the price and roll size.'); $('lk-name').focus();
+}
+$('qa-door').addEventListener('click', function () { quickAdd('door'); }); $('qa-paper').addEventListener('click', function () { quickAdd('paper'); });
 $('lk-go').addEventListener('click', checkLink); $('lk-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); checkLink(); } });
 function checkLink() {
   var r = parseLink($('lk-in').value);
@@ -790,11 +891,13 @@ function checkLink() {
   if (ORDER.filter(function (k) { return ITEMS[k].custom; }).length >= MAXCUSTOM) { msg('You can add up to ' + MAXCUSTOM + ' items. Remove one first.', true); return; }
   lkUrl = r.url || ''; lkStore = r.store || ''; lkThumb = ''; $('lk-price').value = ''; $('lk-pn').textContent = ''; setImgs([]);
   $('lk-name').value = r.title || ''; var type = guessType((r.label || '') + ' ' + (r.raw || '') + ' ' + (r.title || '')); $('lk-type').value = type;
-  var dm = dimsFromText((r.label || '') + ' ' + (r.raw || ''));
+  typeUI(); var dm = dimsFromText((r.label || '') + ' ' + (r.raw || ''));
+  if (type === 'paper') { var rf = rollFromText((r.label || '') + ' ' + (r.raw || '')); if (rf) setRoll(rollSize(rf), 'ft'); }
   if (type === 'bed' && dm && dm[0] > dm[1]) dm = [dm[1], dm[0]].concat(dm.slice(2));   /* bed: width is the shorter side */
   applyTypeDefaults(type, dm);
   if (type === 'sofa' && dm && dm[1] > 3.6) { $('lk-d').value = 3; $('lk-dn').textContent = 'The size in the title (' + Math.round(dm[0] * 10) / 10 + ' × ' + Math.round(dm[1] * 10) / 10 + ' ft) looks like the opened-bed size, so the sofa is shown folded. Change the depth if you want it opened.'; }
   showOnlineState(); $('lk-form').hidden = false; msg(r.warn || (lkStore ? 'Found: ' + (r.title || 'item') + ' from ' + lkStore + '. Check the details below.' : 'Check the details below.'), !!r.warn && !r.title);
+  if (r.short && apiUrl() && authToken()) { msg('Opening the short link…'); $('lk-fetch').click(); } else if (r.short && !r.title) msg('This is a short share link with no product name. Log in to let us open it, or type the name below.', true);
   $('lk-name').focus();
 }
 $('lk-photo').addEventListener('change', function () {
@@ -814,12 +917,20 @@ function readPrice() {
 function collectSpec() {
   var type = $('lk-type').value, T = TYPES[type] || TYPES.other, w = parseFloat($('lk-w').value), d = parseFloat($('lk-d').value), h = parseFloat($('lk-h').value), name = $('lk-name').value.trim().slice(0, 60);
   if (!name) { msg('Please type a name for the item.', true); $('lk-name').focus(); return null; }
+  if (type === 'paper') {
+    var pr = readPrice(); if (pr.err) { msg(pr.err, true); return null; }
+    var u = $('lk-ru').value, rw = toFtU(parseFloat($('lk-rw').value), u), rl = toFtU(parseFloat($('lk-rl').value), u);
+    if (!(rw >= 0.3 && rw <= 8) || !(rl >= 2 && rl <= 200)) { msg('Roll size looks wrong. A roll is usually about 1.75 ft wide and 30 ft long (about 57 sq ft).', true); return null; }
+    return { name: name, type: type, w: rw, d: 0.02, h: rl, color: lkColor, url: lkUrl, store: lkStore, thumb: lkThumb, price: null, o: { wall: $('lk-pw').value, pat: $('lk-pat').value, rollW: rw, rollL: rl, waste: $('lk-wa').checked, up: pr.price } };
+  }
   if (!(w >= 0.2 && w <= 15) || !(d >= 0.1 && d <= 15) || !(h >= 0.1 && h <= 15)) { msg('Sizes must be between 0.1 and 15 feet.', true); return null; }
   var pr = readPrice(); if (pr.err) { msg(pr.err, true); return null; }
-  if (T.kind !== 'ceiling') { var lim = (T.kind === 'wall' ? W : Math.min(W, D)) - 0.4; if (w > lim) w = Math.max(0.5, Math.round(lim * 10) / 10); }
+  if (T.kind !== 'ceiling') { var lim = (T.kind === 'wall' ? Math.max(W, D) : Math.min(W, D)) - 0.4; if (w > lim) w = Math.max(0.5, Math.round(lim * 10) / 10); }
   if (T.kind === 'floor' && d > D - 0.4) d = Math.max(0.5, Math.round((D - 0.4) * 10) / 10);
   if (T.kind !== 'wall' && h > H - 0.5) h = Math.max(0.5, Math.round((H - 0.5) * 10) / 10);
-  return { name: name, type: type, w: w, d: d, h: h, color: lkColor, url: lkUrl, store: lkStore, thumb: lkThumb, price: pr.price };
+  var sp = { name: name, type: type, w: w, d: d, h: h, color: lkColor, url: lkUrl, store: lkStore, thumb: lkThumb, price: pr.price };
+  if (type === 'door') sp.o = { style: $('lk-ds').value, hinge: $('lk-dh').value, swing: $('lk-dw').value };
+  return sp;
 }
 $('lk-add').addEventListener('click', function () {
   var sp = collectSpec(); if (!sp) return;
@@ -833,7 +944,7 @@ function authToken() {
   return '';
 }
 function apiUrl() { var c = cfg(); return window.NZ_PRODUCT_API || (c ? c.SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/product-to-3d' : ''); }
-var ERR = { login_required: 'Please log in first (the online lookup is for signed-in users).', daily_limit: 'You have used today\'s limit for this feature. Please try again tomorrow.', site_blocked: 'That shop does not let us read its page. Type the name, price and size yourself, or add your own photo.', nothing_found: 'We could not find a product on that page. Type the details yourself.', blocked_host: 'That link cannot be used.', bad_url: 'That does not look like a product link.', not_configured: 'The 3D service is not switched on yet.', no_credits: 'The 3D service has run out of credits. Please tell the site owner.', busy: 'The 3D service is busy. Please try again in a minute.', bad_image: 'That photo could not be used. Pick another one.', fetch_failed: 'We could not open that page. Check the link.', too_big: 'That file is too big.', network: 'No internet, or the service is not reachable.', no_model: 'The 3D model is not ready.', server_error: 'Something went wrong on the server. Please try again.' };
+var ERR = { login_required: 'Please log in first (the online lookup is for signed-in users).', daily_limit: 'You have used today\'s limit for this feature. Please try again tomorrow.', site_blocked: 'That shop does not let us read its page. Type the name, price and size yourself, or add your own photo.', nothing_found: 'We could not find a product on that page. Type the details yourself.', blocked_host: 'That link cannot be used.', app_link: 'That short link opens the shop app only. Open it in your browser, copy the long link from the address bar and paste that.', bad_url: 'That does not look like a product link.', not_configured: 'The 3D service is not switched on yet.', no_credits: 'The 3D service has run out of credits. Please tell the site owner.', busy: 'The 3D service is busy. Please try again in a minute.', bad_image: 'That photo could not be used. Pick another one.', fetch_failed: 'We could not open that page. Check the link.', too_big: 'That file is too big.', network: 'No internet, or the service is not reachable.', no_model: 'The 3D model is not ready.', server_error: 'Something went wrong on the server. Please try again.' };
 function api(action, body, binary) {
   var url = apiUrl(), c = cfg(), tk = authToken();
   if (!url) return Promise.reject({ code: 'not_configured' });
@@ -860,10 +971,11 @@ $('lk-fetch').addEventListener('click', function () {
   if (!lkUrl) { msg('Paste a product link (not just a name) to use this.', true); return; }
   var btn = this; btn.disabled = true; msg('Reading the product page…');
   api('scrape', { url: lkUrl }).then(function (r) {
-    if (r.title) { $('lk-name').value = r.title.slice(0, 60); var ty = guessType(r.title); $('lk-type').value = ty; applyTypeDefaults(ty, dimsFromText(r.title)); }
+    if (r.url) { try { var fu = new URL(r.url); lkUrl = fu.href.slice(0, 500); lkStore = r.store ? (STORES[r.store.replace(/^www\./, '')] || (function () { for (var d in STORES) if (r.store === d || r.store.slice(-d.length - 1) === '.' + d) return STORES[d]; return r.store; })()) : lkStore; $('lk-in').value = lkUrl; } catch (e) {} }
+    if (r.title) { $('lk-name').value = r.title.slice(0, 60); var ty = guessType(r.title); $('lk-type').value = ty; applyTypeDefaults(ty, dimsFromText(r.title)); typeUI(); if (ty === 'paper') { var rf2 = rollFromText(r.title); if (rf2) { setRoll(rollSize(rf2), 'ft'); $('lk-dn').textContent = ''; } } }
     if (r.price) { $('lk-price').value = r.price.amount; if (/^[A-Z]{3}$/.test(r.price.currency)) { if (!$('lk-cur').querySelector('option[value="' + r.price.currency + '"]')) { var o = document.createElement('option'); o.textContent = r.price.currency; $('lk-cur').appendChild(o); } $('lk-cur').value = r.price.currency; }
       $('lk-pn').textContent = r.price.confidence === 'low' ? 'The price was guessed from the page text. Please check it.' : 'Price read from the shop page. Prices can change, so check it before you buy.'; }
-    else $('lk-pn').textContent = 'No price found on that page. Type it if you know it.';
+    else $('lk-pn').textContent = 'The page was read but it shows no price (some shops hide it from apps). Type the price if you know it.';
     setImgs(r.images); msg((r.title ? 'Found: ' + r.title.slice(0, 50) + '. ' : '') + (r.price ? '' : 'No price found. ') + (r.images.length ? 'Pick the photo that shows the item best.' : 'No photo found.'));
   }).catch(function (e) { msg(errText(e), true); }).then(function () { btn.disabled = false; });
 });
@@ -972,12 +1084,13 @@ function buildGLBItem(it) {
 function money(a, c) { try { return new Intl.NumberFormat(c === 'INR' ? 'en-IN' : undefined, { style: 'currency', currency: c, maximumFractionDigits: a % 1 ? 2 : 0 }).format(a); } catch (e) { return c + ' ' + a; } }
 function updateTags() {
   var box = $('tagbox'), list = ORDER.filter(function (k) { return ITEMS[k].custom; }); if (!list.length) { box.hidden = true; return; }
+  list.forEach(function (k) { if (ITEMS[k].spec.type === 'paper') paperCalc(ITEMS[k]); });
   var shown = list.filter(function (k) { return ITEMS[k].show; }), tot = {}, priced = 0, unpriced = 0;
   shown.forEach(function (k) { var pr = ITEMS[k].spec.price; if (pr) { tot[pr.currency] = (tot[pr.currency] || 0) + pr.amount; priced++; } else unpriced++; });
   box.textContent = '';
   var sel = ITEMS[selected]; if (sel && sel.custom) {
     var l1 = document.createElement('span'); l1.className = 'tg1'; var nm = document.createElement('b'); nm.textContent = sel.name; l1.appendChild(nm);
-    l1.appendChild(document.createTextNode(sel.spec.price ? ' · ' + money(sel.spec.price.amount, sel.spec.price.currency) : ' · no price')); if (sel.url) { l1.appendChild(document.createTextNode(' · ')); var a = document.createElement('a'); a.href = sel.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open product page'; l1.appendChild(a); }
+    l1.appendChild(document.createTextNode((sel.calc ? ' · ' + sel.calc.rolls + ' roll' + (sel.calc.rolls === 1 ? '' : 's') : '') + (sel.spec.price ? ' · ' + money(sel.spec.price.amount, sel.spec.price.currency) : ' · no price'))); if (sel.url) { l1.appendChild(document.createTextNode(' · ')); var a = document.createElement('a'); a.href = sel.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open product page'; l1.appendChild(a); }
     box.appendChild(l1);
   }
   var cur = Object.keys(tot), l2 = document.createElement('span');
@@ -1013,13 +1126,57 @@ function addCustom(sp, quiet) {
   ORDER.forEach(function (n) { var o = ITEMS[n]; if (o.kind === 'wall' && o.show) used[o.wall] = 1; });
   var wall = ['back', 'right', 'left', 'front'].filter(function (w) { return !used[w]; })[0] || 'back';
   var tag = T.label.replace(/ \(.*/, '') + ' · ' + sp.w + ' × ' + sp.d + ' × ' + sp.h + ' ft' + (sp.store ? ' · ' + sp.store : '') + (sp.price ? ' · ' + money(sp.price.amount, sp.price.currency) : '') + (sp.glb ? ' · real 3D' : '');
-  ITEMS[key] = { name: sp.name, kind: T.kind, wall: wall, off: 0, x: 0, z: 0, rot: 0, fy: Math.max(6, H - 2.2), show: true, thumb: sp.thumb || thumbFor(sp.color, sp.name), note: tag, spec: sp, custom: true, url: /^https?:\/\//.test(sp.url || '') ? sp.url : '' };
-  ORDER.push(key); rebuildItem(key); if (T.kind === 'floor') { freeSpot(key); clampItem(key); place(key); }
+  if (sp.type === 'paper') { sp.o.up = sp.o.up || sp.price; sp.price = null; }
+  ITEMS[key] = { nohit: T.kind === 'paper', name: sp.name, kind: T.kind, wall: wall, off: 0, x: 0, z: 0, rot: 0, fy: Math.max(6, H - 2.2), show: true, thumb: sp.thumb || thumbFor(sp.color, sp.name), note: tag, spec: sp, custom: true, url: /^https?:\/\//.test(sp.url || '') ? sp.url : '' };
+  ORDER.push(key); if (sp.type === 'paper') paperCalc(ITEMS[key]); rebuildItem(key); if (T.kind === 'floor') { freeSpot(key); clampItem(key); place(key); }
   lightDirty = true; if (!quiet) { buildCards(); syncCards(); }
   updateTags(); return key;
 }
+
+function sel(id, opts, cur) { return '<select id="' + id + '">' + Object.keys(opts).map(function (v) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + opts[v] + '</option>'; }).join('') + '</select>'; }
+function extraCard(k) {
+  var it = ITEMS[k], sp = it.spec, o = sp.o || {}, h = '';
+  if (it.kind === 'wall') h += '<label for="off-' + k + '">Slide</label><input type="range" id="off-' + k + '" step="0.05" aria-label="Slide along the wall">';
+  if (sp.type === 'door') { var d = doorOpt(sp);
+    h += '<span class="brk"></span><label for="ds-' + k + '">Style</label>' + sel('ds-' + k, { wood: 'Wooden panel', glass: 'Glass', flush: 'Modern flush' }, d.style) + '<label for="dh-' + k + '">Hinge</label>' + sel('dh-' + k, { left: 'Left', right: 'Right' }, d.hinge) + '<label for="dw-' + k + '">Opens</label>' + sel('dw-' + k, { 'in': 'Inward', out: 'Outward' }, d.swing)
+      + '<span class="brk"></span><label for="dW-' + k + '">Width ft</label><input type="number" id="dW-' + k + '" min="1.5" max="10" step="0.1" value="' + sp.w + '"><label for="dH-' + k + '">Height ft</label><input type="number" id="dH-' + k + '" min="4" max="14" step="0.1" value="' + sp.h + '"><label for="dp-' + k + '">Price</label><input type="number" id="dp-' + k + '" min="1" step="any" placeholder="optional" value="' + (sp.price ? sp.price.amount : '') + '">'; }
+  if (sp.type === 'paper') {
+    h += '<span class="brk"></span><label for="pw-' + k + '">Wall</label>' + sel('pw-' + k, { all: 'All walls', left: 'Left wall', back: 'Back wall', right: 'Right wall', front: 'Front wall' }, o.wall || 'all') + '<label for="pp-' + k + '">Pattern</label>' + sel('pp-' + k, o.pat === 'photo' ? Object.assign({ photo: 'Your photo' }, PATS) : PATS, o.pat) + '<input type="color" id="pc-' + k + '" value="' + esc(sp.color) + '" aria-label="Wallpaper colour"><label for="pi-' + k + '">Photo</label><input type="file" id="pi-' + k + '" accept="image/*" style="max-width:150px">'
+      + '<span class="brk"></span><label for="ru-' + k + '">Roll</label><input type="number" id="rw-' + k + '" min="0.1" step="any" aria-label="Roll width"><span>×</span><input type="number" id="rl-' + k + '" min="0.1" step="any" aria-label="Roll length">' + sel('ru-' + k, { ft: 'ft', 'in': 'in' }, o.unit || 'ft') + '<span class="nt" id="ra-' + k + '"></span>'
+      + '<span class="brk"></span><label for="up-' + k + '">Price per roll</label><input type="number" id="up-' + k + '" min="1" step="any" value="' + (o.up ? o.up.amount : '') + '"><label for="uc-' + k + '">Currency</label>' + sel('uc-' + k, { INR: 'INR', USD: 'USD', EUR: 'EUR', GBP: 'GBP', AED: 'AED' }, o.up ? o.up.currency : 'INR') + '<label for="wa-' + k + '"><input type="checkbox" id="wa-' + k + '"' + (o.waste ? ' checked' : '') + '> +10% for cutting</label><div class="sum" id="psum-' + k + '" role="status"></div>';
+  }
+  return h;
+}
+function wireExtra(k) {
+  var it = ITEMS[k], sp = it.spec, o = sp.o;
+  function changed(rebuild) { if (rebuild) rebuildItem(k); lightDirty = true; updateTags(); saveCustom(); }
+  if (it.kind === 'wall') $('off-' + k).addEventListener('input', function () { it.off = +this.value; clampItem(k); place(k); lightDirty = true; });
+  if (sp.type === 'door') {
+    [['ds-', 'style'], ['dh-', 'hinge'], ['dw-', 'swing']].forEach(function (p) { $(p[0] + k).addEventListener('change', function () { o[p[1]] = this.value; changed(true); }); });
+    function num(id, f, lo, hi) { $(id + k).addEventListener('change', function () { var v = parseFloat(this.value); if (!(v >= lo && v <= hi)) { this.value = sp[f]; toast('Use a number from ' + lo + ' to ' + hi + ' ft.'); return; } sp[f] = Math.min(v, f === 'w' ? Math.max(W, D) - 0.4 : 14); this.value = sp[f]; changed(true); syncCards(); }); }
+    num('dW-', 'w', 1.5, 10); num('dH-', 'h', 4, 14);
+    $('dp-' + k).addEventListener('change', function () { var v = parseFloat(this.value); sp.price = v > 0 && v < 1e9 ? { amount: Math.round(v * 100) / 100, currency: (sp.price && sp.price.currency) || 'INR' } : null; if (this.value !== '' && !sp.price) this.value = ''; changed(false); });
+  }
+  if (sp.type === 'paper') {
+    var f = function () { return $('ru-' + k).value === 'in' ? 12 : 1; };
+    function showRoll() { $('rw-' + k).value = Math.round(o.rollW * f() * 100) / 100; $('rl-' + k).value = Math.round(o.rollL * f() * 100) / 100; }
+    showRoll(); paperCalc(it);
+    $('pw-' + k).addEventListener('change', function () { o.wall = this.value; changed(true); });
+    $('pp-' + k).addEventListener('change', function () { o.pat = this.value; changed(true); });
+    $('pc-' + k).addEventListener('input', function () { sp.color = this.value; changed(true); });
+    $('pi-' + k).addEventListener('change', function () {
+      var fl = this.files && this.files[0]; this.value = ''; if (!fl) return; if (!/^image\//.test(fl.type) || fl.size > 10 * 1048576) { toast('Choose a photo (JPEG or PNG) under 10 MB.'); return; }
+      var url = URL.createObjectURL(fl), im = new Image(); im.onload = function () { it.photo = im; o.pat = 'photo'; URL.revokeObjectURL(url); buildCards(); select(k); changed(true); }; im.onerror = function () { URL.revokeObjectURL(url); toast('That photo could not be opened.'); }; im.src = url;
+    });
+    $('ru-' + k).addEventListener('change', function () { o.unit = this.value; showRoll(); });
+    ['rw-', 'rl-'].forEach(function (p) { $(p + k).addEventListener('change', function () { var v = toFtU(parseFloat(this.value), $('ru-' + k).value), lo = p === 'rw-' ? 0.3 : 2, hi = p === 'rw-' ? 8 : 200; if (!(v >= lo && v <= hi)) { showRoll(); toast('That roll size looks wrong. A roll is usually about 1.75 ft × 32 ft (57 sq ft).'); return; } o[p === 'rw-' ? 'rollW' : 'rollL'] = v; changed(true); showRoll(); }); });
+    function price() { var v = parseFloat($('up-' + k).value); o.up = v > 0 && v < 1e9 ? { amount: Math.round(v * 100) / 100, currency: $('uc-' + k).value } : null; changed(false); }
+    $('up-' + k).addEventListener('change', price); $('uc-' + k).addEventListener('change', price);
+    $('wa-' + k).addEventListener('change', function () { o.waste = this.checked; changed(false); });
+  }
+}
 function wireCustomCard(k) {
-  var it = ITEMS[k];
+  var it = ITEMS[k]; wireExtra(k);
   if (it.kind === 'floor') {
     $('turn-' + k).addEventListener('click', function () { it.rot += Math.PI / 2; clampItem(k); place(k); lightDirty = true; });
     $('ctrf-' + k).addEventListener('click', function () { it.x = 0; it.z = 0; clampItem(k); place(k); lightDirty = true; });
@@ -1034,20 +1191,29 @@ function removeCustom(k) {
   buildCards(); syncCards(); lightDirty = true; saveCustom(); updateTags(); msg('Item removed.');
 }
 function syncCustom() {
-  ORDER.forEach(function (k) { var it = ITEMS[k]; if (!it.custom) return; if (it.kind === 'ceiling' && $('cfy-' + k)) { $('cfy-' + k).max = Math.max(7, H - 1.5); $('cfy-' + k).value = it.fy; } });
+  ORDER.forEach(function (k) { var it = ITEMS[k]; if (!it.custom) return; if (it.kind === 'wall' && $('off-' + k) && it.b) { var lm = Math.max(0, (wallLen(it.wall) - it.b.width) / 2); $('off-' + k).min = -lm; $('off-' + k).max = lm; $('off-' + k).value = it.off; } if (it.kind === 'ceiling' && $('cfy-' + k)) { $('cfy-' + k).max = Math.max(7, H - 1.5); $('cfy-' + k).value = it.fy; } });
 }
 function saveCustom() {
-  try { var arr = ORDER.filter(function (k) { return ITEMS[k].custom; }).map(function (k) { var sp = ITEMS[k].spec; return { name: sp.name, type: sp.type, w: sp.w, d: sp.d, h: sp.h, color: sp.color, url: sp.url || '', store: sp.store || '', price: sp.price || null }; }); localStorage.setItem('nz_room_custom', JSON.stringify(arr)); } catch (e) {}
+  try { var arr = ORDER.filter(function (k) { return ITEMS[k].custom; }).map(function (k) { var sp = ITEMS[k].spec; var it = ITEMS[k], r = { name: sp.name, type: sp.type, w: sp.w, d: sp.d, h: sp.h, color: sp.color, url: sp.url || '', store: sp.store || '', price: sp.price || null }; if (sp.o) { r.o = JSON.parse(JSON.stringify(sp.o)); if (r.o.pat === 'photo') r.o.pat = 'plain'; if (sp.type === 'paper') r.price = null; } if (it.kind === 'wall') { r.wall = it.wall; r.off = it.off; } return r; }); localStorage.setItem('nz_room_custom', JSON.stringify(arr)); } catch (e) {}
+}
+function cleanOpt(type, o, w, h) {
+  o = o && typeof o === 'object' ? o : {};
+  if (type === 'door') return { style: /^(wood|glass|flush)$/.test(o.style) ? o.style : 'wood', hinge: o.hinge === 'right' ? 'right' : 'left', swing: o.swing === 'out' ? 'out' : 'in' };
+  if (type === 'paper') { var rw = +o.rollW, rl = +o.rollL, up = o.up && o.up.amount > 0 && o.up.amount < 1e9 && /^[A-Z]{3}$/.test(o.up.currency) ? { amount: +o.up.amount, currency: o.up.currency } : null; if (!(rw >= 0.3 && rw <= 8 && rl >= 2 && rl <= 200)) { rw = 1.75; rl = 32.57; } return { wall: o.wall === 'all' || WALLS[o.wall] ? o.wall : 'all', pat: PATS[o.pat] ? o.pat : 'plain', rollW: rw, rollL: rl, waste: !!o.waste, unit: o.unit === 'in' ? 'in' : 'ft', up: up }; }
+  return undefined;
 }
 function loadCustom() {
   var arr = []; try { arr = JSON.parse(localStorage.getItem('nz_room_custom') || '[]'); } catch (e) { arr = []; }
   if (!Array.isArray(arr)) return;
   arr.slice(0, MAXCUSTOM).forEach(function (x) {
     if (!x || typeof x !== 'object' || !TYPES[x.type]) return;
-    var n = function (v, lo, hi) { v = parseFloat(v); return v >= lo && v <= hi ? v : null; }, w = n(x.w, 0.2, 15), d = n(x.d, 0.1, 15), h = n(x.h, 0.1, 15);
+    var n = function (v, lo, hi) { v = parseFloat(v); return v >= lo && v <= hi ? v : null; }, w = n(x.w, 0.2, 15), d = n(x.d, 0.01, 15), h = n(x.h, 0.1, x.type === 'paper' ? 200 : 15);
     if (w == null || d == null || h == null || typeof x.name !== 'string' || !/^#[0-9a-f]{6}$/i.test(x.color)) return;
-    addCustom({ name: x.name.slice(0, 60), type: x.type, w: w, d: d, h: h, color: x.color, url: /^https?:\/\//.test(x.url) ? String(x.url).slice(0, 500) : '', store: String(x.store || '').slice(0, 40), thumb: '', price: x.price && x.price.amount > 0 && x.price.amount < 1e9 && /^[A-Z]{3}$/.test(x.price.currency) ? { amount: +x.price.amount, currency: x.price.currency } : null }, true);
+    var oo = cleanOpt(x.type, x.o, w, h); if (x.type === 'paper' && !oo) return;
+    var key = addCustom({ o: oo, name: x.name.slice(0, 60), type: x.type, w: w, d: d, h: h, color: x.color, url: /^https?:\/\//.test(x.url) ? String(x.url).slice(0, 500) : '', store: String(x.store || '').slice(0, 40), thumb: '', price: x.price && x.price.amount > 0 && x.price.amount < 1e9 && /^[A-Z]{3}$/.test(x.price.currency) ? { amount: +x.price.amount, currency: x.price.currency } : null }, true);
+    if (ITEMS[key].kind === 'wall' && WALLS[x.wall]) { ITEMS[key].wall = x.wall; ITEMS[key].off = isFinite(+x.off) ? +x.off : 0; rebuildItem(key); }
   });
+  if (ORDER.some(function (k) { return ITEMS[k].spec && ITEMS[k].spec.type === 'paper'; })) updateTags();
 }
 /* ================= tools drawer, full screen ================= */
 function openTools(open, focusLink) {
