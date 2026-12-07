@@ -54,7 +54,7 @@ input[type=text]{width:100%;box-sizing:border-box;font:inherit;color:var(--fg);b
 #toast{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);z-index:30;max-width:min(92vw,460px);background:#1f1b16;color:#fff;font-size:13px;line-height:1.4;padding:10px 14px;border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.35);text-align:center}
 #toast[hidden]{display:none}
 #tagbox{position:absolute;left:12px;bottom:70px;z-index:6;max-width:min(330px,calc(100% - 24px));background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.45;box-shadow:0 4px 16px rgba(0,0,0,.18)}
-#tagbox[hidden]{display:none}#tagbox b{font-weight:700}#tagbox .tg1{display:block;margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid var(--line)}#tagbox a{color:var(--accent);font-weight:600}
+#tagbox[hidden]{display:none}#tagbox b{font-weight:700}#tagbox .tg1{display:block;margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid var(--line)}#tagbox a{color:var(--accent);font-weight:600}#tagbox .tgb{font:inherit;font-size:12px;padding:2px 8px;border-radius:7px;border:1px solid var(--line);background:var(--chip);color:var(--fg);cursor:pointer;margin-left:2px}#tagbox .tged{display:inline-flex;gap:4px;align-items:center}#tagbox .tged input{width:92px;font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--fg)}#tagbox .tged button{font:inherit;font-size:12px;padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--chip);color:var(--fg);cursor:pointer}
 .pr{display:grid;grid-template-columns:1fr 92px;gap:8px}.lkimgs{display:flex;gap:6px;flex-wrap:wrap}.lkimgs button{width:58px;height:58px;padding:0;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:var(--chip)}.lkimgs button[aria-pressed=true]{border-color:var(--accent)}.lkimgs img{width:100%;height:100%;object-fit:cover;display:block}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
 .cb input[type=range]{min-width:90px}.cb input[type=number]{width:74px}.cb .sum{flex-basis:100%;font-size:12px;line-height:1.45;background:var(--chip);border-radius:8px;padding:6px 8px;color:var(--fg)}.cb .brk{flex-basis:100%;height:0}.qa{display:flex;gap:8px;margin-bottom:8px}.qa button{flex:1}
@@ -75,7 +75,7 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
    <div class="lkrow"><input type="text" id="lk-in" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste link or type name" aria-label="Product link or name"><button type="button" id="lk-go">Check</button></div>
    <p class="msg" id="lk-msg" role="status"></p>
    <div class="lkf" id="lk-form" hidden>
-    <label for="lk-name">Name<input type="text" id="lk-name" maxlength="60" autocomplete="off"></label>
+    <label for="lk-name">Name<input type="text" id="lk-name" maxlength="120" autocomplete="off"></label>
     <label for="lk-type">What is it?<select id="lk-type"></select></label>
     <div class="size"><label for="lk-w">Width (ft)<input type="number" id="lk-w" min="0.2" max="15" step="0.1" inputmode="decimal"></label><label for="lk-d">Depth (ft)<input type="number" id="lk-d" min="0.1" max="15" step="0.1" inputmode="decimal"></label><label for="lk-h">Height (ft)<input type="number" id="lk-h" min="0.1" max="15" step="0.1" inputmode="decimal"></label></div>
     <p class="note" id="lk-dn"></p>
@@ -90,8 +90,10 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
     <div id="lk-prog" hidden><p class="note" id="lk-pt"></p><div class="bar"><i id="lk-pb"></i></div><button type="button" id="lk-stop" style="margin-top:6px">Stop waiting</button></div>
     <div class="row"><button type="button" class="primary" id="lk-add" style="flex:1">Add simple model</button><button type="button" id="lk-cancel">Cancel</button></div>
     <button type="button" id="lk-3d" hidden style="width:100%">Make a real 3D model from the photo (about 2 minutes)</button>
+    <button type="button" id="lk-ph" hidden style="width:100%;margin-top:6px">Stand the product photo up in the room (instant)</button>
+    <p class="note" id="lk-why" role="status"></p>
    </div>
-   <p class="note" style="margin-top:8px">We never open the shopping page. We read the product name from the link, then build a simple 3D model with the size and colour you confirm. It will look like that kind of item, not like the exact product.</p></section>
+   <p class="note" style="margin-top:8px">“Add simple model” builds a plain shape in the size and colour you confirm. It does not copy the product. For the real look, use “Make a real 3D model from the photo” or “Stand the product photo up”. Both need you to be logged in and to press Get details first.</p></section>
   <section><h2>Room size (feet)</h2>
    <div class="size"><label for="in-b">Breadth<input type="number" id="in-b" value="10" min="6" max="60" step="0.5"></label><label for="in-l">Length<input type="number" id="in-l" value="10" min="6" max="60" step="0.5"></label><label for="in-h">Height<input type="number" id="in-h" value="20" min="8" max="40" step="0.5"></label></div>
    <p class="msg" id="sizemsg">Room is 10 ft wide, 10 ft deep, 20 ft high.</p></section>
@@ -673,6 +675,7 @@ var TYPES = {
 var MAXCUSTOM = 12, custN = 0;
 function buildCustom(it) {
   if (it.spec.glb) return buildGLBItem(it);
+  if (it.spec.photo) return buildPhoto(it);
   if (it.spec.type === 'paper') return buildPaper(it);
   var sp = it.spec, w = sp.w, dp = sp.d, h = sp.h, c = HX(sp.color), dk = shade(c, 0.78), lt = shade(c, 1.14), wood = COL.walnut, woodD = COL.walnutD, b = new Builder(), i, sx, t = sp.type;
   function legs(x, z, hh, r) { [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { b.cyl(r || 0.06, hh, { p: [q[0] * x, hh / 2, q[1] * z], c: woodD }, (r || 0.06) * 0.8, 8); }); }
@@ -824,10 +827,11 @@ function dimsFromText(t) {
   var r = [toFt(m[1], m[4]), toFt(m[2], m[4])]; if (m[3]) r.push(toFt(m[3], m[4]));
   return r.every(function (v) { return v >= 0.2 && v <= 15; }) ? r : null;
 }
+function cutWords(t, n) { t = String(t || '').trim(); if (t.length <= n) return t; t = t.slice(0, n); var i = t.lastIndexOf(' '); return (i > n * 0.6 ? t.slice(0, i) : t).trim(); }
 function cleanTitle(t) {
   t = String(t || '').replace(/[-_+]+/g, ' ').replace(/\s+/g, ' ').trim();
   t = t.split(' ').filter(function (w) { return !(w.length >= 8 && /\d/.test(w) && /^[a-z0-9]+$/i.test(w)); }).join(' ');
-  return t.replace(/\b([a-z])/g, function (m) { return m.toUpperCase(); }).slice(0, 60).trim();
+  return cutWords(t.replace(/\b([a-z])/g, function (m) { return m.toUpperCase(); }), 120);
 }
 // Reads a pasted link or a typed name. Never fetches anything. Returns {title, store, url, warn, err}.
 function parseLink(raw) {
@@ -915,7 +919,7 @@ function readPrice() {
 }
 // Reads and checks the form. Returns a spec, or null after showing a message.
 function collectSpec() {
-  var type = $('lk-type').value, T = TYPES[type] || TYPES.other, w = parseFloat($('lk-w').value), d = parseFloat($('lk-d').value), h = parseFloat($('lk-h').value), name = $('lk-name').value.trim().slice(0, 60);
+  var type = $('lk-type').value, T = TYPES[type] || TYPES.other, w = parseFloat($('lk-w').value), d = parseFloat($('lk-d').value), h = parseFloat($('lk-h').value), name = cutWords($('lk-name').value, 120);
   if (!name) { msg('Please type a name for the item.', true); $('lk-name').focus(); return null; }
   if (type === 'paper') {
     var pr = readPrice(); if (pr.err) { msg(pr.err, true); return null; }
@@ -951,14 +955,15 @@ function api(action, body, binary) {
   if (!tk) return Promise.reject({ code: 'login_required' });
   var h = { 'content-type': 'application/json', authorization: 'Bearer ' + tk }; if (c) h.apikey = c.SUPABASE_ANON_KEY;
   return fetch(url, { method: 'POST', headers: h, body: JSON.stringify(Object.assign({ action: action }, body)) }).catch(function () { throw { code: 'network' }; }).then(function (r) {
-    if (binary && r.ok && /gltf|octet/.test(r.headers.get('content-type') || '')) return r.arrayBuffer();
+    if (binary && r.ok && /gltf|octet|image\//.test(r.headers.get('content-type') || '')) return r.arrayBuffer();
     return r.json().catch(function () { return { ok: false, error: 'server_error' }; }).then(function (j) { if (!j.ok) throw { code: j.error || 'server_error' }; return j; });
   });
 }
 function errText(e) { return ERR[e && e.code] || ERR.server_error; }
 function showOnlineState() {
   var on = !!apiUrl(), tk = !!authToken(), isFloor = (TYPES[$('lk-type').value] || {}).kind === 'floor';
-  $('lk-online').hidden = !(on && tk); $('lk-3d').hidden = !(on && tk && isFloor && !!lkImg);
+  $('lk-online').hidden = !(on && tk); $('lk-3d').hidden = !(on && tk && isFloor && !!lkImg); $('lk-ph').hidden = !(on && tk && !!lkImg);
+  $('lk-why').textContent = !on ? 'Real 3D is not available: online lookup is not set up on this site.' : !tk ? 'Real 3D is not available: you are not logged in.' : !lkImg ? 'To get the real look: press “Get details” so we can read the product photo. The real-3D buttons appear after that.' : !isFloor ? 'Real 3D models are only made for floor items. The photo stand-up works for any item.' : '';
   $('lk-off').textContent = !on ? 'Online lookup is not set up on this site yet. You can still type the name, size and price.' : (!tk ? 'Log in to this app to read the price and photos from the shop page automatically.' : '');
 }
 $('lk-type').addEventListener('change', showOnlineState);
@@ -972,7 +977,7 @@ $('lk-fetch').addEventListener('click', function () {
   var btn = this; btn.disabled = true; msg('Reading the product page…');
   api('scrape', { url: lkUrl }).then(function (r) {
     if (r.url) { try { var fu = new URL(r.url); lkUrl = fu.href.slice(0, 500); lkStore = r.store ? (STORES[r.store.replace(/^www\./, '')] || (function () { for (var d in STORES) if (r.store === d || r.store.slice(-d.length - 1) === '.' + d) return STORES[d]; return r.store; })()) : lkStore; $('lk-in').value = lkUrl; } catch (e) {} }
-    if (r.title) { $('lk-name').value = r.title.slice(0, 60); var ty = guessType(r.title); $('lk-type').value = ty; applyTypeDefaults(ty, dimsFromText(r.title)); typeUI(); if (ty === 'paper') { var rf2 = rollFromText(r.title); if (rf2) { setRoll(rollSize(rf2), 'ft'); $('lk-dn').textContent = ''; } } }
+    if (r.title) { $('lk-name').value = cutWords(r.title, 120); var ty = guessType(r.title); $('lk-type').value = ty; applyTypeDefaults(ty, dimsFromText(r.title)); typeUI(); if (ty === 'paper') { var rf2 = rollFromText(r.title); if (rf2) { setRoll(rollSize(rf2), 'ft'); $('lk-dn').textContent = ''; } } }
     if (r.price) { $('lk-price').value = r.price.amount; if (/^[A-Z]{3}$/.test(r.price.currency)) { if (!$('lk-cur').querySelector('option[value="' + r.price.currency + '"]')) { var o = document.createElement('option'); o.textContent = r.price.currency; $('lk-cur').appendChild(o); } $('lk-cur').value = r.price.currency; }
       $('lk-pn').textContent = r.price.confidence === 'low' ? 'The price was guessed from the page text. Please check it.' : 'Price read from the shop page. Prices can change, so check it before you buy.'; }
     else $('lk-pn').textContent = 'The page was read but it shows no price (some shops hide it from apps). Type the price if you know it.';
@@ -1010,6 +1015,45 @@ $('lk-3d').addEventListener('click', function () {
         }).catch(function (e) { if (alive()) { progress(false); msg(errText(e), true); } });
       }
       progress(true, cut ? 'Step 1 of 4 · Background removed. Starting the 3D model…' : 'Step 1 of 4 · Photo sent. Starting the 3D model…', 8); poll();
+    });
+  }).catch(function (e) { if (alive()) { progress(false); msg(errText(e), true); } });
+});
+
+/* ---------- the product photo stood up as a cut-out (instant preview, no 3D service needed) ---------- */
+function photoFromBuf(buf) {
+  return new Promise(function (res, rej) {
+    var url = URL.createObjectURL(new Blob([buf])), im = new Image();
+    im.onload = function () {
+      URL.revokeObjectURL(url);
+      try {
+        var iw = im.naturalWidth, ih = im.naturalHeight, sc = Math.min(1, 800 / Math.max(iw, ih)), cw = Math.max(1, Math.round(iw * sc)), ch = Math.max(1, Math.round(ih * sc)), c0 = document.createElement('canvas'); c0.width = cw; c0.height = ch;
+        var g = c0.getContext('2d'); g.drawImage(im, 0, 0, cw, ch); var d = g.getImageData(0, 0, cw, ch).data, x0 = cw, y0 = ch, x1 = 0, y1 = 0, x, y, i;
+        for (y = 0; y < ch; y++) for (x = 0; x < cw; x++) { i = (y * cw + x) * 4; if (d[i + 3] > 20 && Math.min(d[i], d[i + 1], d[i + 2]) < 244) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+        var mx = Math.round(cw * 0.02), my = Math.round(ch * 0.02); x0 = Math.max(0, x0 - mx); y0 = Math.max(0, y0 - my); x1 = Math.min(cw - 1, x1 + mx); y1 = Math.min(ch - 1, y1 + my);
+        if (x1 - x0 < cw * 0.1 || y1 - y0 < ch * 0.1) { x0 = 0; y0 = 0; x1 = cw - 1; y1 = ch - 1; }                 // empty or all-white picture: use all of it
+        var sw = x1 - x0 + 1, sh = y1 - y0 + 1, cv = document.createElement('canvas'); cv.width = cv.height = 512; var g2 = cv.getContext('2d'); g2.fillStyle = '#ffffff'; g2.fillRect(0, 0, 512, 512); g2.drawImage(c0, x0, y0, sw, sh, 0, 0, 512, 512);
+        res({ cv: cv, aspect: sw / sh });
+      } catch (e) { rej(e); }
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('bad_image')); }; im.src = url;
+  });
+}
+function buildPhoto(it) {
+  var sp = it.spec, w = sp.w, h = sp.h, b = new Builder(), z = 0.05, uv = [[0, 1], [1, 1], [1, 0], [0, 0]];
+  if (!it.tex) it.tex = { ph: texFromCanvas(sp.photo.cv) };
+  b.use('solid'); b.box(w, h, 0.08, { p: [0, h / 2, 0], c: HX('#d8d4cc') });
+  b.use('ph'); b.rect([[-w / 2, 0, z], [w / 2, 0, z], [w / 2, h, z], [-w / 2, h, z]], [0, 0, 1], { c: [1, 1, 1] }, uv); b.rect([[w / 2, 0, -z], [-w / 2, 0, -z], [-w / 2, h, -z], [w / 2, h, -z]], [0, 0, -1], { c: [1, 1, 1] }, uv);
+  b.use('solid'); b.width = w; b.shadow = [w + 0.4, 0.6]; return b;
+}
+$('lk-ph').addEventListener('click', function () {
+  var sp = collectSpec(); if (!sp) return; if (!lkImg) { msg('Press Get details first so we can read the photo.', true); return; }
+  var run = ++lkRun, alive = function () { return run === lkRun; }, pkey = 'ph|' + gcKey(lkUrl, lkImg);
+  progress(true, 'Fetching the product photo…', 25);
+  api('fetch_image', { imageUrl: lkImg }, true).then(function (buf) {
+    if (!alive()) return; progress(true, 'Cutting the photo out…', 65); gcPut(pkey, buf.slice(0));
+    return photoFromBuf(buf).then(function (ph) {
+      if (!alive()) return; sp.photo = ph; sp.photoKey = pkey; sp.d = 0.1; sp.w = Math.max(0.8, Math.min(15, Math.round(sp.h * ph.aspect * 10) / 10));
+      var key = addCustom(sp); progress(false); $('lk-form').hidden = true; $('lk-in').value = ''; setImgs([]); msg('The product photo is standing in the room. It is a flat picture, not a 3D copy.'); saveCustom(); openTools(false); select(key);
     });
   }).catch(function (e) { if (alive()) { progress(false); msg(errText(e), true); } });
 });
@@ -1099,6 +1143,24 @@ function buildGLBItem(it) {
 }
 /* ---------- price tags and running total ---------- */
 function money(a, c) { try { return new Intl.NumberFormat(c === 'INR' ? 'en-IN' : undefined, { style: 'currency', currency: c, maximumFractionDigits: a % 1 ? 2 : 0 }).format(a); } catch (e) { return c + ' ' + a; } }
+
+var editingPrice = '';
+function curOf(it) { return (it.spec.price && it.spec.price.currency) || (it.spec.o && it.spec.o.up && it.spec.o.up.currency) || 'INR'; }
+function setPriceFor(k, v) {
+  var it = ITEMS[k], pr = v > 0 && v < 1e9 ? { amount: Math.round(v * 100) / 100, currency: curOf(it) } : null;
+  if (it.spec.type === 'paper') it.spec.o.up = pr; else it.spec.price = pr;
+  var e1 = $('dp-' + k), e2 = $('up-' + k); if (e1) e1.value = pr ? pr.amount : ''; if (e2) e2.value = pr ? pr.amount : '';
+}
+function priceEditor(k) {
+  var wrap = document.createElement('span'), inp = document.createElement('input'), ok = document.createElement('button'), no = document.createElement('button'), it = ITEMS[k];
+  wrap.className = 'tged'; inp.type = 'number'; inp.min = '1'; inp.step = 'any'; inp.inputMode = 'decimal'; inp.setAttribute('aria-label', 'Price' + (it.spec.type === 'paper' ? ' of one roll' : '')); inp.placeholder = it.spec.type === 'paper' ? 'Price per roll' : 'Price';
+  var cur = it.spec.type === 'paper' ? (it.spec.o.up && it.spec.o.up.amount) : (it.spec.price && it.spec.price.amount); if (cur) inp.value = cur;
+  ok.type = 'button'; ok.textContent = 'Save'; no.type = 'button'; no.textContent = '✕'; no.setAttribute('aria-label', 'Cancel');
+  function done(save) { if (save) { var v = parseFloat(inp.value); if (inp.value !== '' && !(v > 0 && v < 1e9)) { inp.setCustomValidity('x'); toast('Price must be a number above 0.'); return; } setPriceFor(k, inp.value === '' ? 0 : v); saveCustom(); } editingPrice = ''; updateTags(); }
+  ok.addEventListener('click', function () { done(true); }); no.addEventListener('click', function () { done(false); });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(true); else if (e.key === 'Escape') done(false); });
+  wrap.appendChild(inp); wrap.appendChild(ok); wrap.appendChild(no); setTimeout(function () { try { inp.focus(); } catch (e) {} }, 0); return wrap;
+}
 function updateTags() {
   var box = $('tagbox'), list = ORDER.filter(function (k) { return ITEMS[k].custom; }); if (!list.length) { box.hidden = true; return; }
   list.forEach(function (k) { if (ITEMS[k].spec.type === 'paper') paperCalc(ITEMS[k]); });
@@ -1107,7 +1169,7 @@ function updateTags() {
   box.textContent = '';
   var sel = ITEMS[selected]; if (sel && sel.custom) {
     var l1 = document.createElement('span'); l1.className = 'tg1'; var nm = document.createElement('b'); nm.textContent = sel.name; l1.appendChild(nm);
-    l1.appendChild(document.createTextNode((sel.calc ? ' · ' + sel.calc.rolls + ' roll' + (sel.calc.rolls === 1 ? '' : 's') : '') + (sel.spec.price ? ' · ' + money(sel.spec.price.amount, sel.spec.price.currency) : ' · no price'))); if (sel.url) { l1.appendChild(document.createTextNode(' · ')); var a = document.createElement('a'); a.href = sel.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open product page'; l1.appendChild(a); }
+    l1.appendChild(document.createTextNode((sel.calc ? ' · ' + sel.calc.rolls + ' roll' + (sel.calc.rolls === 1 ? '' : 's') : '') + (sel.spec.price ? ' · ' + money(sel.spec.price.amount, sel.spec.price.currency) : ' · no price'))); if (editingPrice === selected) { l1.appendChild(document.createTextNode(' ')); l1.appendChild(priceEditor(selected)); } else { var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'tgb'; eb.textContent = (sel.spec.type === 'paper' ? (sel.spec.o.up) : sel.spec.price) ? 'Edit price' : 'Set price'; eb.addEventListener('click', function () { editingPrice = selected; updateTags(); }); l1.appendChild(document.createTextNode(' ')); l1.appendChild(eb); } if (sel.url) { l1.appendChild(document.createTextNode(' · ')); var a = document.createElement('a'); a.href = sel.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open product page'; l1.appendChild(a); }
     box.appendChild(l1);
   }
   var cur = Object.keys(tot), l2 = document.createElement('span');
@@ -1211,7 +1273,7 @@ function syncCustom() {
   ORDER.forEach(function (k) { var it = ITEMS[k]; if (!it.custom) return; if (it.kind === 'wall' && $('off-' + k) && it.b) { var lm = Math.max(0, (wallLen(it.wall) - it.b.width) / 2); $('off-' + k).min = -lm; $('off-' + k).max = lm; $('off-' + k).value = it.off; } if (it.kind === 'ceiling' && $('cfy-' + k)) { $('cfy-' + k).max = Math.max(7, H - 1.5); $('cfy-' + k).value = it.fy; } });
 }
 function saveCustom() {
-  try { var arr = ORDER.filter(function (k) { return ITEMS[k].custom; }).map(function (k) { var sp = ITEMS[k].spec; var it = ITEMS[k], r = { name: sp.name, type: sp.type, w: sp.w, d: sp.d, h: sp.h, color: sp.color, url: sp.url || '', store: sp.store || '', price: sp.price || null }; if (sp.o) { r.o = JSON.parse(JSON.stringify(sp.o)); if (r.o.pat === 'photo') r.o.pat = 'plain'; if (sp.type === 'paper') r.price = null; } if (it.kind === 'wall') { r.wall = it.wall; r.off = it.off; } if (sp.glbKey) r.glbKey = sp.glbKey; return r; }); localStorage.setItem('nz_room_custom', JSON.stringify(arr)); } catch (e) {}
+  try { var arr = ORDER.filter(function (k) { return ITEMS[k].custom; }).map(function (k) { var sp = ITEMS[k].spec; var it = ITEMS[k], r = { name: sp.name, type: sp.type, w: sp.w, d: sp.d, h: sp.h, color: sp.color, url: sp.url || '', store: sp.store || '', price: sp.price || null }; if (sp.o) { r.o = JSON.parse(JSON.stringify(sp.o)); if (r.o.pat === 'photo') r.o.pat = 'plain'; if (sp.type === 'paper') r.price = null; } if (it.kind === 'wall') { r.wall = it.wall; r.off = it.off; } if (sp.glbKey) r.glbKey = sp.glbKey; if (sp.photoKey) { r.photoKey = sp.photoKey; r.aspect = sp.photo ? sp.photo.aspect : 1; } return r; }); localStorage.setItem('nz_room_custom', JSON.stringify(arr)); } catch (e) {}
 }
 function cleanOpt(type, o, w, h) {
   o = o && typeof o === 'object' ? o : {};
@@ -1227,14 +1289,16 @@ function loadCustom() {
     var n = function (v, lo, hi) { v = parseFloat(v); return v >= lo && v <= hi ? v : null; }, w = n(x.w, 0.2, 15), d = n(x.d, 0.01, 15), h = n(x.h, 0.1, x.type === 'paper' ? 200 : 15);
     if (w == null || d == null || h == null || typeof x.name !== 'string' || !/^#[0-9a-f]{6}$/i.test(x.color)) return;
     var oo = cleanOpt(x.type, x.o, w, h); if (x.type === 'paper' && !oo) return;
-    var spx = { o: oo, name: x.name.slice(0, 60), type: x.type, w: w, d: d, h: h, color: x.color, url: /^https?:\/\//.test(x.url) ? String(x.url).slice(0, 500) : '', store: String(x.store || '').slice(0, 40), thumb: '', price: x.price && x.price.amount > 0 && x.price.amount < 1e9 && /^[A-Z]{3}$/.test(x.price.currency) ? { amount: +x.price.amount, currency: x.price.currency } : null };
+    var spx = { o: oo, name: x.name.slice(0, 120), type: x.type, w: w, d: d, h: h, color: x.color, url: /^https?:\/\//.test(x.url) ? String(x.url).slice(0, 500) : '', store: String(x.store || '').slice(0, 40), thumb: '', price: x.price && x.price.amount > 0 && x.price.amount < 1e9 && /^[A-Z]{3}$/.test(x.price.currency) ? { amount: +x.price.amount, currency: x.price.currency } : null };
     function fin() {
       var key = addCustom(spx, true);
       if (ITEMS[key].kind === 'wall' && WALLS[x.wall]) { ITEMS[key].wall = x.wall; ITEMS[key].off = isFinite(+x.off) ? +x.off : 0; rebuildItem(key); }
-      if (spx.glbKey) { buildCards(); syncCards(); updateTags(); }
+      if (spx.glbKey || spx.photoKey) { buildCards(); syncCards(); updateTags(); }
     }
     if (typeof x.glbKey === 'string' && x.glbKey.length < 700) {                       // a real 3D model saved on this device: bring it back, or fall back to the simple shape
       spx.glbKey = x.glbKey; gcGet(x.glbKey).then(function (b) { return b ? parseGLB(b.slice(0)) : null; }).then(function (m) { if (m) { spx.glb = m; spx.glbBytes = 1; } fin(); }, fin);
+    } else if (typeof x.photoKey === 'string' && x.photoKey.length < 700) {
+      spx.photoKey = x.photoKey; gcGet(x.photoKey).then(function (b) { return b ? photoFromBuf(b.slice(0)) : null; }).then(function (ph) { if (ph) spx.photo = ph; fin(); }, fin);
     } else fin();
   });
   if (ORDER.some(function (k) { return ITEMS[k].spec && ITEMS[k].spec.type === 'paper'; })) updateTags();
