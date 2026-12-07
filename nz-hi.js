@@ -1497,4 +1497,12 @@ window.NZ_HI={
 "The page was read but it shows no price (some shops hide it from apps). Type the price if you know it.":"पेज पढ़ लिया गया, पर उसमें कीमत नहीं दिखी (कुछ दुकानें इसे छिपाती हैं)। कीमत पता हो तो खुद लिखें।",
 "This is a short share link with no product name. Log in to let us open it, or type the name below.":"यह छोटा शेयर लिंक है, इसमें उत्पाद का नाम नहीं है। हम इसे खोल सकें इसके लिए लॉग इन करें, या नीचे नाम लिखें।",
 "That short link opens the shop app only. Open it in your browser, copy the long link from the address bar and paste that.":"यह छोटा लिंक सिर्फ़ दुकान के ऐप में खुलता है। इसे ब्राउज़र में खोलें, एड्रेस बार से लंबा लिंक कॉपी करके यहाँ चिपकाएँ।",
+"Step 1 of 4 · Checking for a saved model…":"चरण 1/4 · सहेजा हुआ मॉडल देख रहे हैं…",
+"Step 1 of 4 · Extracting the product image…":"चरण 1/4 · उत्पाद की फ़ोटो निकाल रहे हैं…",
+"Step 4 of 4 · Placing in the room…":"चरण 4/4 · कमरे में रख रहे हैं…",
+"Step 3 of 4 · Downloading the model…":"चरण 3/4 · मॉडल डाउनलोड हो रहा है…",
+"Step 3 of 4 · Preparing the colours and textures…":"चरण 3/4 · रंग और टेक्सचर तैयार हो रहे हैं…",
+"Step 2 of 4 · Waiting in line…":"चरण 2/4 · कतार में इंतज़ार…",
+"Your saved 3D model was loaded instantly.":"आपका सहेजा हुआ 3D मॉडल तुरंत लोड हो गया।",
+"Your real 3D model is in the room and saved on this device.":"आपका असली 3D मॉडल कमरे में है और इस डिवाइस पर सहेजा गया है।",
 };

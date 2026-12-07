@@ -984,30 +984,47 @@ function progress(on, text, pct) { $('lk-prog').hidden = !on; if (on) { $('lk-pt
 $('lk-stop').addEventListener('click', function () { lkRun++; progress(false); msg('Stopped. You can add the simple model instead.'); });
 $('lk-3d').addEventListener('click', function () {
   var sp = collectSpec(); if (!sp) return; if (!lkImg) { msg('Pick a photo first.', true); return; }
-  var run = ++lkRun, t0 = Date.now(); sp.imageUrl = lkImg; progress(true, 'Sending the photo…', 4);
+  var run = ++lkRun, t0 = Date.now(), ckey = gcKey(lkUrl, lkImg); sp.imageUrl = lkImg; sp.glbKey = ckey; progress(true, 'Step 1 of 4 · Checking for a saved model…', 3);
   var alive = function () { return run === lkRun; };
-  api('model3d_start', { imageUrl: lkImg }).then(function (r) {
-    function poll() {
-      if (!alive()) return;
-      if (Date.now() - t0 > 480000) { progress(false); msg('This is taking too long. Add the simple model instead, or try again later.', true); return; }
-      api('model3d_status', { taskId: r.taskId }).then(function (st) {
+  function place(model, fromCache) {
+    if (!alive() || !model) return; progress(true, 'Step 4 of 4 · Placing in the room…', 98); sp.glb = model; sp.glbBytes = 1; var key = addCustom(sp); progress(false); $('lk-form').hidden = true; $('lk-in').value = ''; setImgs([]);
+    msg(fromCache ? 'Your saved 3D model was loaded instantly.' : 'Your real 3D model is in the room and saved on this device.'); saveCustom(); openTools(false); select(key);
+  }
+  gcGet(ckey).then(function (buf) { return buf ? parseGLB(buf.slice(0)).then(function (m) { return m; }, function () { return null; }) : null; }).then(function (cached) {
+    if (!alive()) return; if (cached) { place(cached, true); return; }
+    progress(true, 'Step 1 of 4 · Extracting the product image…', 5);
+    return api('model3d_start', { imageUrl: lkImg }).then(function (r) {
+      var cut = !!r.cutout;
+      function poll() {
         if (!alive()) return;
-        if (st.status === 'FAILED' || st.status === 'CANCELED') { progress(false); msg('The 3D service could not make a model from that photo' + (st.error ? ' (' + st.error.slice(0, 80) + ')' : '') + '. Try a photo of one item on a plain background.', true); return; }
-        if (st.status === 'SUCCEEDED' && st.hasModel) {
-          progress(true, 'Downloading the model…', 92);
-          return api('model3d_glb', { taskId: r.taskId }, true).then(function (buf) { if (!alive()) return; progress(true, 'Preparing the model…', 96); return parseGLB(buf); }).then(function (model) {
-            if (!alive() || !model) return; sp.glb = model; sp.glbBytes = 1; var key = addCustom(sp); progress(false); $('lk-form').hidden = true; $('lk-in').value = ''; setImgs([]);
-            msg('Your real 3D model is in the room. Real models are not remembered when you close this page, the simple version comes back instead.'); saveCustom(); openTools(false); select(key);
-          });
-        }
-        progress(true, st.status === 'PENDING' ? 'Waiting in line…' : 'Making your 3D model… ' + (st.progress || 0) + '%', 8 + (st.progress || 0) * 0.82);
-        setTimeout(poll, 4000);
-      }).catch(function (e) { if (alive()) { progress(false); msg(errText(e), true); } });
-    }
-    poll();
+        if (Date.now() - t0 > 480000) { progress(false); msg('This is taking too long. Add the simple model instead, or try again later.', true); return; }
+        api('model3d_status', { taskId: r.taskId }).then(function (st) {
+          if (!alive()) return;
+          if (st.status === 'FAILED' || st.status === 'CANCELED') { progress(false); msg('The 3D service could not make a model from that photo' + (st.error ? ' (' + st.error.slice(0, 80) + ')' : '') + '. Try another photo, or add the simple model.', true); return; }
+          if (st.status === 'SUCCEEDED' && st.hasModel) {
+            progress(true, 'Step 3 of 4 · Downloading the model…', 92);
+            return api('model3d_glb', { taskId: r.taskId }, true).then(function (buf) { if (!alive()) return; progress(true, 'Step 3 of 4 · Preparing the colours and textures…', 96); gcPut(ckey, buf.slice(0)); return parseGLB(buf); }).then(function (model) { place(model, false); });
+          }
+          progress(true, st.status === 'PENDING' ? 'Step 2 of 4 · Waiting in line…' : 'Step 2 of 4 · Generating 3D mesh & colours… ' + (st.progress || 0) + '%' + (cut ? ' (background removed)' : ''), 8 + (st.progress || 0) * 0.82);
+          setTimeout(poll, 3000);
+        }).catch(function (e) { if (alive()) { progress(false); msg(errText(e), true); } });
+      }
+      progress(true, cut ? 'Step 1 of 4 · Background removed. Starting the 3D model…' : 'Step 1 of 4 · Photo sent. Starting the 3D model…', 8); poll();
+    });
   }).catch(function (e) { if (alive()) { progress(false); msg(errText(e), true); } });
 });
-/* ---------- reading a .glb file (the 3D model format) ---------- */
+/* ---------- remembered 3D models (kept on this device, per product link + photo) ---------- */
+function gcOpen() { return new Promise(function (res) { try { var r = indexedDB.open('nz_glb_cache', 1); r.onupgradeneeded = function () { r.result.createObjectStore('m', { keyPath: 'k' }); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { res(null); }; } catch (e) { res(null); } }); }
+function gcPart(u) { try { var x = new URL(u); return x.origin + x.pathname; } catch (e) { return String(u || ''); } }
+function gcKey(url, img) { return (gcPart(url) + '#' + gcPart(img)).slice(0, 600); }
+function gcGet(k) { return gcOpen().then(function (db) { if (!db || !k) return null; return new Promise(function (res) { try { var q = db.transaction('m').objectStore('m').get(k); q.onsuccess = function () { res(q.result && q.result.b instanceof ArrayBuffer ? q.result.b : null); }; q.onerror = function () { res(null); }; } catch (e) { res(null); } }); }); }
+function gcPut(k, buf) {
+  return gcOpen().then(function (db) { if (!db || !k || !buf || buf.byteLength > 25 * 1048576) return false; return new Promise(function (res) { try {
+    var tx = db.transaction('m', 'readwrite'), st = tx.objectStore('m'); st.put({ k: k, b: buf, t: Date.now() });
+    var all = st.getAll(); all.onsuccess = function () { var rows = (all.result || []).sort(function (a, b) { return b.t - a.t; }), tot = 0; rows.forEach(function (r, i) { tot += r.b.byteLength; if (i >= 12 || tot > 60 * 1048576) st.delete(r.k); }); };
+    tx.oncomplete = function () { res(true); }; tx.onerror = tx.onabort = function () { res(false); };
+  } catch (e) { res(false); } }); });
+}
 function parseGLB(buf) {
   return new Promise(function (resolve, reject) {
     try {
@@ -1026,7 +1043,7 @@ function parseGLB(buf) {
         for (var n = 0; n < a.count; n++) for (var c = 0; c < nc; c++) { var x = bv[rd](base + n * stride + c * cs, true); out[n * nc + c] = nrm ? Math.max(-1, x / nrm) : x; }
         return out;
       }
-      var mats = (json.materials || []).map(function (m) { var pb = m.pbrMetallicRoughness || {}, f = pb.baseColorFactor || [1, 1, 1, 1]; return { color: [f[0], f[1], f[2]], tex: pb.baseColorTexture ? pb.baseColorTexture.index : -1 }; });
+      var mats = (json.materials || []).map(function (m) { var pb = m.pbrMetallicRoughness || {}, f = pb.baseColorFactor || [1, 1, 1, 1]; return { color: [Math.pow(Math.max(0, f[0]), 1 / 2.2), Math.pow(Math.max(0, f[1]), 1 / 2.2), Math.pow(Math.max(0, f[2]), 1 / 2.2)], tex: pb.baseColorTexture ? pb.baseColorTexture.index : -1 }; });
       mats.push({ color: [0.75, 0.75, 0.75], tex: -1 });
       var tris = [], MAXT = 200000, sc = json.scenes && json.scenes[json.scene || 0], roots = sc ? sc.nodes : (json.nodes || []).map(function (_n, i) { return i; });
       function trs(n) {
@@ -1072,11 +1089,11 @@ function texFromCanvas(cv) {
 // Fits the model inside the width x depth x height the customer confirmed, stands it on the floor, centres it.
 function buildGLBItem(it) {
   var sp = it.spec, m = sp.glb, sx = m.max[0] - m.min[0], sy = m.max[1] - m.min[1], sz = m.max[2] - m.min[2], k = Math.min(sp.w / Math.max(sx, 1e-6), sp.h / Math.max(sy, 1e-6), sp.d / Math.max(sz, 1e-6)) * (it.scale || 1);
-  var cx = (m.min[0] + m.max[0]) / 2, cz = (m.min[2] + m.max[2]) / 2, b = new Builder();
+  var cx = (m.min[0] + m.max[0]) / 2, cz = (m.min[2] + m.max[2]) / 2, b = new Builder(), onWall = it.kind === 'wall', wy = onWall ? Math.max(0.5, Math.min(3.2, H - (m.max[1] - m.min[1]) * k - 1)) : 0;   // wall items: back against the wall, hung at a normal height
   if (!it.tex) { it.tex = {}; m.mats.forEach(function (mt, i) { if (mt.tex >= 0 && m.pics[mt.tex]) it.tex['m' + i] = texFromCanvas(m.pics[mt.tex]); }); }
   m.tris.forEach(function (t) {
     var mt = m.mats[t.m], g = it.tex['m' + t.m] ? 'm' + t.m : 'solid'; b.use(g);
-    b.tri(t.p.map(function (p) { return [(p[0] - cx) * k, (p[1] - m.min[1]) * k, (p[2] - cz) * k]; }), t.n, g === 'solid' ? mt.color : [Math.min(1, mt.color[0]), Math.min(1, mt.color[1]), Math.min(1, mt.color[2])], t.u, 0);
+    b.tri(t.p.map(function (p) { return [(p[0] - cx) * k, (p[1] - m.min[1]) * k + wy, onWall ? (p[2] - m.min[2]) * k : (p[2] - cz) * k]; }), t.n, g === 'solid' ? mt.color : [Math.min(1, mt.color[0]), Math.min(1, mt.color[1]), Math.min(1, mt.color[2])], t.u, 0);
   });
   b.use('solid'); b.width = sx * k; b.shadow = [sx * k + 0.6, sz * k + 0.6]; return b;
 }
@@ -1194,7 +1211,7 @@ function syncCustom() {
   ORDER.forEach(function (k) { var it = ITEMS[k]; if (!it.custom) return; if (it.kind === 'wall' && $('off-' + k) && it.b) { var lm = Math.max(0, (wallLen(it.wall) - it.b.width) / 2); $('off-' + k).min = -lm; $('off-' + k).max = lm; $('off-' + k).value = it.off; } if (it.kind === 'ceiling' && $('cfy-' + k)) { $('cfy-' + k).max = Math.max(7, H - 1.5); $('cfy-' + k).value = it.fy; } });
 }
 function saveCustom() {
-  try { var arr = ORDER.filter(function (k) { return ITEMS[k].custom; }).map(function (k) { var sp = ITEMS[k].spec; var it = ITEMS[k], r = { name: sp.name, type: sp.type, w: sp.w, d: sp.d, h: sp.h, color: sp.color, url: sp.url || '', store: sp.store || '', price: sp.price || null }; if (sp.o) { r.o = JSON.parse(JSON.stringify(sp.o)); if (r.o.pat === 'photo') r.o.pat = 'plain'; if (sp.type === 'paper') r.price = null; } if (it.kind === 'wall') { r.wall = it.wall; r.off = it.off; } return r; }); localStorage.setItem('nz_room_custom', JSON.stringify(arr)); } catch (e) {}
+  try { var arr = ORDER.filter(function (k) { return ITEMS[k].custom; }).map(function (k) { var sp = ITEMS[k].spec; var it = ITEMS[k], r = { name: sp.name, type: sp.type, w: sp.w, d: sp.d, h: sp.h, color: sp.color, url: sp.url || '', store: sp.store || '', price: sp.price || null }; if (sp.o) { r.o = JSON.parse(JSON.stringify(sp.o)); if (r.o.pat === 'photo') r.o.pat = 'plain'; if (sp.type === 'paper') r.price = null; } if (it.kind === 'wall') { r.wall = it.wall; r.off = it.off; } if (sp.glbKey) r.glbKey = sp.glbKey; return r; }); localStorage.setItem('nz_room_custom', JSON.stringify(arr)); } catch (e) {}
 }
 function cleanOpt(type, o, w, h) {
   o = o && typeof o === 'object' ? o : {};
@@ -1210,8 +1227,15 @@ function loadCustom() {
     var n = function (v, lo, hi) { v = parseFloat(v); return v >= lo && v <= hi ? v : null; }, w = n(x.w, 0.2, 15), d = n(x.d, 0.01, 15), h = n(x.h, 0.1, x.type === 'paper' ? 200 : 15);
     if (w == null || d == null || h == null || typeof x.name !== 'string' || !/^#[0-9a-f]{6}$/i.test(x.color)) return;
     var oo = cleanOpt(x.type, x.o, w, h); if (x.type === 'paper' && !oo) return;
-    var key = addCustom({ o: oo, name: x.name.slice(0, 60), type: x.type, w: w, d: d, h: h, color: x.color, url: /^https?:\/\//.test(x.url) ? String(x.url).slice(0, 500) : '', store: String(x.store || '').slice(0, 40), thumb: '', price: x.price && x.price.amount > 0 && x.price.amount < 1e9 && /^[A-Z]{3}$/.test(x.price.currency) ? { amount: +x.price.amount, currency: x.price.currency } : null }, true);
-    if (ITEMS[key].kind === 'wall' && WALLS[x.wall]) { ITEMS[key].wall = x.wall; ITEMS[key].off = isFinite(+x.off) ? +x.off : 0; rebuildItem(key); }
+    var spx = { o: oo, name: x.name.slice(0, 60), type: x.type, w: w, d: d, h: h, color: x.color, url: /^https?:\/\//.test(x.url) ? String(x.url).slice(0, 500) : '', store: String(x.store || '').slice(0, 40), thumb: '', price: x.price && x.price.amount > 0 && x.price.amount < 1e9 && /^[A-Z]{3}$/.test(x.price.currency) ? { amount: +x.price.amount, currency: x.price.currency } : null };
+    function fin() {
+      var key = addCustom(spx, true);
+      if (ITEMS[key].kind === 'wall' && WALLS[x.wall]) { ITEMS[key].wall = x.wall; ITEMS[key].off = isFinite(+x.off) ? +x.off : 0; rebuildItem(key); }
+      if (spx.glbKey) { buildCards(); syncCards(); updateTags(); }
+    }
+    if (typeof x.glbKey === 'string' && x.glbKey.length < 700) {                       // a real 3D model saved on this device: bring it back, or fall back to the simple shape
+      spx.glbKey = x.glbKey; gcGet(x.glbKey).then(function (b) { return b ? parseGLB(b.slice(0)) : null; }).then(function (m) { if (m) { spx.glb = m; spx.glbBytes = 1; } fin(); }, fin);
+    } else fin();
   });
   if (ORDER.some(function (k) { return ITEMS[k].spec && ITEMS[k].spec.type === 'paper'; })) updateTags();
 }
