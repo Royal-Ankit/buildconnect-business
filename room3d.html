@@ -100,6 +100,16 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
     <p class="note" id="lk-why" role="status"></p>
    </div>
    <p class="note" style="margin-top:8px">“Add simple model” builds a plain shape in the size and colour you confirm. It does not copy the product. For the real look, use “Make a real 3D model from the photo” or “Stand the product photo up”. Both need you to be logged in and to press “Get name, price and photos from the page” first.</p></section>
+  <section id="mapSec"><h2>Floor plan / map to 3D</h2>
+   <p class="note">Upload any floor plan picture (sketch, CAD, builder map or a photo of one) and a 3D house is built from it. You can then change every room.</p>
+   <input type="file" id="mp-file" accept="image/png,image/jpeg,image/webp" hidden>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="primary" id="mp-pick">Upload Floor Plan / Map</button><button type="button" id="mp-sample">Open the Sample Reference Map</button></div>
+   <canvas id="mp-prev" hidden style="width:100%;max-height:200px;object-fit:contain;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:#fff" aria-label="Your floor plan picture"></canvas>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px"><label for="mp-flip" style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="mp-flip"> Flip Horizontal</label><button type="button" id="mp-rot">Rotate 90&deg;</button></div>
+   <label for="mp-w" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);margin-top:8px">Total building width in feet (optional, makes the sizes more exact)<input type="number" id="mp-w" min="10" max="300" step="any" inputmode="decimal" placeholder="for example 40"></label>
+   <button type="button" class="primary" id="mp-go" style="margin-top:8px;width:100%" disabled>Build 3D house</button>
+   <div class="bar" id="mp-bar" hidden style="margin-top:8px"><i id="mp-pb"></i></div>
+   <p class="msg" id="mp-status" role="status">PNG, JPG or WEBP. If the plan looks like a mirror image, tick Flip Horizontal before building.</p></section>
   <section id="floorSec" hidden><h2>Floors</h2>
    <p class="note" id="fl-now"></p>
    <div class="size" style="grid-template-columns:1fr 1fr"><label for="nf-kind">New level is<select id="nf-kind"><option value="floor">A normal floor</option><option value="terrace">Terrace / Roof</option></select></label><label for="nf-start">Start with<select id="nf-start"><option value="dup">A copy of this floor's rooms</option><option value="blank">One empty hall</option></select></label></div>
@@ -109,12 +119,15 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
    <p class="msg" id="fx-msg" role="status">Use the floor list at the top, or "Whole building" to see every floor stacked.</p></section>
   <section><h2 id="sizeh2">Room size (feet)</h2>
    <label id="rn-wrap" for="rn" hidden>Room name<input type="text" id="rn" maxlength="30" autocomplete="off"></label>
+   <label id="rt-wrap" for="rt" hidden style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);margin-bottom:6px">Room type<select id="rt"><option value="living">Living room / hall</option><option value="bedroom">Bedroom</option><option value="kitchen">Kitchen</option><option value="bath">Bathroom</option><option value="balcony">Balcony / patio</option><option value="pooja">Pooja room</option><option value="store">Store</option><option value="study">Study</option><option value="utility">Utility</option><option value="parking">Parking / garage</option></select></label>
    <div class="size"><label for="in-b">Breadth<input type="number" id="in-b" value="10" min="6" max="60" step="0.5"></label><label for="in-l">Length<input type="number" id="in-l" value="10" min="6" max="60" step="0.5"></label><label for="in-h">Height<input type="number" id="in-h" value="20" min="8" max="40" step="0.5"></label></div>
    <p class="msg" id="sizemsg">Room is 10 ft wide, 10 ft deep, 20 ft high.</p></section>
   <section id="houseSec" hidden><h2>Rooms in this house</h2>
    <div class="size" style="grid-template-columns:1fr 1fr"><label for="ar-type">Room type<select id="ar-type"><option value="bedroom">Bedroom</option><option value="kitchen">Kitchen</option><option value="living">Living room</option><option value="bath">Bathroom</option><option value="balcony">Balcony</option><option value="pooja">Pooja room</option><option value="store">Store</option><option value="parking">Parking</option></select></label><label for="ar-side">Attach on the<select id="ar-side"><option value="east">East side (right)</option><option value="west">West side (left)</option><option value="south">South side (back)</option><option value="north">North side (front)</option></select></label></div>
    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="primary" id="ar-add">+ Add Room</button><button type="button" id="ar-del">Delete this room</button></div>
    <p class="msg" id="ar-msg" role="status">The new room is attached to the room you have selected, with a doorway between them.</p>
+   <div class="size" style="grid-template-columns:1fr 1fr;margin-top:10px"><label for="st-type">Stairs type<select id="st-type"><option value="straight">Straight</option><option value="l-shaped">L-shaped</option><option value="u-shaped">U-shaped</option><option value="spiral">Spiral</option></select></label></div>
+   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" id="st-add">+ Add stairs</button><button type="button" id="st-rot">Rotate stairs</button><button type="button" id="st-del">Delete stairs</button></div>
    <button type="button" id="ar-reset" style="margin-top:6px">Reset this layout to the default</button></section>
   <section id="finSec" hidden><h2>Floor and walls (selected room)</h2>
    <div class="size" style="grid-template-columns:1fr 1fr"><label for="fl-cat">Flooring group<select id="fl-cat"></select></label><label for="fl-type">Material<select id="fl-type"></select></label></div>
@@ -133,7 +146,7 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
  <main id="stage">
   <canvas id="gl" aria-label="3D room. Drag to rotate, scroll or pinch to zoom."></canvas>
   <div id="rooms"></div><div class="dim" id="lw" hidden></div><div class="dim" id="ld" hidden></div><div class="dim" id="lh" hidden></div>
-  <div class="hud top"><button type="button" id="tools" class="ico" aria-expanded="false" aria-controls="panel">&#9776; Tools</button><button type="button" id="addbtn" class="ico">+ Add item</button><span class="chip" id="chip">10 × 10 × 20 ft</span><select id="layout" aria-label="House layout"><option value="1">1 Room</option><option value="2">2 BHK</option><option value="3">3 BHK</option><option value="4">4 BHK</option></select><select id="floorsel" aria-label="Floor" hidden></select><button type="button" id="stackbtn" aria-pressed="false" hidden>Whole building</button><button type="button" id="addfl" hidden>+ Floor</button>
+  <div class="hud top"><button type="button" id="tools" class="ico" aria-expanded="false" aria-controls="panel">&#9776; Tools</button><button type="button" id="addbtn" class="ico">+ Add item</button><span class="chip" id="chip">10 × 10 × 20 ft</span><select id="layout" aria-label="House layout"><option value="1">1 Room</option><option value="2">2 BHK</option><option value="3">3 BHK</option><option value="4">4 BHK</option><option value="S">Sample Reference Map</option><option value="U">Upload Map / Plan</option></select><select id="floorsel" aria-label="Floor" hidden></select><button type="button" id="stackbtn" aria-pressed="false" hidden>Whole building</button><button type="button" id="addfl" hidden>+ Floor</button>
    <button type="button" data-view="corner" aria-pressed="true">Corner</button><button type="button" data-view="front">Front</button><button type="button" data-view="top">Top</button><button type="button" data-view="inside">Inside</button></div>
   <div class="hud bot"><button type="button" data-light="day" aria-pressed="true">Day</button><button type="button" data-light="eve" aria-pressed="false">Evening lights</button>
    <label class="tg" for="auto"><input type="checkbox" id="auto"> Auto-rotate</label><button type="button" id="fsb" aria-label="Full screen">&#9974; Full screen</button><button type="button" id="rotbtn" aria-label="Rotate screen">&#10227; Rotate screen</button><span class="hint">Drag to rotate · scroll or pinch to zoom · drag furniture to move it</span></div>
@@ -1490,8 +1503,8 @@ var LAYOUTS = {
   '4': { rooms: [['hall', 'Living + Dining Hall', 'living', 14, 0, 18, 18], ['master', 'Master Bedroom', 'bedroom', 0, 0, 14, 12], ['mbath', 'Master Bath', 'bath', 0, 12, 6, 8], ['bed4', 'Bedroom 4', 'bedroom', 6, 12, 8, 8], ['bed2', 'Bedroom 2', 'bedroom', 32, 0, 12, 9], ['bath2', 'Bedroom 2 Bath', 'bath', 44, 0, 5, 9], ['bed3', 'Bedroom 3', 'bedroom', 32, 9, 12, 9], ['pooja', 'Pooja / Study Nook', 'pooja', 14, 18, 4, 6], ['cbath', 'Common Bath', 'bath', 18, 18, 5, 6], ['kitchen', 'Modular Kitchen', 'kitchen', 23, 18, 9, 7], ['balcony', 'Balcony / Entrance', 'balcony', 14, -5, 18, 5]],
     links: [['hall', 'master'], ['hall', 'bed4'], ['hall', 'bed2'], ['hall', 'bed3'], ['hall', 'pooja'], ['hall', 'cbath'], ['hall', 'kitchen'], ['hall', 'balcony'], ['master', 'mbath'], ['bed2', 'bath2']] }
 };
-function defaultShow(t) { return t === 'living' ? { tv: 1, decor: 1, sofa: 1, fan: 1 } : (t === 'bedroom' ? { fan: 1 } : {}); }
-function freshState(q) { var d = defaultShow(q.type); return { ITEMS: mkItems(d), ORDER: ['tv', 'decor', 'sofa', 'fan'], roomGp: {}, blobGp: null, selected: d.tv ? 'tv' : 'fan', la: null }; }
+function defaultShow(t, dn) { if (dn === 1) return {}; if (dn === 2 && t === 'living') return { tv: 1, decor: 1, fan: 1 }; return t === 'living' ? { tv: 1, decor: 1, sofa: 1, fan: 1 } : (t === 'bedroom' ? { fan: 1 } : {}); }
+function freshState(q) { var d = defaultShow(q.type, q.dn); return { ITEMS: mkItems(d), ORDER: ['tv', 'decor', 'sofa', 'fan'], roomGp: {}, blobGp: null, selected: d.tv ? 'tv' : 'fan', la: null }; }
 function fname(i) { var f = HOUSE.floors[i]; if (!f) return ''; if (f.kind === 'terrace') return 'Terrace / Roof'; if (i === 0) return 'Ground Floor'; return i + (i === 1 ? 'st' : i === 2 ? 'nd' : i === 3 ? 'rd' : 'th') + ' Floor'; }
 function floorRooms(f) { return HOUSE.rooms.filter(function (r) { return r.fl === f; }); }
 function floorH(f) { var m = 0, any = false; HOUSE.rooms.forEach(function (r) { if (r.fl === f) { any = true; m = Math.max(m, r.h); } }); return any ? m : 10; }
@@ -1551,6 +1564,11 @@ function openingsFor(q) {
       var linked = links.concat(q.links || [], t.o.links || []).some(function (p) { return (p[0] === q.key && p[1] === t.o.key) || (p[1] === q.key && p[0] === t.o.key); });
       if (linked && t.s1 - t.s0 >= 3) { res[w].push({ c: e.sg * ((t.s0 + t.s1) / 2 - e.c), w: Math.min(DOORW, t.s1 - t.s0 - 0.6), y0: 0, y1: Math.min(DOORH, q.h - 0.5), kind: 'door' }); }
     });
+    (q.ex || []).forEach(function (x) {
+      if (x.s !== w) return; var wd = Math.min(x.wd, e.a1 - e.a0 - 1), mid = Math.max(e.a0 + wd / 2 + 0.3, Math.min(e.a1 - wd / 2 - 0.3, e.a0 + x.at));
+      if (tc.some(function (t) { return mid + wd / 2 > t.s0 && mid - wd / 2 < t.s1; })) return;
+      res[w].push({ c: e.sg * (mid - e.c), w: wd, y0: 0, y1: Math.min(DOORH, q.h - 0.5), kind: 'door' }); cov.push([mid - wd / 2, mid + wd / 2]);
+    });
     if (q.type === 'balcony' || q.type === 'terrace') return;
     cov.sort(function (a, b) { return a[0] - b[0]; });
     var cur = e.a0, best = null;
@@ -1584,6 +1602,7 @@ function buildHouseRoom() {
   var terr = q.type === 'terrace', wh = bal ? Math.min(RAIL, H) : terr ? Math.min(3, H) : ((act || HOUSE.stack) ? H : Math.min(CUT, H)), FL2 = floorOf(q), P4 = [[-w, 0, d], [w, 0, d], [w, 0, -d], [-w, 0, -d]];
   if (FL2.m.kind === 'oak') { b.use('wood'); b.rect(P4, [0, 1, 0], { c: [1, 1, 1] }, [[0, 0], [W / 5, 0], [W / 5, D / 5], [0, D / 5]]); b.use('solid'); } else { floorTex(FL2); b.use(FL2.key); var sp2 = FL2.span; b.rect(P4, [0, 1, 0], { c: [1, 1, 1] }, [[0, 0], [W / sp2, 0], [W / sp2, D / sp2], [0, D / sp2]]); b.use('solid'); }
   WSIDES.forEach(function (wn) { if (terr && touching(q, wn).length) return; houseWall(b, wn, wh, c, ops[wn]); });
+  b.use('solid'); (q.stairs || []).forEach(function (st) { drawStairs(b, st, W, D, H); });
   if ((act || HOUSE.stack) && !bal && !terr) b.rect([[-w, H, -d], [w, H, -d], [w, H, d], [-w, H, d]], [0, -1, 0], { c: shade(c, 1.03) });
   b.box(W, 0.5, D, { p: [0, -0.26, 0], c: HX('#7d776d') });
   if (act) { var ac = HX('#e0892b'), t = 0.22, y = 0.05; b.box(W - 0.4, 0.05, t, { p: [0, y, -d + 0.45], c: ac, e: 1 }); b.box(W - 0.4, 0.05, t, { p: [0, y, d - 0.45], c: ac, e: 1 }); b.box(t, 0.05, D - 0.4, { p: [-w + 0.45, y, 0], c: ac, e: 1 }); b.box(t, 0.05, D - 0.4, { p: [w - 0.45, y, 0], c: ac, e: 1 }); }
@@ -1626,7 +1645,7 @@ function syncSwatches() { var q = HOUSE.rooms[HOUSE.active]; swb.querySelectorAl
 function syncSizeUI() {
   var house = HOUSE.layout !== '1', q = HOUSE.rooms[HOUSE.active];
   $('in-b').value = q.w; $('in-l').value = q.d; $('in-h').value = q.h; $('in-b').min = $('in-l').min = house ? 4 : 6;
-  $('rn-wrap').hidden = !house; if (house) $('rn').value = q.name; $('sizeh2').textContent = house ? 'Selected room (feet)' : 'Room size (feet)';
+  $('rn-wrap').hidden = !house; $('rt-wrap').hidden = !house; $('rt-wrap').style.display = house ? 'flex' : 'none'; if (house) { $('rn').value = q.name; $('rt').value = q.type; var ss = q.stairs && q.stairs.length ? q.stairs[q.stairs.length - 1] : null; if (ss) $('st-type').value = ss.t; $('st-del').disabled = !ss; $('st-rot').disabled = !ss; } $('sizeh2').textContent = house ? 'Selected room (feet)' : 'Room size (feet)';
   if (house) { $('chip').textContent = q.name + ' · ' + q.w + ' × ' + q.d + ' × ' + q.h + ' ft · ' + Math.round(q.w * q.d * 10) / 10 + ' sq ft'; $('sizemsg').textContent = q.name + ' is ' + q.w + ' ft wide, ' + q.d + ' ft deep, ' + q.h + ' ft high (' + Math.round(q.w * q.d * 10) / 10 + ' sq ft).'; $('sizemsg').className = 'msg'; }
   else { $('chip').textContent = q.w + ' × ' + q.d + ' × ' + q.h + ' ft'; $('sizemsg').textContent = 'Room is ' + q.w + ' ft wide, ' + q.d + ' ft deep, ' + q.h + ' ft high.'; $('sizemsg').className = 'msg'; }
   syncSwatches(); $('layout').value = HOUSE.layout; syncFinish();
@@ -1635,10 +1654,12 @@ function saveHouse() {
   try {
     var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'); if (!o || typeof o !== 'object') o = {};
     o.layout = HOUSE.layout; o.by = o.by && typeof o.by === 'object' ? o.by : {};
-    if (HOUSE.layout !== '1') { o.by[HOUSE.layout] = { floors: HOUSE.floors.map(function (f) { return { kind: f.kind }; }), rooms: HOUSE.rooms.map(function (r) { return { key: r.key, type: r.type, name: r.name, x: r.x, z: r.z, w: r.w, d: r.d, h: r.h, col: r.col, floor: r.floor || null, fsz: r.fsz || 0, frate: r.frate || null, prate: r.prate || null, links: r.links || [], fl: r.fl }; }) }; o.fi = HOUSE.fi; o.stack = !!HOUSE.stack; o.ghost = HOUSE.ghost !== false; }
+    if (HOUSE.layout !== '1') { o.by[HOUSE.layout] = { floors: HOUSE.floors.map(function (f) { return { kind: f.kind }; }), rooms: HOUSE.rooms.map(function (r) { return { key: r.key, type: r.type, name: r.name, x: r.x, z: r.z, w: r.w, d: r.d, h: r.h, col: r.col, floor: r.floor || null, fsz: r.fsz || 0, frate: r.frate || null, prate: r.prate || null, links: r.links || [], fl: r.fl, ex: r.ex || [], stairs: r.stairs || [], dn: r.dn || 0 }; }) }; o.fi = HOUSE.fi; o.stack = !!HOUSE.stack; o.ghost = HOUSE.ghost !== false; }
     localStorage.setItem('nz_house_v1', JSON.stringify(o));
   } catch (e) {}
 }
+function cleanEx(a) { return (Array.isArray(a) ? a : []).slice(0, 8).filter(function (x) { return x && WSIDES.indexOf(x.s) >= 0 && x.at >= 0 && x.at <= 80 && x.wd >= 2 && x.wd <= 12; }).map(function (x) { return { s: x.s, at: +x.at, wd: +x.wd }; }); }
+function cleanStairs(a) { return (Array.isArray(a) ? a : []).slice(0, 2).filter(function (x) { return x && x.w >= 2 && x.w <= 30 && x.d >= 2 && x.d <= 30 && x.x >= 0 && x.z >= 0 && x.x < 80 && x.z < 80 && /^(straight|l-shaped|u-shaped|spiral)$/.test(x.t); }).map(function (x) { return { x: +x.x, z: +x.z, w: +x.w, d: +x.d, t: x.t, r: [0, 90, 180, 270].indexOf(+x.r) >= 0 ? +x.r : 0 }; }); }
 function savedList(n) {
   try {
     var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'), raw = o && o.by && o.by[n], floors, a;
@@ -1655,14 +1676,14 @@ function savedList(n) {
       var fl = r.fl == null ? 0 : parseInt(r.fl, 10); if (!(fl >= 0 && fl < floors.length)) return null;
       var x = num(r.x, -300, 500), z = num(r.z, -300, 500), w = num(r.w, 3.5, 60), d = num(r.d, 3.5, 60), h = num(r.h, 8, 40); if (x == null || z == null || w == null || d == null || h == null) return null;
       var links = Array.isArray(r.links) ? r.links.filter(function (p) { return Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0].length < 30 && p[1].length < 30; }).slice(0, 10) : [];
-      out.push({ key: r.key, name: typeof r.name === 'string' && r.name.trim() ? r.name.slice(0, 30) : r.key, type: type, x: x, z: z, w: w, d: d, h: h, col: /^#[0-9a-f]{6}$/i.test(r.col) ? r.col : (TCOL[type] || '#efe6d6'), floor: (MATS[r.floor] || LEGACY[r.floor]) ? matId(r.floor, type) : null, fsz: r.fsz === 1 ? 1 : 0, frate: num(r.frate, 0.01, 100000), prate: num(r.prate, 0.01, 100000), links: links, fl: fl, S: null });
+      out.push({ key: r.key, name: typeof r.name === 'string' && r.name.trim() ? r.name.slice(0, 30) : r.key, type: type, x: x, z: z, w: w, d: d, h: h, col: /^#[0-9a-f]{6}$/i.test(r.col) ? r.col : (TCOL[type] || '#efe6d6'), floor: (MATS[r.floor] || LEGACY[r.floor]) ? matId(r.floor, type) : null, fsz: r.fsz === 1 ? 1 : 0, frate: num(r.frate, 0.01, 100000), prate: num(r.prate, 0.01, 100000), links: links, fl: fl, S: null, ex: cleanEx(r.ex), stairs: cleanStairs(r.stairs), dn: r.dn === 1 || r.dn === 2 ? r.dn : 0 });
     }
     for (var f2 = 0; f2 < floors.length; f2++) if (!out.some(function (r) { return r.fl === f2; })) return null;
     for (var i2 = 0; i2 < out.length; i2++) for (var j = i2 + 1; j < out.length; j++) { var p1 = out[i2], p2 = out[j]; if (p1.fl === p2.fl && Math.min(p1.x + p1.w, p2.x + p2.w) - Math.max(p1.x, p2.x) > 0.05 && Math.min(p1.z + p1.d, p2.z + p2.d) - Math.max(p1.z, p2.z) > 0.05) return null; }
     return { floors: floors, rooms: out, fi: num(o.fi, 0, 5), stack: !!o.stack, ghost: o.ghost !== false };
   } catch (e) { return null; }
 }
-function savedLayout() { try { var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'); return o && (o.layout === '1' || LAYOUTS[o.layout]) ? o.layout : '1'; } catch (e) { return '1'; } }
+function savedLayout() { try { var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'); return o && (o.layout === '1' || o.layout === 'S' || LAYOUTS[o.layout] || (o.layout === 'U' && savedList('U'))) ? o.layout : '1'; } catch (e) { return '1'; } }
 function activate(i, fresh) {
   var prev = HOUSE.active; HOUSE.active = i; HOUSE.fi = HOUSE.rooms[i].fl;
   if (HOUSE.cur !== i || fresh) load(i);
@@ -1777,7 +1798,9 @@ function deleteRoom() {
 function resetLayout() {
   if (HOUSE.layout === '1') return '';
   if (!window.confirm('Put this layout back to the default rooms and sizes? Rooms you added are removed. Items in the default rooms are kept.')) return '';
-  try { var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'), tk = {}; LAYOUTS[HOUSE.layout].rooms.forEach(function (t) { tk[t[0]] = 1; }); HOUSE.rooms.forEach(function (r) { if (!tk[r.key]) localStorage.removeItem('nz_hi_' + r.key); }); HOUSE.stack = false; if (o && o.by) { delete o.by[HOUSE.layout]; o.fi = 0; o.stack = false; localStorage.setItem('nz_house_v1', JSON.stringify(o)); } } catch (e) {}
+  if (HOUSE.layout === 'U') { try { var pu = JSON.parse(localStorage.getItem('nz_plan_u') || 'null'); if (pu) { HOUSE.rooms.forEach(function (r) { localStorage.removeItem('nz_hi_' + r.key); }); applyPlan(pu, 0, 'saved'); return 'Layout reset to the map as first built.'; } } catch (e) {} return 'Upload the map again to start over.'; }
+  try { var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'), tk = {}; ((LAYOUTS[HOUSE.layout] || { rooms: [] }).rooms).forEach(function (t) { tk[t[0]] = 1; }); HOUSE.rooms.forEach(function (r) { if (!tk[r.key]) localStorage.removeItem('nz_hi_' + r.key); }); HOUSE.stack = false; if (o && o.by) { delete o.by[HOUSE.layout]; o.fi = 0; o.stack = false; localStorage.setItem('nz_house_v1', JSON.stringify(o)); } } catch (e) {}
+  if (HOUSE.layout === 'S') HOUSE.rooms.forEach(function (r) { try { localStorage.removeItem('nz_hi_' + r.key); } catch (e) {} });
   var n = HOUSE.layout; setLayout(n); return 'Layout reset.';
 }
 function setFloor(q, id, sz) { q.floor = id; q.fsz = sz || 0; q.frate = MATS[id].rate; buildRoom(); lightDirty = true; saveHouse(); syncFinish(); updateTags(); }
@@ -1888,11 +1911,15 @@ function wireFloors() {
   $('fx-up').addEventListener('click', function () { say(moveFloor(1)); }); $('fx-down').addEventListener('click', function () { say(moveFloor(-1)); });
   $('fx-ghost').addEventListener('change', function () { HOUSE.ghost = this.checked; saveHouse(); });
 }
-function setLayout(n) {
-  if (n !== '1' && !LAYOUTS[n]) return;
+function setLayout(n, given) {
+  if (n !== '1' && n !== 'S' && n !== 'U' && !LAYOUTS[n]) return;
   var old = HOUSE.rooms; if (HOUSE.rooms[HOUSE.cur]) stash(HOUSE.rooms[HOUSE.cur]);
-  var recs, floors = [{ kind: 'floor' }], sv = n === '1' ? null : savedList(n), fi = 0, stack = false, ghost = true;
+  var recs, floors = [{ kind: 'floor' }], sv = (n === '1' || given) ? null : savedList(n), fi = 0, stack = false, ghost = true, fresh = !!given, made0 = null;
+  if (n === 'U' && !given && !sv) return;
+  if (n === 'S' && !sv) { made0 = planToRecs(SAMPLE_PLAN, 'smp_'); fresh = true; }
   if (n === '1') recs = [{ key: 'room', name: 'Room', type: 'living', x: -5, z: -5, w: 10, d: 10, h: 20, col: '#efe6d6', fl: 0, S: null }];
+  else if (given) { recs = given.recs; floors = given.floors; }
+  else if (made0) { recs = made0.recs; floors = made0.floors; }
   else if (sv) { recs = sv.rooms; floors = sv.floors; fi = Math.min(floors.length - 1, Math.floor(sv.fi)); stack = sv.stack; ghost = sv.ghost; }
   else recs = LAYOUTS[n].rooms.map(function (t) { return { key: t[0], name: t[1], type: t[2], x: t[3], z: t[4], w: t[5], d: t[6], h: 10, col: TCOL[t[2]] || '#efe6d6', floor: null, frate: null, prate: null, links: [], fl: 0, S: null }; });
   old.forEach(freeRoom);
@@ -1903,18 +1930,300 @@ function setLayout(n) {
   if (HOUSE.cur < 0) load(0);
   recs.forEach(function (q) { loadCustom(q); });
   activate(ai, true); buildRoomLabels(); markRooms(); setView('corner'); saveHouse();
+  if (fresh) starterFurniture(recs);
 }
+/* ================= floor plan / map picture -> 3D house ================= */
+var SAMPLE_PLAN = {"widthFt":70.5,"depthFt":54.5,"wallHeightFt":10,"rooms":[{"id":"smp_1","name":"Covered Terrace","category":"balcony","xFt":0.0,"zFt":13.0,"widthFt":16.5,"depthFt":12.0},{"id":"smp_2","name":"Lounge & Dining","category":"living","xFt":0.0,"zFt":25.0,"widthFt":16.5,"depthFt":21.0},{"id":"smp_3","name":"Dining Room","category":"dining","xFt":16.5,"zFt":13.0,"widthFt":19.5,"depthFt":12.5},{"id":"smp_4","name":"Living Room","category":"living","xFt":36.5,"zFt":9.5,"widthFt":14.5,"depthFt":19.0},{"id":"smp_5","name":"Garage Hall","category":"garage","xFt":51.0,"zFt":0.0,"widthFt":19.5,"depthFt":36.0},{"id":"smp_6","name":"Kitchen","category":"kitchen","xFt":16.5,"zFt":25.5,"widthFt":19.5,"depthFt":15.0},{"id":"smp_7","name":"Stair Hall","category":"lobby","xFt":36.5,"zFt":28.5,"widthFt":14.5,"depthFt":12.0},{"id":"smp_8","name":"Powder Room","category":"bathroom","xFt":16.5,"zFt":40.5,"widthFt":7.0,"depthFt":8.5},{"id":"smp_9","name":"Pantry","category":"kitchen","xFt":24.0,"zFt":40.5,"widthFt":12.5,"depthFt":5.5},{"id":"smp_10","name":"Breakfast Nook","category":"dining","xFt":24.0,"zFt":46.0,"widthFt":12.5,"depthFt":8.5},{"id":"smp_11","name":"Guest Bath","category":"bathroom","xFt":36.5,"zFt":40.5,"widthFt":4.5,"depthFt":8.0},{"id":"smp_12","name":"Entrance Lobby","category":"lobby","xFt":41.0,"zFt":40.5,"widthFt":13.5,"depthFt":8.0},{"id":"smp_13","name":"Bedroom","category":"bedroom","xFt":54.5,"zFt":36.0,"widthFt":10.5,"depthFt":7.5},{"id":"smp_14","name":"Patio","category":"balcony","xFt":36.5,"zFt":48.5,"widthFt":22.5,"depthFt":6.0}],"doors":[{"xFt":47.75,"zFt":48.5,"wall":"S","widthFt":5,"type":"double"},{"xFt":70.5,"zFt":18.0,"wall":"E","widthFt":12,"type":"double"}],"staircases":[{"xFt":43.0,"zFt":28.5,"widthFt":6,"depthFt":6,"type":"u-shaped","placement":"inside"}],"furniture":[{"kind":"sofa","roomId":"smp_4","xFt":43.5,"zFt":13.5},{"kind":"sofa","roomId":"smp_4","xFt":42.0,"zFt":24.5},{"kind":"dining_table","roomId":"smp_3","xFt":26.5,"zFt":19.0},{"kind":"dining_table","roomId":"smp_2","xFt":9.0,"zFt":38.0},{"kind":"sofa","roomId":"smp_2","xFt":4.5,"zFt":33.5},{"kind":"kitchen_island","roomId":"smp_6","xFt":28.0,"zFt":33.5},{"kind":"garage_bay","roomId":"smp_5","xFt":57.0,"zFt":18.5},{"kind":"garage_bay","roomId":"smp_5","xFt":65.0,"zFt":18.5},{"kind":"bed","roomId":"smp_13","xFt":60.0,"zFt":40.0},{"kind":"patio_set","roomId":"smp_14","xFt":47.5,"zFt":51.5}],"links":[["smp_1","smp_2"],["smp_2","smp_6"],["smp_3","smp_6"],["smp_3","smp_4"],["smp_6","smp_7"],["smp_4","smp_7"],["smp_4","smp_5"],["smp_7","smp_5"],["smp_6","smp_9"],["smp_9","smp_10"],["smp_6","smp_8"],["smp_7","smp_12"],["smp_7","smp_11"],["smp_12","smp_11"],["smp_12","smp_14"],["smp_10","smp_14"],["smp_12","smp_13"],["smp_5","smp_13"],["smp_2","smp_3"]]};
+var CAT2TYPE = { living: 'living', dining: 'living', kitchen: 'kitchen', bedroom: 'bedroom', bathroom: 'bath', garage: 'parking', terrace: 'balcony', study: 'study', lobby: 'living', balcony: 'balcony' };
+var CAT_NAME = { living: 'Living Room', dining: 'Dining', kitchen: 'Kitchen', bedroom: 'Bedroom', bathroom: 'Bathroom', garage: 'Garage', terrace: 'Terrace', study: 'Study', lobby: 'Lobby', balcony: 'Balcony' };
+var SIDEN = { N: 'front', S: 'back', W: 'left', E: 'right' };
+function nclamp(v, lo, hi, d) { v = parseFloat(v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
+function cleanPlan(raw) {
+  var rooms = [], ids = {}, a = raw && Array.isArray(raw.rooms) ? raw.rooms.slice(0, 30) : [];
+  a.forEach(function (r) {
+    if (!r) return; var id = String(r.id || 'r' + (rooms.length + 1)).replace(/[^\w-]/g, '').slice(0, 16) || 'r' + (rooms.length + 1); while (ids[id]) id += 'x'; ids[id] = 1;
+    var cat = CAT2TYPE[r.category] ? r.category : 'living';
+    rooms.push({ id: id, name: String(r.name || CAT_NAME[cat]).replace(/[<>]/g, '').slice(0, 30), category: cat, xFt: nclamp(r.xFt, 0, 400, 0), zFt: nclamp(r.zFt, 0, 400, 0), widthFt: nclamp(r.widthFt, 3, 120, 10), depthFt: nclamp(r.depthFt, 3, 120, 10) });
+  });
+  if (!rooms.length) throw { code: 'no_rooms' };
+  var W = 0, D = 0; rooms.forEach(function (r) { W = Math.max(W, r.xFt + r.widthFt); D = Math.max(D, r.zFt + r.depthFt); });
+  var doors = (Array.isArray(raw.doors) ? raw.doors : []).slice(0, 80).map(function (d) { return { xFt: nclamp(d && d.xFt, 0, 400, 0), zFt: nclamp(d && d.zFt, 0, 400, 0), wall: d && SIDEN[d.wall] ? d.wall : 'N', widthFt: nclamp(d && d.widthFt, 2, 12, 3), type: d && d.type === 'double' ? 'double' : 'single' }; });
+  var stairs = (Array.isArray(raw.staircases) ? raw.staircases : []).slice(0, 4).map(function (s) { return { xFt: nclamp(s && s.xFt, 0, 400, 0), zFt: nclamp(s && s.zFt, 0, 400, 0), widthFt: nclamp(s && s.widthFt, 2, 20, 4), depthFt: nclamp(s && s.depthFt, 2, 30, 10), type: s && /^(straight|l-shaped|u-shaped|spiral)$/.test(s.type) ? s.type : 'straight', placement: s && s.placement === 'outside' ? 'outside' : 'inside' }; });
+  var KIND = /^(sofa|dining_table|kitchen_island|bed|garage_bay|patio_set)$/;
+  var furn = (Array.isArray(raw.furniture) ? raw.furniture : []).slice(0, 60).filter(function (f) { return f && KIND.test(f.kind); }).map(function (f) { return { kind: f.kind, roomId: ids[f.roomId] ? f.roomId : '', xFt: nclamp(f.xFt, 0, 400, 0), zFt: nclamp(f.zFt, 0, 400, 0) }; });
+  var links = (Array.isArray(raw.links) ? raw.links : []).filter(function (p) { return Array.isArray(p) && ids[p[0]] && ids[p[1]]; }).slice(0, 80);
+  return { widthFt: Math.max(W, nclamp(raw.widthFt, 5, 400, W)), depthFt: Math.max(D, nclamp(raw.depthFt, 5, 400, D)), wallHeightFt: nclamp(raw.wallHeightFt, 8, 14, 10), rooms: rooms, doors: doors, staircases: stairs, furniture: furn, links: links };
+}
+function rOverlap(a, b) { return Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.05 && Math.min(a.z + a.d, b.z + b.d) - Math.max(a.z, b.z) > 0.05; }
+function snapH(v) { return Math.round(v * 2) / 2; }
+function fixOverlaps(recs) {
+  for (var pass = 0; pass < 4; pass++) {
+    var any = false;
+    for (var i = 0; i < recs.length; i++) for (var j = i + 1; j < recs.length; j++) {
+      var a = recs[i], b = recs[j]; if (!rOverlap(a, b)) continue; any = true;
+      var ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oz = Math.min(a.z + a.d, b.z + b.d) - Math.max(a.z, b.z), s = a.w * a.d >= b.w * b.d ? b : a, big = s === b ? a : b;
+      if (ox <= oz) { if (s.x + s.w / 2 < big.x + big.w / 2) s.w = snapH(big.x - s.x); else { var nx = big.x + big.w; s.w = snapH(s.x + s.w - nx); s.x = nx; } }
+      else { if (s.z + s.d / 2 < big.z + big.d / 2) s.d = snapH(big.z - s.z); else { var nz = big.z + big.d; s.d = snapH(s.z + s.d - nz); s.z = nz; } }
+    }
+    for (var k = recs.length - 1; k >= 0; k--) if (recs[k].w < 3.5 || recs[k].d < 3.5) recs.splice(k, 1);
+    if (!any) break;
+  }
+}
+function closeGaps(recs) {
+  recs.forEach(function (a) { recs.forEach(function (b) {
+    if (a === b) return; var oz = Math.min(a.z + a.d, b.z + b.d) - Math.max(a.z, b.z), ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), g;
+    if (oz >= 3 && (g = b.x - (a.x + a.w)) > 0.05 && g <= 1.6) { a.w = snapH(a.w + g); if (recs.some(function (c) { return c !== a && rOverlap(a, c); })) a.w -= snapH(g); }
+    if (ox >= 3 && (g = b.z - (a.z + a.d)) > 0.05 && g <= 1.6) { a.d = snapH(a.d + g); if (recs.some(function (c) { return c !== a && rOverlap(a, c); })) a.d -= snapH(g); }
+  }); });
+}
+function tch(recs, q, w) {
+  var e = edgeOf(q, w), out = [];
+  recs.forEach(function (o) { if (o === q) return; var f = edgeOf(o, OPP[w]); if (Math.abs(f.line - e.line) > 0.06) return; var s0 = Math.max(e.a0, f.a0), s1 = Math.min(e.a1, f.a1); if (s1 - s0 > 0.05) out.push({ o: o, s0: s0, s1: s1 }); });
+  return out;
+}
+function mkLink(a, b) { if (!a.links.some(function (p) { return (p[0] === a.key && p[1] === b.key) || (p[1] === a.key && p[0] === b.key); }) && !b.links.some(function (p) { return (p[0] === a.key && p[1] === b.key) || (p[1] === a.key && p[0] === b.key); })) a.links.push([a.key, b.key]); }
+function planToRecs(plan, base) {
+  plan = cleanPlan(plan); var recs = [], byId = {};
+  plan.rooms.forEach(function (r, i) {
+    var t = CAT2TYPE[r.category], q = { key: base + (i + 1), name: r.name, type: t, x: snapH(r.xFt), z: snapH(r.zFt), w: Math.min(60, snapH(r.widthFt)), d: Math.min(60, snapH(r.depthFt)), h: Math.round(plan.wallHeightFt * 2) / 2, col: TCOL[t] || '#efe6d6', floor: null, fsz: 0, frate: null, prate: null, links: [], fl: 0, S: null, ex: [], stairs: [], _furn: [] };
+    q._cat = r.category; q.dn = 0; byId[r.id] = q; recs.push(q);
+  });
+  var n0 = recs.length; fixOverlaps(recs); closeGaps(recs); fixOverlaps(recs);
+  var dropped = n0 - recs.length; if (!recs.length) throw { code: 'no_rooms' };
+  var mx = 1e9, mz = 1e9; recs.forEach(function (q) { mx = Math.min(mx, q.x); mz = Math.min(mz, q.z); }); mx = snapH(mx); mz = snapH(mz); recs.forEach(function (q) { q.x -= mx; q.z -= mz; });
+  var alive = {}; recs.forEach(function (q) { alive[q.key] = q; });
+  function roomsOf(id) { return byId[id] && alive[byId[id].key] ? byId[id] : null; }
+  (plan.links || []).forEach(function (p) { var a = roomsOf(p[0]), b = roomsOf(p[1]); if (a && b) mkLink(a, b); });
+  plan.doors.forEach(function (d) {
+    var x = d.xFt - mx, z = d.zFt - mz, side = SIDEN[d.wall], hit = false;
+    recs.forEach(function (R) {
+      var e = edgeOf(R, side), along = (side === 'front' || side === 'back') ? x : z, perp = (side === 'front' || side === 'back') ? z : x;
+      if (Math.abs(e.line - perp) > 1.6 || along < e.a0 - 0.6 || along > e.a1 + 0.6) return;
+      var nb = tch(recs, R, side).filter(function (t) { return along >= t.s0 - 1.5 && along <= t.s1 + 1.5; })[0];
+      hit = true;
+      if (nb) mkLink(R, nb.o); else { var wd = Math.min(d.type === 'double' ? Math.max(d.widthFt, 4.5) : Math.max(d.widthFt, 2.5), e.a1 - e.a0 - 1); R.ex.push({ s: side, at: Math.round((along - e.a0) * 2) / 2, wd: Math.round(wd * 2) / 2 }); }
+    });
+  });
+  /* every room must be reachable: join the loose pieces by their longest shared wall */
+  var comp = {}; recs.forEach(function (q) { comp[q.key] = q.key; }); function find(k) { while (comp[k] !== k) k = comp[k]; return k; }
+  recs.forEach(function (q) { q.links.forEach(function (p) { comp[find(p[0])] = find(p[1]); }); });
+  var edges = []; recs.forEach(function (a) { ['right', 'back'].forEach(function (s) { tch(recs, a, s).forEach(function (t) { if (t.s1 - t.s0 >= 3) edges.push({ a: a, b: t.o, len: t.s1 - t.s0 }); }); }); });
+  edges.sort(function (p, q) { return q.len - p.len; });
+  edges.forEach(function (ed) { var ra = find(ed.a.key), rb = find(ed.b.key); if (ra !== rb) { comp[ra] = rb; mkLink(ed.a, ed.b); } });
+  /* a front door if the plan shows none */
+  if (!recs.some(function (q) { return q.ex.length; })) {
+    var best = null; recs.forEach(function (q) { if (q.type === 'balcony') return; WSIDES.forEach(function (s) { var e = edgeOf(q, s), free = (e.a1 - e.a0) - tch(recs, q, s).reduce(function (m, t) { return m + (t.s1 - t.s0); }, 0), sc = free + (q.type === 'living' ? 4 : 0); if (free >= 5 && (!best || sc > best.sc)) best = { q: q, s: s, sc: sc, e: e }; }); });
+    if (best) best.q.ex.push({ s: best.s, at: Math.round((best.e.a1 - best.e.a0) / 2 * 2) / 2, wd: 4 });
+  }
+  plan.staircases.forEach(function (s) {
+    var cx = s.xFt - mx + s.widthFt / 2, cz = s.zFt - mz + s.depthFt / 2, R = null;
+    recs.forEach(function (q) { if (cx >= q.x && cx <= q.x + q.w && cz >= q.z && cz <= q.z + q.d) R = q; });
+    if (!R) { var bd = 1e9; recs.forEach(function (q) { var dd = Math.hypot(cx - (q.x + q.w / 2), cz - (q.z + q.d / 2)); if (dd < bd) { bd = dd; R = q; } }); }
+    if (!R || R.stairs.length) return;
+    var w = Math.min(s.widthFt, R.w - 0.8), d = Math.min(s.depthFt, R.d - 0.8); if (w < 2 || d < 2) return;
+    R.stairs.push({ x: Math.max(0.3, Math.min(R.w - w - 0.3, s.xFt - mx - R.x)), z: Math.max(0.3, Math.min(R.d - d - 0.3, s.zFt - mz - R.z)), w: w, d: d, t: s.type, r: 0 });
+  });
+  plan.furniture.forEach(function (f) {
+    var R = roomsOf(f.roomId); if (R && !alive[R.key]) R = null;
+    if (!R) recs.forEach(function (q) { if (f.xFt - mx >= q.x && f.xFt - mx <= q.x + q.w && f.zFt - mz >= q.z && f.zFt - mz <= q.z + q.d) R = q; });
+    if (R && R._furn.length < 6) R._furn.push({ kind: f.kind, x: f.xFt - mx, z: f.zFt - mz });
+  });
+  recs.forEach(function (q) { if (q._cat === 'dining' || q._cat === 'lobby') q.dn = 1; else if (q.type === 'living' && q._furn.some(function (f) { return f.kind === 'sofa'; })) q.dn = 2; delete q._cat; });
+  return { recs: recs, floors: [{ kind: 'floor' }], dropped: dropped, plan: plan };
+}
+function furnSpec(kind, R) {
+  var fit = function (w, d) { return [Math.max(1.5, Math.min(w, R.w - 1.2)), Math.max(1.5, Math.min(d, R.d - 1.2))]; }, z;
+  if (kind === 'sofa') { z = fit(6.5, 2.8); return [{ name: 'Sofa', type: 'sofa', w: z[0], d: z[1], h: 2.8, color: '#6b7f6a' }]; }
+  if (kind === 'dining_table') { z = fit(6, 3); return [{ name: 'Dining table', type: 'table', w: z[0], d: z[1], h: 2.6, color: '#8a5a34' }]; }
+  if (kind === 'kitchen_island') { z = fit(6, 2.5); return [{ name: 'Kitchen island', type: 'cabinet', w: z[0], d: z[1], h: 3, color: '#a97c48' }]; }
+  if (kind === 'bed') { z = fit(5.5, 6.7); return [{ name: 'Bed', type: 'bed', w: z[0], d: z[1], h: 2.4, color: '#c9b79c' }]; }
+  if (kind === 'garage_bay') { z = fit(8, 15); return [{ name: 'Parking bay', type: 'rug', w: z[0], d: z[1], h: 0.1, color: '#55575a' }]; }
+  z = fit(3, 3); return [{ name: 'Patio table', type: 'table', w: z[0], d: z[1], h: 2.5, color: '#6b6f73' }, { name: 'Patio chair', type: 'chair', w: 1.6, d: 1.7, h: 3, color: '#6b6f73' }];
+}
+function starterFurniture(recs) {
+  recs.forEach(function (R) {
+    var i = HOUSE.rooms.indexOf(R); if (i < 0 || !R._furn || !R._furn.length) return;
+    withRoom(i, function () {
+      R._furn.forEach(function (f) {
+        furnSpec(f.kind, R).forEach(function (sp, n) {
+          if (ORDER.filter(function (k) { return ITEMS[k].custom; }).length >= MAXCUSTOM) return;
+          sp.o = undefined; sp.url = ''; sp.store = ''; sp.thumb = ''; sp.price = null;
+          try {
+            var k = addCustom(sp, true), it = ITEMS[k];
+            if (it.kind === 'floor') { it.x = Math.max(-W / 2, Math.min(W / 2, f.x - R.x - W / 2 + (n ? 2.2 * n : 0))); it.z = Math.max(-D / 2, Math.min(D / 2, f.z - R.z - D / 2 + (n ? 1.6 : 0))); clampItem(k); place(k); }
+          } catch (e) {}
+        });
+      });
+      saveCustom();
+    });
+    R._furn = [];
+  });
+  if (HOUSE.rooms[HOUSE.active]) { buildCards(); syncCards(); } updateTags();
+}
+/* ---- stairs drawn inside a room (placeholder for the full stair builder) ---- */
+function drawStairs(b, s, RW, RD, RH) {
+  var r = (s.r || 0) % 360, sw = r % 180 ? s.d : s.w, sd = r % 180 ? s.w : s.d;
+  var w0 = Math.min(s.w, RW - 0.4), d0 = Math.min(s.d, RD - 0.4), x0 = Math.max(0, Math.min(RW - (r % 180 ? d0 : w0), s.x)), z0 = Math.max(0, Math.min(RD - (r % 180 ? w0 : d0), s.z));
+  sw = r % 180 ? d0 : w0; sd = r % 180 ? w0 : d0;
+  var cx = -RW / 2 + x0 + sw / 2, cz = -RD / 2 + z0 + sd / 2, rise = Math.max(6, RH - 0.15), n = Math.max(6, Math.round(rise / 0.6)), rh = rise / n, c = HX('#bdb7aa'), c2 = HX('#8d887c'), w = w0, d = d0;
+  function put(lx, lz, bx, bz, ya, yb) {
+    var px, pz, dx, dz; if (r === 0) { px = lx; pz = lz; dx = bx; dz = bz; } else if (r === 90) { px = -lz; pz = lx; dx = bz; dz = bx; } else if (r === 180) { px = -lx; pz = -lz; dx = bx; dz = bz; } else { px = lz; pz = -lx; dx = bz; dz = bx; }
+    if (yb - ya < 0.02) return; b.box(dx, yb - ya, dz, { p: [cx + px, (ya + yb) / 2, cz + pz], c: c });
+  }
+  var type = s.t, i, j;
+  if (type === 'spiral') {
+    var R0 = Math.min(w, d) / 2; b.cyl(0.3, rise, { p: [cx, rise / 2, cz], c: c2 }, 0.3, 10);
+    for (i = 0; i < n; i++) { var a = i * (Math.PI * 2 * 1.05 / 14), rm = R0 / 2 + 0.15; b.box(R0 - 0.3, rh * (i + 1), 0.95, { p: [cx + Math.cos(a) * rm, rh * (i + 1) / 2, cz + Math.sin(a) * rm], r: [0, -a, 0], c: c }); }
+    return;
+  }
+  if (type === 'u-shaped' && w >= 3) {
+    var n1 = Math.floor(n / 2), n2 = n - n1, fw = (w - 0.2) / 2, ld = Math.min(fw + 0.4, d / 3), run = d - ld;
+    for (i = 0; i < n1; i++) put(-w / 2 + fw / 2, -d / 2 + (i + 0.5) * run / n1, fw, run / n1 + 0.01, 0, (i + 1) * rh);
+    put(0, d / 2 - ld / 2, w, ld, 0, n1 * rh);
+    for (j = 0; j < n2; j++) put(w / 2 - fw / 2, d / 2 - ld - (j + 0.5) * run / n2, fw, run / n2 + 0.01, 0, (n1 + j + 1) * rh);
+    return;
+  }
+  if (type === 'l-shaped' && w >= 3 && d >= 4) {
+    var m1 = Math.floor(n / 2), m2 = n - m1, cw = Math.min(3.5, d / 2, w / 2), run1 = d - cw, run2 = w - cw;
+    for (i = 0; i < m1; i++) put(-w / 2 + cw / 2, -d / 2 + (i + 0.5) * run1 / m1, cw, run1 / m1 + 0.01, 0, (i + 1) * rh);
+    put(-w / 2 + cw / 2, d / 2 - cw / 2, cw, cw, 0, m1 * rh);
+    for (j = 0; j < m2; j++) put(-w / 2 + cw + (j + 0.5) * run2 / m2, d / 2 - cw / 2, run2 / m2 + 0.01, cw, 0, (m1 + j + 1) * rh);
+    return;
+  }
+  for (i = 0; i < n; i++) put(0, -d / 2 + (i + 0.5) * d / n, w, d / n + 0.01, 0, (i + 1) * rh);
+}
+/* ---- picture handling ---- */
+var MP = { img: null, flip: false, rot: 0, busy: false };
+function mpCanvas(maxSide) {
+  var im = MP.img, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, sc = Math.min(1, maxSide / Math.max(iw, ih)), w = Math.max(1, Math.round(iw * sc)), h = Math.max(1, Math.round(ih * sc)), odd = MP.rot % 180 !== 0;
+  var c = document.createElement('canvas'); c.width = odd ? h : w; c.height = odd ? w : h; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.save(); g.translate(c.width / 2, c.height / 2); g.rotate(MP.rot * Math.PI / 180); if (MP.flip) g.scale(-1, 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); return c;
+}
+function mpPreview() {
+  var pv = $('mp-prev'); if (!MP.img) { pv.hidden = true; return; }
+  var c = mpCanvas(520); pv.width = c.width; pv.height = c.height; pv.getContext('2d').drawImage(c, 0, 0); pv.hidden = false; $('mp-go').disabled = MP.busy;
+}
+function mpSay(t, pct, bad) { var s = $('mp-status'); s.textContent = t; s.className = 'msg' + (bad ? ' err' : ''); $('mp-bar').hidden = pct == null; if (pct != null) $('mp-pb').style.width = pct + '%'; }
+/* ---- built-in reader (used when the online reader is not set up) ---- */
+function localParse(cv, widthFt) {
+  var G = 300, sc = G / Math.max(cv.width, cv.height), w = Math.max(30, Math.round(cv.width * sc)), h = Math.max(30, Math.round(cv.height * sc)), N = w * h, i, x, y;
+  var t = document.createElement('canvas'); t.width = w; t.height = h; var g = t.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(cv, 0, 0, w, h);
+  var px = g.getImageData(0, 0, w, h).data, dark = new Uint8Array(N), th = window.__fpT || 150;
+  for (i = 0; i < N; i++) dark[i] = (px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11) < th ? 1 : 0;
+  var dil = new Uint8Array(N); for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (dark[y * w + x]) for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var yy = y + dy, xx = x + dx; if (yy >= 0 && yy < h && xx >= 0 && xx < w) dil[yy * w + xx] = 1; }
+  var ext = new Uint8Array(N), qu = [], qi = 0; function pushE(k) { if (!dil[k] && !ext[k]) { ext[k] = 1; qu.push(k); } }
+  for (x = 0; x < w; x++) { pushE(x); pushE((h - 1) * w + x); } for (y = 0; y < h; y++) { pushE(y * w); pushE(y * w + w - 1); }
+  while (qi < qu.length) { var k = qu[qi++], kx = k % w, ky = (k - kx) / w; if (kx > 0) pushE(k - 1); if (kx < w - 1) pushE(k + 1); if (ky > 0) pushE(k - w); if (ky < h - 1) pushE(k + w); }
+  var free = new Uint8Array(N), nf = 0; for (i = 0; i < N; i++) if (!dil[i] && !ext[i]) { free[i] = 1; nf++; }
+  var dt = new Int16Array(N); for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = y * w + x; if (free[i]) dt[i] = 1 + Math.min(x > 0 ? dt[i - 1] : 0, y > 0 ? dt[i - w] : 0); }
+  for (y = h - 1; y >= 0; y--) for (x = w - 1; x >= 0; x--) { i = y * w + x; if (free[i]) dt[i] = Math.min(dt[i], 1 + Math.min(x < w - 1 ? dt[i + 1] : 0, y < h - 1 ? dt[i + w] : 0)); }
+  var cells = []; for (i = 0; i < N; i++) if (dt[i] >= 3) cells.push(i); cells.sort(function (a, b) { return dt[b] - dt[a]; });
+  var seeds = []; for (var ci = 0; ci < cells.length && seeds.length < 40; ci++) { var c0 = cells[ci], cx = c0 % w, cy = (c0 - cx) / w, ok = true; for (var si = 0; si < seeds.length; si++) { if (Math.hypot(seeds[si][0] - cx, seeds[si][1] - cy) < Math.max(4, seeds[si][2] * 1.05)) { ok = false; break; } } if (ok) seeds.push([cx, cy, dt[c0]]); }
+  var lab = new Int16Array(N).fill(-1); qu = []; qi = 0; seeds.forEach(function (s, si) { lab[s[1] * w + s[0]] = si; qu.push(s[1] * w + s[0]); });
+  while (qi < qu.length) { var k2 = qu[qi++], x2 = k2 % w, y2 = (k2 - x2) / w, L = lab[k2], nb = [x2 > 0 ? k2 - 1 : -1, x2 < w - 1 ? k2 + 1 : -1, y2 > 0 ? k2 - w : -1, y2 < h - 1 ? k2 + w : -1]; nb.forEach(function (m) { if (m >= 0 && free[m] && lab[m] < 0) { lab[m] = L; qu.push(m); } }); }
+  var par = seeds.map(function (s, si) { return si; }), pk = seeds.map(function (s) { return s[2]; }), pass = {}; function pf(k) { while (par[k] !== k) k = par[k] = par[par[k]]; return k; }
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = y * w + x; if (lab[i] < 0) continue; [x < w - 1 ? i + 1 : -1, y < h - 1 ? i + w : -1].forEach(function (m) { if (m < 0 || lab[m] < 0 || lab[m] === lab[i]) return; var ka = Math.min(lab[i], lab[m]) + '_' + Math.max(lab[i], lab[m]), v = Math.min(dt[i], dt[m]); if (!(pass[ka] >= v)) pass[ka] = v; }); }
+  Object.keys(pass).sort(function (p1, p2) { return pass[p2] - pass[p1]; }).forEach(function (ka) { var ab = ka.split('_'), a1 = +ab[0], b1 = +ab[1]; var ra = pf(a1), rb = pf(b1); if (ra !== rb && pass[ka] >= 0.72 * Math.min(pk[ra], pk[rb])) { par[ra] = rb; pk[rb] = Math.max(pk[ra], pk[rb]); } });
+  for (i = 0; i < N; i++) if (lab[i] >= 0) lab[i] = pf(lab[i]);
+  var rects = [];
+  seeds.forEach(function (s, si) {
+    if (pf(si) !== si) return;
+    var x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, cnt = 0; for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (lab[y * w + x] === si) { cnt++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (cnt < nf * 0.008) return; var bw = x1 - x0 + 1, bh = y1 - y0 + 1, r;
+    if (cnt / (bw * bh) >= 0.62) r = [x0, y0, x1 + 1, y1 + 1];
+    else { var hist = new Int16Array(bw), best = 0; r = null; for (var yy = 0; yy < bh; yy++) { for (var xx = 0; xx < bw; xx++) hist[xx] = lab[(y0 + yy) * w + x0 + xx] === si ? hist[xx] + 1 : 0; for (var a = 0; a < bw; a++) { var mh = 1e9; for (var bb = a; bb < bw; bb++) { mh = Math.min(mh, hist[bb]); if (!mh) break; var ar = mh * (bb - a + 1); if (ar > best) { best = ar; r = [x0 + a, y0 + yy - mh + 1, x0 + bb + 1, y0 + yy + 1]; } } } } }
+    if (r && r[2] - r[0] >= 5 && r[3] - r[1] >= 5) rects.push({ x0: r[0], y0: r[1], x1: r[2], y1: r[3], a: (r[2] - r[0]) * (r[3] - r[1]) });
+  });
+  if (!rects.length) throw { code: 'no_rooms' };
+  rects.sort(function (a, b) { return b.a - a.a; });
+  var kept = []; rects.forEach(function (r) { var cur = { x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1 }; kept.forEach(function (k) { var ox = Math.min(cur.x1, k.x1) - Math.max(cur.x0, k.x0), oy = Math.min(cur.y1, k.y1) - Math.max(cur.y0, k.y0); if (ox > 0 && oy > 0) { if (ox <= oy) { if ((cur.x0 + cur.x1) / 2 < (k.x0 + k.x1) / 2) cur.x1 = k.x0; else cur.x0 = k.x1; } else { if ((cur.y0 + cur.y1) / 2 < (k.y0 + k.y1) / 2) cur.y1 = k.y0; else cur.y0 = k.y1; } } }); if (cur.x1 - cur.x0 >= 5 && cur.y1 - cur.y0 >= 5) kept.push(cur); });
+  var ux0 = 1e9, uy0 = 1e9, ux1 = 0, uy1 = 0; kept.forEach(function (r) { ux0 = Math.min(ux0, r.x0); uy0 = Math.min(uy0, r.y0); ux1 = Math.max(ux1, r.x1); uy1 = Math.max(uy1, r.y1); });
+  var fp = (widthFt > 0 ? widthFt : 40) / (ux1 - ux0);
+  kept = kept.filter(function (r) { return (r.x1 - r.x0) * (r.y1 - r.y0) * fp * fp >= 42 && Math.min(r.x1 - r.x0, r.y1 - r.y0) * fp >= 4.5; }).sort(function (a, b) { return (b.x1 - b.x0) * (b.y1 - b.y0) - (a.x1 - a.x0) * (a.y1 - a.y0); }).slice(0, 14);
+  if (!kept.length) throw { code: 'no_rooms' };
+  var rooms = kept.map(function (r, i) { return { id: 'r' + (i + 1), a: (r.x1 - r.x0) * (r.y1 - r.y0) * fp * fp, xFt: (r.x0 - ux0) * fp, zFt: (r.y0 - uy0) * fp, widthFt: (r.x1 - r.x0) * fp, depthFt: (r.y1 - r.y0) * fp }; });
+  var order = rooms.slice().sort(function (a, b) { return b.a - a.a; }), cnt2 = {}, furn = [];
+  rooms.forEach(function (r) {
+    var cat, big = order[0] === r;
+    if (big) cat = r.a > 300 && rooms.length > 5 ? 'garage' : 'living'; else if (r.a < 50) cat = 'bathroom'; else if (r.a < 100 && !cnt2.kitchen) cat = 'kitchen'; else cat = 'bedroom';
+    if (cat === 'garage' && !cnt2.living) { cat = 'living'; }
+    r.category = cat; cnt2[cat] = (cnt2[cat] || 0) + 1; r.name = CAT_NAME[cat] + (cnt2[cat] > 1 ? ' ' + cnt2[cat] : '');
+    var cx = r.xFt + r.widthFt / 2, cz = r.zFt + r.depthFt / 2;
+    if (cat === 'bedroom') furn.push({ kind: 'bed', roomId: r.id, xFt: cx, zFt: cz }); if (cat === 'living') furn.push({ kind: 'sofa', roomId: r.id, xFt: cx, zFt: cz }); if (cat === 'kitchen' && r.widthFt > 8 && r.depthFt > 8) furn.push({ kind: 'kitchen_island', roomId: r.id, xFt: cx, zFt: cz }); if (cat === 'garage') furn.push({ kind: 'garage_bay', roomId: r.id, xFt: cx, zFt: cz });
+    delete r.a;
+  });
+  return { widthFt: (ux1 - ux0) * fp, depthFt: (uy1 - uy0) * fp, wallHeightFt: 10, rooms: rooms, doors: [], staircases: [], furniture: furn };
+}
+function clearUploadKeys() { try { var del = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^nz_hi_upl[a-z0-9]+_\d+$/.test(k)) del.push(k); } del.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} }
+function applyPlan(plan, widthFt, src) {
+  plan = cleanPlan(plan);
+  if (src === 'online' && widthFt > 0) { var f = widthFt / plan.widthFt; if (Math.abs(f - 1) > 0.05) { plan.rooms.forEach(function (r) { r.xFt *= f; r.zFt *= f; r.widthFt *= f; r.depthFt *= f; }); plan.doors.forEach(function (d) { d.xFt *= f; d.zFt *= f; }); plan.staircases.forEach(function (s) { s.xFt *= f; s.zFt *= f; s.widthFt *= f; s.depthFt *= f; }); plan.furniture.forEach(function (q) { q.xFt *= f; q.zFt *= f; }); } }
+  var made = planToRecs(plan, 'upl' + Date.now().toString(36).slice(-5) + '_');
+  clearUploadKeys(); try { var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'); if (o && o.by) { delete o.by.U; localStorage.setItem('nz_house_v1', JSON.stringify(o)); } } catch (e) {}
+  setLayout('U', made); try { if (src !== 'saved') localStorage.setItem('nz_plan_u', JSON.stringify(plan)); } catch (e) {} return made;
+}
+function buildFromMap() {
+  if (!MP.img || MP.busy) { if (!MP.img) mpSay('Choose a floor plan picture first.', null, true); return; }
+  MP.busy = true; $('mp-go').disabled = true; mpSay('Reading map layout & walls...', 12);
+  var cv = mpCanvas(1600), wf = parseFloat($('mp-w').value) || 0, why = '';
+  var data = ''; try { data = cv.toDataURL('image/jpeg', 0.85); } catch (e) {}
+  var online = !!apiUrl() && !!authToken();
+  var first = online ? api('parse_floorplan', { imageData: data, widthFt: wf }).then(function (r) { return { plan: r.plan, src: 'online' }; }).catch(function (e) { why = errText(e); return null; }) : Promise.resolve(null);
+  if (!online) why = !apiUrl() ? 'The online map reader is not set up on this site.' : 'Log in to use the online map reader.';
+  var t0 = Date.now();
+  first.then(function (r) { return new Promise(function (res) { setTimeout(function () { res(r); }, Math.max(0, 500 - (Date.now() - t0))); }); }).then(function (r) {
+    mpSay('Detecting rooms, doors & stairs...', 45);
+    return new Promise(function (res) { setTimeout(function () { try { res(r || { plan: localParse(cv, wf), src: 'local' }); } catch (e) { res({ err: e }); } }, 450); });
+  }).then(function (r) {
+    if (r.err) throw r.err; mpSay('Building 3D house...', 80);
+    return new Promise(function (res, rej) { setTimeout(function () { try { res({ made: applyPlan(r.plan, wf, r.src), src: r.src }); } catch (e) { rej(e); } }, 400); });
+  }).then(function (o) {
+    var n = o.made.recs.length;
+    mpSay('Done: ' + n + ' room' + (n === 1 ? '' : 's') + ' built' + (o.src === 'local' ? ' with the basic built-in reader (' + why + ' Room names are guesses, so rename them in the room panel.)' : ' by the online reader') + '. Tap any room to change its size, floor and items.' + (o.made.dropped ? ' (' + o.made.dropped + ' overlapping room' + (o.made.dropped > 1 ? 's were' : ' was') + ' merged.)' : ''), 100);
+    if (o.src === 'local') { toast('Built with the basic reader. For accurate rooms use the online reader (see the message in the Tools panel).'); } else openTools(false);
+  }).catch(function (e) { mpSay(e && e.code === 'no_rooms' ? 'No rooms could be found in this picture. Try a clearer plan with solid wall lines, or set up the online reader.' : 'Could not build from this picture. ' + ((e && e.message) || ''), null, true); })
+    .then(function () { MP.busy = false; $('mp-go').disabled = !MP.img; });
+}
+function wireMap() {
+  $('mp-pick').addEventListener('click', function () { $('mp-file').click(); });
+  $('mp-file').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { mpSay('Please choose a PNG, JPG or WEBP picture.', null, true); return; }
+    if (f.size > 20e6) { mpSay('That picture is too big (over 20 MB). Please use a smaller one.', null, true); return; }
+    var u = URL.createObjectURL(f), im = new Image();
+    im.onload = function () { MP.img = im; MP.flip = false; MP.rot = 0; $('mp-flip').checked = false; mpPreview(); mpSay('Picture ready. Check it looks the right way round (it may be mirrored), then press Build 3D house.', null); };
+    im.onerror = function () { mpSay('That picture could not be opened.', null, true); }; im.src = u;
+  });
+  $('mp-flip').addEventListener('change', function () { MP.flip = this.checked; mpPreview(); });
+  $('mp-rot').addEventListener('click', function () { MP.rot = (MP.rot + 90) % 360; mpPreview(); });
+  $('mp-go').addEventListener('click', buildFromMap);
+  $('mp-sample').addEventListener('click', function () { setLayout('S'); openTools(false); });
+  $('st-add').addEventListener('click', function () { var m = addStairs($('st-type').value); if (m) $('ar-msg').textContent = m; });
+  $('st-del').addEventListener('click', function () { var m = delStairs(); if (m) $('ar-msg').textContent = m; });
+  $('st-type').addEventListener('change', function () { var q = HOUSE.rooms[HOUSE.active]; if (q && q.stairs && q.stairs.length) { q.stairs[q.stairs.length - 1].t = this.value; buildRoom(); lightDirty = true; saveHouse(); } });
+  $('st-rot').addEventListener('click', function () { var q = HOUSE.rooms[HOUSE.active]; if (q && q.stairs && q.stairs.length) { var s = q.stairs[q.stairs.length - 1]; s.r = ((s.r || 0) + 90) % 360; buildRoom(); lightDirty = true; saveHouse(); } });
+  $('rt').addEventListener('change', function () { var q = HOUSE.rooms[HOUSE.active]; q.type = this.value; buildRoom(); lightDirty = true; saveHouse(); syncSizeUI(); markRooms(); updateTags(); });
+}
+function addStairs(type) {
+  if (HOUSE.layout === '1') return 'Choose a house layout first.';
+  var q = HOUSE.rooms[HOUSE.active]; if (q.w < 4 || q.d < 4) return 'This room is too small for stairs.';
+  if ((q.stairs || []).length >= 2) return 'A room can have up to 2 stairs.';
+  var w = type === 'spiral' ? Math.min(6, q.w - 0.8, q.d - 0.8) : Math.min(type === 'straight' ? 3.5 : 6.5, q.w - 0.8), d = type === 'spiral' ? w : Math.min(type === 'straight' ? 10 : 8, q.d - 0.8);
+  (q.stairs = q.stairs || []).push({ x: 0.4, z: 0.4, w: w, d: d, t: type, r: 0 }); buildRoom(); lightDirty = true; saveHouse(); syncSizeUI(); return 'Added ' + type + ' stairs in ' + q.name + '. Use Rotate stairs to turn them. (They end at the ceiling for now; the full stair builder is the next step.)';
+}
+function delStairs() { var q = HOUSE.rooms[HOUSE.active]; if (!q.stairs || !q.stairs.length) return 'There are no stairs in this room.'; q.stairs.pop(); buildRoom(); lightDirty = true; saveHouse(); syncSizeUI(); return 'Stairs removed.'; }
 /* ================= start ================= */
 buildRoom(); buildCards(); ORDER.forEach(rebuildItem); faceTV(); buildBlobs(); lightDirty = true; syncCards();
 loadCustom(); if (ORDER.some(function (k) { return ITEMS[k].custom; })) { buildCards(); syncCards(); }
 cam = (function () { var v = VIEWS.corner(); return { yaw: v.yaw, pitch: v.pitch, dist: v.dist, t: v.t.slice(), fov: v.fov }; })();
 setView('corner'); goal = null; setEve(false);
 wireHouse(); wireFloors();
-$('layout').addEventListener('change', function () { setLayout(this.value); });
+$('layout').addEventListener('change', function () { var v = this.value; if (v === 'U' && !savedList('U')) { this.value = HOUSE.layout; openTools(true); setTimeout(function () { $('mapSec').scrollIntoView({ block: 'start' }); }, 50); mpSay('Choose a floor plan picture, then press Build 3D house.', null); return; } setLayout(v); });
+wireMap();
 $('rn').addEventListener('change', function () { var q = HOUSE.rooms[HOUSE.active], v = this.value.trim().slice(0, 30); if (!v) { this.value = q.name; return; } q.name = v; syncSizeUI(); markRooms(); updateTags(); saveHouse(); });
 syncSizeUI(); syncFloors(); (function () { var sl = savedLayout(); if (sl !== '1') setLayout(sl); })();
 function setEve(v) { evening = v; document.querySelectorAll('[data-light]').forEach(function (x) { x.setAttribute('aria-pressed', String((x.dataset.light === 'eve') === v)); }); }
-window.__room = { cam: cam, get ITEMS() { return ITEMS; }, addFloor: addFloor, deleteFloor: deleteFloor, gotoFloor: gotoFloor, setStack: setStack, moveFloor: moveFloor, floorBase: floorBase, addRoom: addRoom, MATS: MATS, deleteRoom: deleteRoom, HOUSE: HOUSE, setLayout: setLayout, selectRoom: selectRoom, focusRoom: focusRoom, withRoom: withRoom, openingsFor: openingsFor, get W() { return W; }, get D() { return D; }, get H() { return H; }, setView: function (n) { setView(n); goal && Object.keys(goal).forEach(function (k) { if (k === 't') cam.t = goal.t.slice(); else cam[k] = goal[k]; }); goal = null; }, setEve: setEve, set: function (p) { Object.keys(p).forEach(function (k) { cam[k] = p[k]; }); goal = null; }, tidy: tidy, spin: function (v) { spinOn = v; } };
+window.__room = { planToRecs: planToRecs, localParse: localParse, cleanPlan: cleanPlan, applyPlan: applyPlan, SAMPLE_PLAN: SAMPLE_PLAN, addStairs: addStairs, delStairs: delStairs, cam: cam, get ITEMS() { return ITEMS; }, addFloor: addFloor, deleteFloor: deleteFloor, gotoFloor: gotoFloor, setStack: setStack, moveFloor: moveFloor, floorBase: floorBase, addRoom: addRoom, MATS: MATS, deleteRoom: deleteRoom, HOUSE: HOUSE, setLayout: setLayout, selectRoom: selectRoom, focusRoom: focusRoom, withRoom: withRoom, openingsFor: openingsFor, get W() { return W; }, get D() { return D; }, get H() { return H; }, setView: function (n) { setView(n); goal && Object.keys(goal).forEach(function (k) { if (k === 't') cam.t = goal.t.slice(); else cam[k] = goal[k]; }); goal = null; }, setEve: setEve, set: function (p) { Object.keys(p).forEach(function (k) { cam[k] = p[k]; }); goal = null; }, tidy: tidy, spin: function (v) { spinOn = v; } };
 requestAnimationFrame(render);
 })();
 
