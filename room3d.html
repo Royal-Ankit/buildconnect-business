@@ -104,6 +104,16 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
    <label id="rn-wrap" for="rn" hidden>Room name<input type="text" id="rn" maxlength="30" autocomplete="off"></label>
    <div class="size"><label for="in-b">Breadth<input type="number" id="in-b" value="10" min="6" max="60" step="0.5"></label><label for="in-l">Length<input type="number" id="in-l" value="10" min="6" max="60" step="0.5"></label><label for="in-h">Height<input type="number" id="in-h" value="20" min="8" max="40" step="0.5"></label></div>
    <p class="msg" id="sizemsg">Room is 10 ft wide, 10 ft deep, 20 ft high.</p></section>
+  <section id="houseSec" hidden><h2>Rooms in this house</h2>
+   <div class="size" style="grid-template-columns:1fr 1fr"><label for="ar-type">Room type<select id="ar-type"><option value="bedroom">Bedroom</option><option value="kitchen">Kitchen</option><option value="living">Living room</option><option value="bath">Bathroom</option><option value="balcony">Balcony</option><option value="pooja">Pooja room</option><option value="store">Store</option><option value="parking">Parking</option></select></label><label for="ar-side">Attach on the<select id="ar-side"><option value="east">East side (right)</option><option value="west">West side (left)</option><option value="south">South side (back)</option><option value="north">North side (front)</option></select></label></div>
+   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="primary" id="ar-add">+ Add Room</button><button type="button" id="ar-del">Delete this room</button></div>
+   <p class="msg" id="ar-msg" role="status">The new room is attached to the room you have selected, with a doorway between them.</p>
+   <button type="button" id="ar-reset" style="margin-top:6px">Reset this layout to the default</button></section>
+  <section id="finSec" hidden><h2>Floor and walls (selected room)</h2>
+   <div class="size" style="grid-template-columns:1fr 1fr"><label for="fl-type">Flooring<select id="fl-type"><option value="wood">Wooden flooring</option><option value="marble">Marble (white)</option><option value="white">Tiles: white</option><option value="grey">Tiles: grey</option><option value="beige">Tiles: beige</option><option value="dark">Tiles: dark</option><option value="antiskid">Anti-skid tiles</option></select></label><label for="fl-rate">Floor rate (₹ per sq ft)<input type="number" id="fl-rate" min="0" max="100000" step="any" inputmode="decimal" placeholder="optional"></label></div>
+   <label for="pt-rate" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);margin-top:8px">Wall paint rate (₹ per sq ft of wall)<input type="number" id="pt-rate" min="0" max="100000" step="any" inputmode="decimal" placeholder="optional"></label>
+   <p class="note" id="fin-sum" role="status" style="margin-top:8px"></p>
+   <p class="note">Pick the wall colour in "Wall colour" below. For wallpaper use "+ Wallpaper" at the top: it goes on this room only and its rolls are added to this room's cost.</p></section>
   <section><h2>Your items</h2><div id="cards"></div><p class="note" id="rodnote" style="margin-top:8px"></p></section>
   <section><h2>Wall colour</h2><div class="row" id="swatches"></div></section>
   <section><button type="button" class="primary" id="tidy">Tidy up: place everything neatly</button></section>
@@ -1198,7 +1208,8 @@ function priceEditor(k) {
 }
 function updateTags() { if (HOUSE.cur !== HOUSE.active) { withRoom(HOUSE.active, updateTagsX); return; } updateTagsX(); }
 function updateTagsX() {
-  var house = HOUSE.layout !== '1', HT = house ? houseTotals() : null, box = $('tagbox'), list = ORDER.filter(function (k) { return ITEMS[k].custom; }); if (house ? !HT.n : !list.length) { box.hidden = true; return; }
+  var house = HOUSE.layout !== '1', HT = house ? houseTotals() : null, box = $('tagbox'), list = ORDER.filter(function (k) { return ITEMS[k].custom; }); if (house) syncFinish();
+  if (house ? !HT.n : !list.length) { box.hidden = true; return; }
   list.forEach(function (k) { if (ITEMS[k].spec.type === 'paper') paperCalc(ITEMS[k]); });
   var shown = list.filter(function (k) { return ITEMS[k].show; }), tot = {}, priced = 0, unpriced = 0;
   shown.forEach(function (k) { var pr = ITEMS[k].spec.price; if (pr) { tot[pr.currency] = (tot[pr.currency] || 0) + pr.amount; priced++; } else unpriced++; });
@@ -1215,7 +1226,7 @@ function updateTagsX() {
     a1.className = 'rl'; a1.style.color = 'var(--fg)'; a1.textContent = tline('Selected room total (' + q.name + ')', mine); a2.className = 'rl'; a2.style.cssText = 'color:var(--fg);font-weight:700'; a2.textContent = tline('Complete house total', HT);
     bt.type = 'button'; bt.className = 'tgb'; bt.style.marginTop = '4px'; bt.textContent = HOUSE.brk ? 'Hide room-by-room' : 'Room-by-room'; bt.addEventListener('click', function () { HOUSE.brk = !HOUSE.brk; updateTags(); });
     box.appendChild(a1); box.appendChild(a2); box.appendChild(bt);
-    if (HOUSE.brk) { br = document.createElement('div'); HT.rooms.forEach(function (r) { if (!r.n) return; var l = document.createElement('span'); l.className = 'rl'; l.textContent = tline(r.q.name, r); br.appendChild(l); }); box.appendChild(br); }
+    if (HOUSE.brk) { br = document.createElement('div'); HT.rooms.forEach(function (r) { if (!r.n) return; var l = document.createElement('span'); l.className = 'rl'; l.textContent = tline(r.q.name, r) + (r.fin.floor || r.fin.paint ? ' · ' + ['floor', 'paint'].filter(function (f) { return r.fin[f]; }).map(function (f) { return f + ' ' + money(r.fin[f].cost, 'INR'); }).join(', ') : ''); br.appendChild(l); }); box.appendChild(br); }
   }
   box.hidden = false;
 }
@@ -1369,6 +1380,9 @@ openTools(false);
 var OX = 0, OZ = 0;
 var HOUSE = { layout: '1', rooms: [{ key: 'room', name: 'Room', type: 'living', x: -5, z: -5, w: 10, d: 10, h: 20, col: '#efe6d6', S: null }], active: 0, cur: 0, brk: false };
 var CUT = 3.6, RAIL = 3.2, DOORW = 3.5, DOORH = 7, WSIDES = ['front', 'back', 'left', 'right'], OPP = { front: 'back', back: 'front', left: 'right', right: 'left' };
+var FLOOROPTS = { wood: { tex: 'wood' }, marble: { c: '#e7e3da' }, white: { c: '#efede8' }, grey: { c: '#bdbab4' }, beige: { c: '#e2d6bb' }, dark: { c: '#7d7a76' }, antiskid: { c: '#b4ad9f' } };
+var FLOORDEF = { living: 'wood', bedroom: 'wood', study: 'wood', pooja: 'beige', kitchen: 'beige', bath: 'grey', balcony: 'antiskid', utility: 'grey', store: 'grey', parking: 'dark' };
+var RSIZE = { bedroom: [11, 11, 'Bedroom'], kitchen: [8, 8, 'Kitchen'], living: [14, 12, 'Living Room'], bath: [6, 7, 'Bathroom'], balcony: [10, 5, 'Balcony'], pooja: [5, 5, 'Pooja Room'], store: [6, 6, 'Store'], parking: [10, 18, 'Parking'] };
 var FLOORS = { living: 'wood', bedroom: 'wood', study: 'wood', pooja: '#e6dcc4', kitchen: '#d9d1c1', bath: '#c3d0d8', balcony: '#b9b2a4', utility: '#c9c4b8', store: '#c9c4b8', parking: '#9c9a96' };
 var TCOL = { living: '#efe6d6', bedroom: '#e8e4dc', kitchen: '#efe6d6', bath: '#d3dbe6', balcony: '#e8e4dc', utility: '#cfc8bb', pooja: '#efe6d6', study: '#e8e4dc', store: '#cfc8bb', parking: '#cfc8bb' };
 var LAYOUTS = {
@@ -1425,12 +1439,12 @@ function touching(q, w) {
   return out;
 }
 function openingsFor(q) {
-  var res = { front: [], back: [], left: [], right: [] }, L = LAYOUTS[HOUSE.layout], links = (L && L.links) || [], extra = q.links || [];
+  var res = { front: [], back: [], left: [], right: [] }, L = LAYOUTS[HOUSE.layout], links = (L && L.links) || [];
   WSIDES.forEach(function (w) {
     var e = edgeOf(q, w), tc = touching(q, w), cov = [];
     tc.forEach(function (t) {
       cov.push([t.s0, t.s1]);
-      var linked = links.concat(extra).some(function (p) { return (p[0] === q.key && p[1] === t.o.key) || (p[1] === q.key && p[0] === t.o.key); });
+      var linked = links.concat(q.links || [], t.o.links || []).some(function (p) { return (p[0] === q.key && p[1] === t.o.key) || (p[1] === q.key && p[0] === t.o.key); });
       if (linked && t.s1 - t.s0 >= 3) { res[w].push({ c: e.sg * ((t.s0 + t.s1) / 2 - e.c), w: Math.min(DOORW, t.s1 - t.s0 - 0.6), y0: 0, y1: Math.min(DOORH, q.h - 0.5), kind: 'door' }); }
     });
     if (q.type === 'balcony') return;
@@ -1463,8 +1477,8 @@ function houseWall(b, wn, wh, col, ops) {
 }
 function buildHouseRoom() {
   var q = HOUSE.rooms[HOUSE.cur], act = HOUSE.cur === HOUSE.active, b = new Builder(), w = W / 2, d = D / 2, c = wallCol, ops = openingsFor(q), bal = q.type === 'balcony';
-  var wh = bal ? Math.min(RAIL, H) : (act ? H : Math.min(CUT, H)), FL = FLOORS[q.floor || q.type] || 'wood', P4 = [[-w, 0, d], [w, 0, d], [w, 0, -d], [-w, 0, -d]];
-  if (FL === 'wood') { b.use('wood'); b.rect(P4, [0, 1, 0], { c: [1, 1, 1] }, [[0, 0], [W / 5, 0], [W / 5, D / 5], [0, D / 5]]); b.use('solid'); } else { b.use('solid'); b.rect(P4, [0, 1, 0], { c: HX(FL) }); }
+  var wh = bal ? Math.min(RAIL, H) : (act ? H : Math.min(CUT, H)), FO = FLOOROPTS[q.floor] || FLOOROPTS[FLOORDEF[q.type] || 'wood'], P4 = [[-w, 0, d], [w, 0, d], [w, 0, -d], [-w, 0, -d]];
+  if (FO.tex) { b.use(FO.tex); b.rect(P4, [0, 1, 0], { c: [1, 1, 1] }, [[0, 0], [W / 5, 0], [W / 5, D / 5], [0, D / 5]]); b.use('solid'); } else { b.use('solid'); b.rect(P4, [0, 1, 0], { c: HX(FO.c) }); }
   WSIDES.forEach(function (wn) { houseWall(b, wn, wh, c, ops[wn]); });
   if (act && !bal) b.rect([[-w, H, -d], [w, H, -d], [w, H, d], [-w, H, d]], [0, -1, 0], { c: shade(c, 1.03) });
   b.box(W, 0.5, D, { p: [0, -0.26, 0], c: HX('#7d776d') });
@@ -1511,19 +1525,32 @@ function syncSizeUI() {
   $('rn-wrap').hidden = !house; if (house) $('rn').value = q.name; $('sizeh2').textContent = house ? 'Selected room (feet)' : 'Room size (feet)';
   if (house) { $('chip').textContent = q.name + ' · ' + q.w + ' × ' + q.d + ' × ' + q.h + ' ft · ' + Math.round(q.w * q.d * 10) / 10 + ' sq ft'; $('sizemsg').textContent = q.name + ' is ' + q.w + ' ft wide, ' + q.d + ' ft deep, ' + q.h + ' ft high (' + Math.round(q.w * q.d * 10) / 10 + ' sq ft).'; $('sizemsg').className = 'msg'; }
   else { $('chip').textContent = q.w + ' × ' + q.d + ' × ' + q.h + ' ft'; $('sizemsg').textContent = 'Room is ' + q.w + ' ft wide, ' + q.d + ' ft deep, ' + q.h + ' ft high.'; $('sizemsg').className = 'msg'; }
-  syncSwatches(); $('layout').value = HOUSE.layout;
+  syncSwatches(); $('layout').value = HOUSE.layout; syncFinish();
 }
 function saveHouse() {
   try {
     var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'); if (!o || typeof o !== 'object') o = {};
     o.layout = HOUSE.layout; o.by = o.by && typeof o.by === 'object' ? o.by : {};
-    if (HOUSE.layout !== '1') o.by[HOUSE.layout] = HOUSE.rooms.map(function (r) { return { key: r.key, name: r.name, x: r.x, z: r.z, w: r.w, d: r.d, h: r.h, col: r.col }; });
+    if (HOUSE.layout !== '1') o.by[HOUSE.layout] = HOUSE.rooms.map(function (r) { return { key: r.key, type: r.type, name: r.name, x: r.x, z: r.z, w: r.w, d: r.d, h: r.h, col: r.col, floor: r.floor || null, frate: r.frate || null, prate: r.prate || null, links: r.links || [] }; });
     localStorage.setItem('nz_house_v1', JSON.stringify(o));
   } catch (e) {}
 }
-function savedFor(n) {
-  var out = {}; try { var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'), a = o && o.by && o.by[n]; if (Array.isArray(a)) a.forEach(function (r) { if (r && typeof r.key === 'string') out[r.key] = r; }); } catch (e) {}
-  return out;
+/* a saved plan is used only if every room in it is valid and none overlap; otherwise the default plan is built */
+function savedList(n) {
+  try {
+    var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'), a = o && o.by && o.by[n]; if (!Array.isArray(a) || !a.length || a.length > 24) return null;
+    var tpl = {}; (LAYOUTS[n] ? LAYOUTS[n].rooms : []).forEach(function (t) { tpl[t[0]] = t[2]; });
+    var num = function (v, lo, hi) { v = parseFloat(v); return v >= lo && v <= hi ? v : null; }, seen = {}, out = [];
+    for (var i = 0; i < a.length; i++) {
+      var r = a[i]; if (!r || typeof r.key !== 'string' || !/^[a-z0-9_]{1,24}$/.test(r.key) || seen[r.key]) return null; seen[r.key] = 1;
+      var type = typeof r.type === 'string' && FLOORDEF[r.type] ? r.type : tpl[r.key]; if (!type) return null;
+      var x = num(r.x, -300, 500), z = num(r.z, -300, 500), w = num(r.w, 3.5, 60), d = num(r.d, 3.5, 60), h = num(r.h, 8, 40); if (x == null || z == null || w == null || d == null || h == null) return null;
+      var links = Array.isArray(r.links) ? r.links.filter(function (p) { return Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0].length < 30 && p[1].length < 30; }).slice(0, 6) : [];
+      out.push({ key: r.key, name: typeof r.name === 'string' && r.name.trim() ? r.name.slice(0, 30) : r.key, type: type, x: x, z: z, w: w, d: d, h: h, col: /^#[0-9a-f]{6}$/i.test(r.col) ? r.col : (TCOL[type] || '#efe6d6'), floor: FLOOROPTS[r.floor] ? r.floor : null, frate: num(r.frate, 0.01, 100000), prate: num(r.prate, 0.01, 100000), links: links, S: null });
+    }
+    for (var i2 = 0; i2 < out.length; i2++) for (var j = i2 + 1; j < out.length; j++) { var p1 = out[i2], p2 = out[j]; if (Math.min(p1.x + p1.w, p2.x + p2.w) - Math.max(p1.x, p2.x) > 0.05 && Math.min(p1.z + p1.d, p2.z + p2.d) - Math.max(p1.z, p2.z) > 0.05) return null; }
+    return out;
+  } catch (e) { return null; }
 }
 function savedLayout() { try { var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'); return o && (o.layout === '1' || LAYOUTS[o.layout]) ? o.layout : '1'; } catch (e) { return '1'; } }
 function activate(i, fresh) {
@@ -1579,27 +1606,94 @@ function resizeRoom(q, nw, nd) {
 function reshapeRoom(i) {
   withRoom(i, function () { ITEMS.fan.fy = Math.min(ITEMS.fan.fy, H - 1.5); buildRoom(); ORDER.forEach(function (k) { if (ITEMS[k].show || ITEMS[k].b) rebuildItem(k); }); if (ITEMS.sofa.show && ITEMS.sofa.b) faceTV(true); buildBlobs(); });
 }
+function finishOf(q) {   /* floor and paint cost of one room (the room must be the loaded one) */
+  var area = q.w * q.d, out = { floor: null, paint: null };
+  if (q.frate > 0) out.floor = { area: area, rate: q.frate, cost: Math.round(area * q.frate) };
+  if (q.prate > 0) {
+    var wh = q.type === 'balcony' ? Math.min(RAIL, H) : H, gross = 2 * (q.w + q.d) * wh, ops = openingsFor(q), open = 0, paper = 0;
+    WSIDES.forEach(function (w) { ops[w].forEach(function (o) { open += o.w * Math.max(0, Math.min(o.y1, wh) - o.y0); }); });
+    ORDER.forEach(function (k) { var it = ITEMS[k]; if (it.custom && it.show && it.spec.type === 'paper') { paperCalc(it); paper += it.calc.net; } });
+    var pa = Math.max(0, gross - open - paper); out.paint = { area: pa, rate: q.prate, cost: Math.round(pa * q.prate) };
+  }
+  return out;
+}
 function houseTotals() {
   var out = { rooms: [], tot: {}, priced: 0, unpriced: 0, n: 0 };
   HOUSE.rooms.forEach(function (q, i) {
     withRoom(i, function () {
-      var r = { q: q, tot: {}, priced: 0, unpriced: 0, n: 0 };
+      var r = { q: q, tot: {}, priced: 0, unpriced: 0, n: 0, fin: finishOf(q) };
       ORDER.forEach(function (k) { var it = ITEMS[k]; if (!it.custom) return; r.n++; if (it.spec.type === 'paper') paperCalc(it); if (!it.show) return; var pr = it.spec.price; if (pr) { r.tot[pr.currency] = (r.tot[pr.currency] || 0) + pr.amount; r.priced++; } else r.unpriced++; });
+      ['floor', 'paint'].forEach(function (f) { if (r.fin[f]) { r.tot.INR = (r.tot.INR || 0) + r.fin[f].cost; r.priced++; r.n++; } });
       for (var c in r.tot) out.tot[c] = (out.tot[c] || 0) + r.tot[c]; out.priced += r.priced; out.unpriced += r.unpriced; out.n += r.n; out.rooms.push(r);
     });
   });
   return out;
 }
+/* ---------- add, delete, finishes ---------- */
+function overlapsAny(x, z, w, d, skip) { return HOUSE.rooms.some(function (r) { return r !== skip && Math.min(x + w, r.x + r.w) - Math.max(x, r.x) > 0.05 && Math.min(z + d, r.z + r.d) - Math.max(z, r.z) > 0.05; }); }
+function curViewName() { var b = document.querySelector('[data-view][aria-pressed="true"]'); return b ? b.dataset.view : 'corner'; }
+function addRoom(type, side) {
+  if (HOUSE.layout === '1') return 'Choose 2 BHK, 3 BHK or 4 BHK first.';
+  if (HOUSE.rooms.length >= 24) return 'A house can have up to 24 rooms.';
+  var sel = HOUSE.rooms[HOUSE.active], R = RSIZE[type] || RSIZE.bedroom, w = R[0], d = R[1], n = 0, pick = null, q = null;
+  HOUSE.rooms.forEach(function (r) { if (r.type === type) n++; });
+  function tryAnchor(a) {
+    var pos = function (sh) { return side === 'north' ? [a.x + sh, a.z - d] : side === 'south' ? [a.x + sh, a.z + a.d] : side === 'west' ? [a.x - w, a.z + sh] : [a.x + a.w, a.z + sh]; };
+    var span = (side === 'north' || side === 'south') ? a.w : a.d, mine = (side === 'north' || side === 'south') ? w : d, lo = -(mine - 4), hi = span - 4, cands = [(span - mine) / 2], s0;
+    for (s0 = 0; s0 <= 60; s0 += 0.5) cands.push(s0, -s0);
+    for (var i = 0; i < cands.length; i++) { var c = cands[i]; if (c < lo - 1e-6 || c > hi + 1e-6) continue; var xy = pos(c); if (!overlapsAny(xy[0], xy[1], w, d, null)) return xy; }
+    return null;
+  }
+  var anchors = [sel].concat(HOUSE.rooms.filter(function (r) { return r !== sel; }).sort(function (a, b) { return Math.hypot(a.x - sel.x, a.z - sel.z) - Math.hypot(b.x - sel.x, b.z - sel.z); }));
+  for (var ai = 0; ai < anchors.length && !pick; ai++) { var got = tryAnchor(anchors[ai]); if (got) { pick = got; q = anchors[ai]; } }
+  if (!pick) return 'There is no free space on that side of the plan. Try another side, or make a room smaller first.';
+  var key = 'x' + Date.now().toString(36).slice(-6) + (HOUSE.rooms.length % 36).toString(36);
+  var rec = { key: key, name: R[2] + (n ? ' ' + (n + 1) : ''), type: type, x: pick[0], z: pick[1], w: w, d: d, h: q.h, col: TCOL[type] || '#efe6d6', floor: null, frate: null, prate: null, links: [[key, q.key]], S: null };
+  HOUSE.rooms.push(rec); var idx = HOUSE.rooms.length - 1; rec.S = freshState(rec);
+  withRoom(idx, function () { buildRoom(); buildRoomItems(); });
+  rebuildWalls(); buildRoomLabels(); activate(idx); var v = curViewName(); if (v !== 'inside') setView(v); else setView('inside');
+  return 'Added ' + rec.name + ' on the ' + side + ' side of ' + q.name + ', with a doorway between them.';
+}
+function deleteRoom() {
+  if (HOUSE.layout === '1' || HOUSE.rooms.length < 2) return 'A house needs at least one room.';
+  var i = HOUSE.active, q = HOUSE.rooms[i];
+  if (!window.confirm('Delete ' + q.name + ' and everything placed in it?')) return '';
+  stash(HOUSE.rooms[HOUSE.cur]); try { localStorage.removeItem('nz_hi_' + q.key); } catch (e) {}
+  freeRoom(q); HOUSE.rooms.splice(i, 1); HOUSE.cur = -1; HOUSE.active = 0; load(0); setOff();
+  HOUSE.rooms.forEach(function (r) { if (r.S) r.S.la = null; });
+  rebuildWalls(); buildRoomLabels(); activate(0, true); setView(curViewName());
+  return 'Deleted ' + q.name + '.';
+}
+function resetLayout() {
+  if (HOUSE.layout === '1') return '';
+  if (!window.confirm('Put this layout back to the default rooms and sizes? Rooms you added are removed. Items in the default rooms are kept.')) return '';
+  try { var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'), tk = {}; LAYOUTS[HOUSE.layout].rooms.forEach(function (t) { tk[t[0]] = 1; }); HOUSE.rooms.forEach(function (r) { if (!tk[r.key]) localStorage.removeItem('nz_hi_' + r.key); }); if (o && o.by) { delete o.by[HOUSE.layout]; localStorage.setItem('nz_house_v1', JSON.stringify(o)); } } catch (e) {}
+  var n = HOUSE.layout; setLayout(n); return 'Layout reset.';
+}
+function syncFinish() {
+  var house = HOUSE.layout !== '1'; $('houseSec').hidden = !house; $('finSec').hidden = !house; if (!house) return;
+  var q = HOUSE.rooms[HOUSE.active]; $('fl-type').value = q.floor || FLOORDEF[q.type] || 'wood'; $('fl-rate').value = q.frate || ''; $('pt-rate').value = q.prate || '';
+  var f = withRoom(HOUSE.active, function () { return finishOf(q); }), t = [];
+  t.push('Floor: ' + Math.round(q.w * q.d * 10) / 10 + ' sq ft' + (f.floor ? ' × ' + money(f.floor.rate, 'INR') + ' = ' + money(f.floor.cost, 'INR') : ' (type a rate to add the cost)'));
+  t.push('Wall paint: ' + (f.paint ? Math.round(f.paint.area) + ' sq ft × ' + money(f.paint.rate, 'INR') + ' = ' + money(f.paint.cost, 'INR') + ' (doorways, windows and wallpaper taken out)' : 'type a rate to add the cost'));
+  $('fin-sum').textContent = t.join('. ');
+  $('ar-del').disabled = HOUSE.rooms.length < 2;
+}
+function wireHouse() {
+  function say(m) { if (m) $('ar-msg').textContent = m; }
+  $('ar-add').addEventListener('click', function () { say(addRoom($('ar-type').value, $('ar-side').value)); });
+  $('ar-del').addEventListener('click', function () { say(deleteRoom()); });
+  $('ar-reset').addEventListener('click', function () { say(resetLayout()); });
+  $('fl-type').addEventListener('change', function () { var q = HOUSE.rooms[HOUSE.active]; q.floor = this.value; buildRoom(); saveHouse(); syncFinish(); updateTags(); });
+  function rate(id, f) { $(id).addEventListener('change', function () { var q = HOUSE.rooms[HOUSE.active], v = parseFloat(this.value); q[f] = v > 0 && v <= 100000 ? v : null; if (this.value !== '' && !q[f]) { this.value = ''; toast('Type a rate above 0 (up to 100000).'); } saveHouse(); syncFinish(); updateTags(); }); }
+  rate('fl-rate', 'frate'); rate('pt-rate', 'prate');
+}
 function setLayout(n) {
   if (n !== '1' && !LAYOUTS[n]) return;
   var old = HOUSE.rooms; if (HOUSE.rooms[HOUSE.cur]) stash(HOUSE.rooms[HOUSE.cur]);
-  var saved = n === '1' ? {} : savedFor(n), num = function (v, lo, hi, d) { v = parseFloat(v); return v >= lo && v <= hi ? v : d; }, recs;
+  var recs;
   if (n === '1') recs = [{ key: 'room', name: 'Room', type: 'living', x: -5, z: -5, w: 10, d: 10, h: 20, col: '#efe6d6', S: null }];
-  else {
-    recs = LAYOUTS[n].rooms.map(function (t) { return { key: t[0], name: t[1], type: t[2], x: t[3], z: t[4], w: t[5], d: t[6], h: 10, col: TCOL[t[2]] || '#efe6d6', S: null }; });
-    var ok = recs.every(function (r) { return saved[r.key] && saved[r.key].w >= 3.5; });
-    if (ok) recs.forEach(function (r) { var s = saved[r.key]; r.x = num(s.x, -200, 400, r.x); r.z = num(s.z, -200, 400, r.z); r.w = num(s.w, 3.5, 60, r.w); r.d = num(s.d, 3.5, 60, r.d); r.h = num(s.h, 8, 40, r.h); if (typeof s.name === 'string' && s.name.trim()) r.name = s.name.slice(0, 30); if (/^#[0-9a-f]{6}$/i.test(s.col)) r.col = s.col; });
-  }
+  else recs = savedList(n) || LAYOUTS[n].rooms.map(function (t) { return { key: t[0], name: t[1], type: t[2], x: t[3], z: t[4], w: t[5], d: t[6], h: 10, col: TCOL[t[2]] || '#efe6d6', floor: null, frate: null, prate: null, links: [], S: null }; });
   old.forEach(freeRoom);
   HOUSE.layout = n; HOUSE.rooms = recs; HOUSE.cur = -1; HOUSE.brk = false;
   var ai = 0; recs.forEach(function (r, i) { if (r.key === 'hall') ai = i; }); HOUSE.active = ai;
@@ -1614,11 +1708,12 @@ buildRoom(); buildCards(); ORDER.forEach(rebuildItem); faceTV(); buildBlobs(); l
 loadCustom(); if (ORDER.some(function (k) { return ITEMS[k].custom; })) { buildCards(); syncCards(); }
 cam = (function () { var v = VIEWS.corner(); return { yaw: v.yaw, pitch: v.pitch, dist: v.dist, t: v.t.slice(), fov: v.fov }; })();
 setView('corner'); goal = null; setEve(false);
+wireHouse();
 $('layout').addEventListener('change', function () { setLayout(this.value); });
 $('rn').addEventListener('change', function () { var q = HOUSE.rooms[HOUSE.active], v = this.value.trim().slice(0, 30); if (!v) { this.value = q.name; return; } q.name = v; syncSizeUI(); markRooms(); updateTags(); saveHouse(); });
 syncSizeUI(); (function () { var sl = savedLayout(); if (sl !== '1') setLayout(sl); })();
 function setEve(v) { evening = v; document.querySelectorAll('[data-light]').forEach(function (x) { x.setAttribute('aria-pressed', String((x.dataset.light === 'eve') === v)); }); }
-window.__room = { cam: cam, get ITEMS() { return ITEMS; }, HOUSE: HOUSE, setLayout: setLayout, selectRoom: selectRoom, focusRoom: focusRoom, withRoom: withRoom, openingsFor: openingsFor, get W() { return W; }, get D() { return D; }, get H() { return H; }, setView: function (n) { setView(n); goal && Object.keys(goal).forEach(function (k) { if (k === 't') cam.t = goal.t.slice(); else cam[k] = goal[k]; }); goal = null; }, setEve: setEve, set: function (p) { Object.keys(p).forEach(function (k) { cam[k] = p[k]; }); goal = null; }, tidy: tidy, spin: function (v) { spinOn = v; } };
+window.__room = { cam: cam, get ITEMS() { return ITEMS; }, addRoom: addRoom, deleteRoom: deleteRoom, HOUSE: HOUSE, setLayout: setLayout, selectRoom: selectRoom, focusRoom: focusRoom, withRoom: withRoom, openingsFor: openingsFor, get W() { return W; }, get D() { return D; }, get H() { return H; }, setView: function (n) { setView(n); goal && Object.keys(goal).forEach(function (k) { if (k === 't') cam.t = goal.t.slice(); else cam[k] = goal[k]; }); goal = null; }, setEve: setEve, set: function (p) { Object.keys(p).forEach(function (k) { cam[k] = p[k]; }); goal = null; }, tidy: tidy, spin: function (v) { spinOn = v; } };
 requestAnimationFrame(render);
 })();
 
