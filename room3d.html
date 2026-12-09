@@ -66,7 +66,7 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
 #rooms{position:absolute;inset:0;pointer-events:none;overflow:hidden}#rooms[hidden]{display:none}
 .rlab{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;font:600 11px/1.2 var(--f-body);color:var(--fg);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:7px;padding:2px 7px;text-align:center;white-space:nowrap}
 .rlab[hidden]{display:none}.rlab span{display:block;font-weight:500;color:var(--mute)}.rlab.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.rlab.on span{color:inherit}
-#rn-wrap{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);margin-bottom:8px}#rn-wrap[hidden]{display:none}
+#rn-wrap{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);margin-bottom:8px}#rn-wrap[hidden],.size label[hidden]{display:none}
 #tagbox .rl{display:block;font-size:12px;color:var(--mute)}
 </style>
 <script>if(/[?&]embed=1/.test(location.search))document.documentElement.className+=" embed"</script>
@@ -110,7 +110,10 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
    <p class="msg" id="ar-msg" role="status">The new room is attached to the room you have selected, with a doorway between them.</p>
    <button type="button" id="ar-reset" style="margin-top:6px">Reset this layout to the default</button></section>
   <section id="finSec" hidden><h2>Floor and walls (selected room)</h2>
-   <div class="size" style="grid-template-columns:1fr 1fr"><label for="fl-type">Flooring<select id="fl-type"><option value="wood">Wooden flooring</option><option value="marble">Marble (white)</option><option value="white">Tiles: white</option><option value="grey">Tiles: grey</option><option value="beige">Tiles: beige</option><option value="dark">Tiles: dark</option><option value="antiskid">Anti-skid tiles</option></select></label><label for="fl-rate">Floor rate (₹ per sq ft)<input type="number" id="fl-rate" min="0" max="100000" step="any" inputmode="decimal" placeholder="optional"></label></div>
+   <div class="size" style="grid-template-columns:1fr 1fr"><label for="fl-cat">Flooring group<select id="fl-cat"></select></label><label for="fl-type">Material<select id="fl-type"></select></label></div>
+   <div class="size" style="grid-template-columns:1fr 1fr;margin-top:8px"><label for="fl-size" id="fl-size-w">Tile size<select id="fl-size"></select></label><label for="fl-rate">Floor rate (₹ per sq ft)<input type="number" id="fl-rate" min="0" max="100000" step="any" inputmode="decimal" placeholder="optional"></label></div>
+   <button type="button" id="fl-all" style="margin-top:8px;width:100%">Apply this flooring to the entire floor</button>
+   <p class="note" id="fl-note"></p>
    <label for="pt-rate" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);margin-top:8px">Wall paint rate (₹ per sq ft of wall)<input type="number" id="pt-rate" min="0" max="100000" step="any" inputmode="decimal" placeholder="optional"></label>
    <p class="note" id="fin-sum" role="status" style="margin-top:8px"></p>
    <p class="note">Pick the wall colour in "Wall colour" below. For wallpaper use "+ Wallpaper" at the top: it goes on this room only and its rolls are added to this room's cost.</p></section>
@@ -1380,8 +1383,91 @@ openTools(false);
 var OX = 0, OZ = 0;
 var HOUSE = { layout: '1', rooms: [{ key: 'room', name: 'Room', type: 'living', x: -5, z: -5, w: 10, d: 10, h: 20, col: '#efe6d6', S: null }], active: 0, cur: 0, brk: false };
 var CUT = 3.6, RAIL = 3.2, DOORW = 3.5, DOORH = 7, WSIDES = ['front', 'back', 'left', 'right'], OPP = { front: 'back', back: 'front', left: 'right', right: 'left' };
-var FLOOROPTS = { wood: { tex: 'wood' }, marble: { c: '#e7e3da' }, white: { c: '#efede8' }, grey: { c: '#bdbab4' }, beige: { c: '#e2d6bb' }, dark: { c: '#7d7a76' }, antiskid: { c: '#b4ad9f' } };
-var FLOORDEF = { living: 'wood', bedroom: 'wood', study: 'wood', pooja: 'beige', kitchen: 'beige', bath: 'grey', balcony: 'antiskid', utility: 'grey', store: 'grey', parking: 'dark' };
+/* ---------- floor materials: made-up pictures drawn on the fly (no photos), with typical Indian rates ---------- */
+var MCATS = { marble: 'Marble', tiles: 'Tiles', cement: 'Cement / concrete', wood: 'Wood / laminate', stone: 'Granite / Kota stone' };
+var MATS = {
+  makrana: { cat: 'marble', label: 'White Makrana / Carrara marble', rate: 180, kind: 'marble', base: '#ece9e3', vein: 'rgba(120,120,128,0.5)', gold: 0 },
+  botticino: { cat: 'marble', label: 'Italian Beige / Botticino marble', rate: 320, kind: 'marble', base: '#d8c6a4', vein: 'rgba(130,100,60,0.45)', gold: 0 },
+  marquina: { cat: 'marble', label: 'Black Marquina marble', rate: 350, kind: 'marble', base: '#202023', vein: 'rgba(240,240,240,0.65)', gold: 0 },
+  udaipur: { cat: 'marble', label: 'Green Udaipur marble', rate: 130, kind: 'marble', base: '#2f5f48', vein: 'rgba(215,235,220,0.45)', gold: 0 },
+  vit: { cat: 'tiles', label: 'Vitrified glossy tiles', rate: 65, kind: 'tile', base: '#eceae4', grout: '#aaa69c', jit: 0.035, gloss: 1, sizes: [[2, 2, 4], [4, 2, 4]] },
+  matte: { cat: 'tiles', label: 'Matte ceramic / anti-skid tiles', rate: 45, kind: 'tile', base: '#b4ad9f', grout: '#7f796e', jit: 0.06, rough: 1, sizes: [[1, 1, 2], [2, 2, 4]] },
+  plank: { cat: 'tiles', label: 'Porcelain wooden-plank tiles', rate: 95, kind: 'plank', base: '#b48a5c', grout: '#3b2a1a', sizes: [[3, 0.5, 3], [4, 0.667, 4]] },
+  moroc: { cat: 'tiles', label: 'Moroccan / patterned designer tiles', rate: 120, kind: 'moroc', sizes: [[1, 1, 2], [2, 2, 4]] },
+  ips: { cat: 'cement', label: 'Smooth IPS / polished grey cement', rate: 40, kind: 'cement', base: '#a2a29e', joint: 1 },
+  micro: { cat: 'cement', label: 'Micro-cement (industrial matte concrete)', rate: 150, kind: 'cement', base: '#8d8c88', mott: 1 },
+  oxide: { cat: 'cement', label: 'Traditional red oxide (Lal) cement', rate: 35, kind: 'cement', base: '#8f4034', mott: 1 },
+  oak: { cat: 'wood', label: 'Classic oak planks', rate: 250, kind: 'oak' },
+  teak: { cat: 'wood', label: 'Teak hardwood planks', rate: 350, kind: 'plank', base: '#98693b', grout: '#2e1d10', sizes: [[4, 0.5, 4]] },
+  herring: { cat: 'wood', label: 'Herringbone parquet', rate: 300, kind: 'herring', base: '#b08a5a' },
+  granite: { cat: 'stone', label: 'Polished black granite', rate: 150, kind: 'granite', base: '#1e1e20', fleck: '#d8d8d8' },
+  lakha: { cat: 'stone', label: 'Lakha red granite', rate: 180, kind: 'granite', base: '#7e3027', fleck: '#e6bca2' },
+  kota: { cat: 'stone', label: 'Kota stone (matte)', rate: 70, kind: 'kota' }
+};
+var LEGACY = { wood: 'oak', marble: 'makrana', white: 'vit', grey: 'matte', beige: 'vit', dark: 'granite', antiskid: 'matte' };
+var FLOORDEF = { living: 'oak', bedroom: 'oak', study: 'oak', pooja: 'vit', kitchen: 'vit', bath: 'matte', balcony: 'matte', utility: 'kota', store: 'ips', parking: 'kota' };
+function matId(v, type) { return MATS[v] ? v : (LEGACY[v] || FLOORDEF[type] || 'oak'); }
+function sizeLabel(z) { function f(v) { return v < 1 ? Math.round(v * 12) + ' in' : (Math.round(v * 100) / 100) + ' ft'; } return f(z[0]) + ' × ' + f(z[1]); }
+function floorOf(q) { var id = matId(q.floor, q.type), m = MATS[id], sz = m.sizes ? Math.max(0, Math.min(m.sizes.length - 1, q.fsz | 0)) : 0, z = m.sizes ? m.sizes[sz] : null; return { id: id, m: m, sz: sz, z: z, span: z ? z[2] : (m.kind === 'oak' ? 5 : 4), key: 'm_' + id + '_' + sz }; }
+function jc(hex, k) { var c = HX(hex); function h(v) { v = Math.max(0, Math.min(1, v * k)); return Math.round(v * 255); } return 'rgb(' + h(c[0]) + ',' + h(c[1]) + ',' + h(c[2]) + ')'; }
+function floorTex(fl) {
+  if (TEX[fl.key]) return TEX[fl.key];
+  var m = fl.m, c = cv2(512, 512), g = c.getContext('2d'), N = 512, i, j, k = m.kind;
+  function speck(n, col, mx) { for (var t = 0; t < n; t++) { g.fillStyle = col; var s = 1 + rnd() * (mx || 2); g.fillRect(rnd() * N, rnd() * N, s, s); } }
+  function blots(n, base, a, sz) { for (var t = 0; t < n; t++) { var kk = 0.85 + rnd() * 0.3; g.fillStyle = jc(base, kk); g.globalAlpha = a; g.fillRect(rnd() * N, rnd() * N, sz * (0.4 + rnd()), sz * (0.4 + rnd())); } g.globalAlpha = 1; }
+  if (k === 'tile') {
+    var z = fl.z, nx = Math.round(z[2] / z[0]), ny = Math.round(z[2] / z[1]), tw = N / nx, th = N / ny, gw = Math.max(2, N / z[2] * 0.03);
+    g.fillStyle = m.grout; g.fillRect(0, 0, N, N);
+    for (i = 0; i < nx; i++) for (j = 0; j < ny; j++) {
+      g.fillStyle = jc(m.base, 1 + (rnd() - 0.5) * 2 * m.jit); g.fillRect(i * tw + gw / 2, j * th + gw / 2, tw - gw, th - gw);
+      if (m.gloss) { var gr = g.createLinearGradient(i * tw, j * th, i * tw + tw, j * th + th); gr.addColorStop(0, 'rgba(255,255,255,0.22)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.05)'); g.fillStyle = gr; g.fillRect(i * tw + gw / 2, j * th + gw / 2, tw - gw, th - gw); }
+    }
+    if (m.rough) { speck(2200, 'rgba(60,55,45,0.35)', 2); speck(1500, 'rgba(255,255,255,0.18)', 2); }
+  } else if (k === 'plank') {
+    var z2 = fl.z, rows = Math.round(z2[2] / z2[1]), cols = Math.max(1, Math.round(z2[2] / z2[0])), ph = N / rows, pw = N / cols, gw2 = 2;
+    g.fillStyle = m.grout; g.fillRect(0, 0, N, N);
+    for (j = 0; j < rows; j++) {
+      var off = ((j * 0.37) % 1) * pw;
+      for (i = -1; i <= cols; i++) {
+        var x0 = off + i * pw, kk = 1 + (rnd() - 0.5) * 0.22; g.fillStyle = jc(m.base, kk); g.fillRect(x0 + gw2, j * ph + gw2, pw - gw2 * 2, ph - gw2 * 2);
+        for (var t = 0; t < 7; t++) { g.strokeStyle = 'rgba(40,25,10,' + (0.06 + rnd() * 0.12) + ')'; g.beginPath(); var yy = j * ph + 3 + rnd() * (ph - 6); g.moveTo(x0 + 2, yy); g.lineTo(x0 + pw - 2, yy + (rnd() - 0.5) * 3); g.stroke(); }
+      }
+    }
+  } else if (k === 'moroc') {
+    var z3 = fl.z, n3 = Math.round(z3[2] / z3[0]), s3 = N / n3;
+    for (i = 0; i < n3; i++) for (j = 0; j < n3; j++) {
+      var x = i * s3, y = j * s3, cx = x + s3 / 2, cy = y + s3 / 2, r = s3 * 0.42, alt = (i + j) % 2;
+      g.fillStyle = alt ? '#efe6d0' : '#f4eee0'; g.fillRect(x, y, s3, s3);
+      g.fillStyle = alt ? '#c8663a' : '#1f4e79'; g.beginPath(); for (k = 0; k < 16; k++) { var a = k * Math.PI / 8, rr = k % 2 ? r * 0.62 : r; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); g.fill();
+      g.fillStyle = '#f4eee0'; g.beginPath(); g.arc(cx, cy, r * 0.32, 0, 6.2832); g.fill(); g.fillStyle = alt ? '#1f4e79' : '#c8663a'; g.beginPath(); g.arc(cx, cy, r * 0.16, 0, 6.2832); g.fill();
+      g.fillStyle = alt ? '#1f4e79' : '#c8663a'; [[x, y], [x + s3, y], [x, y + s3], [x + s3, y + s3]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], s3 * 0.1, 0, 6.2832); g.fill(); });
+      g.strokeStyle = 'rgba(80,70,55,0.5)'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, s3 - 2, s3 - 2);
+    }
+  } else if (k === 'marble') {
+    g.fillStyle = m.base; g.fillRect(0, 0, N, N); blots(260, m.base, 0.16, 90);
+    for (j = 0; j < 9; j++) { var vx = rnd() * N, vy = rnd() * N, va = -0.8 + rnd() * 0.5; g.strokeStyle = m.vein; g.lineWidth = 0.8 + rnd() * 1.8; g.beginPath(); g.moveTo(vx, vy); for (i = 0; i < 14; i++) { vx += Math.cos(va) * 40; vy += Math.sin(va) * 40; va += (rnd() - 0.5) * 0.9; g.lineTo(vx, vy); } g.stroke(); }
+    g.strokeStyle = 'rgba(70,70,70,0.35)'; g.lineWidth = 2; g.strokeRect(1, 1, N - 2, N - 2); g.beginPath(); g.moveTo(N / 2, 0); g.lineTo(N / 2, N); g.moveTo(0, N / 2); g.lineTo(N, N / 2); g.stroke();
+    var gl2 = g.createLinearGradient(0, 0, N, N); gl2.addColorStop(0, 'rgba(255,255,255,0.14)'); gl2.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl2; g.fillRect(0, 0, N, N);
+  } else if (k === 'cement') {
+    g.fillStyle = m.base; g.fillRect(0, 0, N, N); speck(5000, 'rgba(255,255,255,0.10)', 2); speck(5000, 'rgba(0,0,0,0.10)', 2); if (m.mott) blots(140, m.base, 0.18, 120);
+    if (m.joint) { g.strokeStyle = 'rgba(60,60,58,0.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(N / 2, 0); g.lineTo(N / 2, N); g.moveTo(0, N / 2); g.lineTo(N, N / 2); g.stroke(); }
+  } else if (k === 'granite') {
+    g.fillStyle = m.base; g.fillRect(0, 0, N, N); speck(6000, m.fleck, 2); speck(2500, 'rgba(255,255,255,0.45)', 1.5); speck(3000, 'rgba(0,0,0,0.35)', 2); blots(60, m.base, 0.2, 90);
+    g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 2; g.strokeRect(1, 1, N - 2, N - 2);
+  } else if (k === 'kota') {
+    g.fillStyle = '#6d7a72'; g.fillRect(0, 0, N, N);
+    for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) { g.fillStyle = jc('#6d7a72', 0.92 + rnd() * 0.18); g.fillRect(i * 256 + 2, j * 256 + 2, 252, 252); }
+    blots(120, '#6d7a72', 0.16, 100); speck(4000, 'rgba(255,255,255,0.10)', 2); speck(3000, 'rgba(0,0,0,0.12)', 2); g.strokeStyle = 'rgba(30,40,35,0.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(256, 0); g.lineTo(256, N); g.moveTo(0, 256); g.lineTo(N, 256); g.stroke();
+  } else if (k === 'herring') {
+    g.fillStyle = '#3a2a1a'; g.fillRect(0, 0, N, N); var sw = N / 4, pl = 128, pt = 32;
+    for (i = 0; i < 4; i++) {
+      g.save(); g.beginPath(); g.rect(i * sw, 0, sw, N); g.clip(); var ang = (i % 2 ? 1 : -1) * Math.PI / 4;
+      for (j = -4; j < 10; j++) for (var q2 = -3; q2 < 4; q2++) { g.save(); g.translate(i * sw + sw / 2 + q2 * 2, j * (pt * 1.42) * 1); g.rotate(ang); g.fillStyle = jc(m.base, 0.85 + rnd() * 0.3); g.fillRect(-pl / 2, -pt / 2 + 1, pl - 2, pt - 2); g.restore(); }
+      g.restore();
+    }
+  } else { /* any other kind: plain tone */ g.fillStyle = '#c8c3b8'; g.fillRect(0, 0, N, N); }
+  return (TEX[fl.key] = texFrom(c, true));
+}
 var RSIZE = { bedroom: [11, 11, 'Bedroom'], kitchen: [8, 8, 'Kitchen'], living: [14, 12, 'Living Room'], bath: [6, 7, 'Bathroom'], balcony: [10, 5, 'Balcony'], pooja: [5, 5, 'Pooja Room'], store: [6, 6, 'Store'], parking: [10, 18, 'Parking'] };
 var FLOORS = { living: 'wood', bedroom: 'wood', study: 'wood', pooja: '#e6dcc4', kitchen: '#d9d1c1', bath: '#c3d0d8', balcony: '#b9b2a4', utility: '#c9c4b8', store: '#c9c4b8', parking: '#9c9a96' };
 var TCOL = { living: '#efe6d6', bedroom: '#e8e4dc', kitchen: '#efe6d6', bath: '#d3dbe6', balcony: '#e8e4dc', utility: '#cfc8bb', pooja: '#efe6d6', study: '#e8e4dc', store: '#cfc8bb', parking: '#cfc8bb' };
@@ -1477,8 +1563,8 @@ function houseWall(b, wn, wh, col, ops) {
 }
 function buildHouseRoom() {
   var q = HOUSE.rooms[HOUSE.cur], act = HOUSE.cur === HOUSE.active, b = new Builder(), w = W / 2, d = D / 2, c = wallCol, ops = openingsFor(q), bal = q.type === 'balcony';
-  var wh = bal ? Math.min(RAIL, H) : (act ? H : Math.min(CUT, H)), FO = FLOOROPTS[q.floor] || FLOOROPTS[FLOORDEF[q.type] || 'wood'], P4 = [[-w, 0, d], [w, 0, d], [w, 0, -d], [-w, 0, -d]];
-  if (FO.tex) { b.use(FO.tex); b.rect(P4, [0, 1, 0], { c: [1, 1, 1] }, [[0, 0], [W / 5, 0], [W / 5, D / 5], [0, D / 5]]); b.use('solid'); } else { b.use('solid'); b.rect(P4, [0, 1, 0], { c: HX(FO.c) }); }
+  var wh = bal ? Math.min(RAIL, H) : (act ? H : Math.min(CUT, H)), FL2 = floorOf(q), P4 = [[-w, 0, d], [w, 0, d], [w, 0, -d], [-w, 0, -d]];
+  if (FL2.m.kind === 'oak') { b.use('wood'); b.rect(P4, [0, 1, 0], { c: [1, 1, 1] }, [[0, 0], [W / 5, 0], [W / 5, D / 5], [0, D / 5]]); b.use('solid'); } else { floorTex(FL2); b.use(FL2.key); var sp2 = FL2.span; b.rect(P4, [0, 1, 0], { c: [1, 1, 1] }, [[0, 0], [W / sp2, 0], [W / sp2, D / sp2], [0, D / sp2]]); b.use('solid'); }
   WSIDES.forEach(function (wn) { houseWall(b, wn, wh, c, ops[wn]); });
   if (act && !bal) b.rect([[-w, H, -d], [w, H, -d], [w, H, d], [-w, H, d]], [0, -1, 0], { c: shade(c, 1.03) });
   b.box(W, 0.5, D, { p: [0, -0.26, 0], c: HX('#7d776d') });
@@ -1531,7 +1617,7 @@ function saveHouse() {
   try {
     var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'); if (!o || typeof o !== 'object') o = {};
     o.layout = HOUSE.layout; o.by = o.by && typeof o.by === 'object' ? o.by : {};
-    if (HOUSE.layout !== '1') o.by[HOUSE.layout] = HOUSE.rooms.map(function (r) { return { key: r.key, type: r.type, name: r.name, x: r.x, z: r.z, w: r.w, d: r.d, h: r.h, col: r.col, floor: r.floor || null, frate: r.frate || null, prate: r.prate || null, links: r.links || [] }; });
+    if (HOUSE.layout !== '1') o.by[HOUSE.layout] = HOUSE.rooms.map(function (r) { return { key: r.key, type: r.type, name: r.name, x: r.x, z: r.z, w: r.w, d: r.d, h: r.h, col: r.col, floor: r.floor || null, fsz: r.fsz || 0, frate: r.frate || null, prate: r.prate || null, links: r.links || [] }; });
     localStorage.setItem('nz_house_v1', JSON.stringify(o));
   } catch (e) {}
 }
@@ -1546,7 +1632,7 @@ function savedList(n) {
       var type = typeof r.type === 'string' && FLOORDEF[r.type] ? r.type : tpl[r.key]; if (!type) return null;
       var x = num(r.x, -300, 500), z = num(r.z, -300, 500), w = num(r.w, 3.5, 60), d = num(r.d, 3.5, 60), h = num(r.h, 8, 40); if (x == null || z == null || w == null || d == null || h == null) return null;
       var links = Array.isArray(r.links) ? r.links.filter(function (p) { return Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0].length < 30 && p[1].length < 30; }).slice(0, 6) : [];
-      out.push({ key: r.key, name: typeof r.name === 'string' && r.name.trim() ? r.name.slice(0, 30) : r.key, type: type, x: x, z: z, w: w, d: d, h: h, col: /^#[0-9a-f]{6}$/i.test(r.col) ? r.col : (TCOL[type] || '#efe6d6'), floor: FLOOROPTS[r.floor] ? r.floor : null, frate: num(r.frate, 0.01, 100000), prate: num(r.prate, 0.01, 100000), links: links, S: null });
+      out.push({ key: r.key, name: typeof r.name === 'string' && r.name.trim() ? r.name.slice(0, 30) : r.key, type: type, x: x, z: z, w: w, d: d, h: h, col: /^#[0-9a-f]{6}$/i.test(r.col) ? r.col : (TCOL[type] || '#efe6d6'), floor: (MATS[r.floor] || LEGACY[r.floor]) ? matId(r.floor, type) : null, fsz: r.fsz === 1 ? 1 : 0, frate: num(r.frate, 0.01, 100000), prate: num(r.prate, 0.01, 100000), links: links, S: null });
     }
     for (var i2 = 0; i2 < out.length; i2++) for (var j = i2 + 1; j < out.length; j++) { var p1 = out[i2], p2 = out[j]; if (Math.min(p1.x + p1.w, p2.x + p2.w) - Math.max(p1.x, p2.x) > 0.05 && Math.min(p1.z + p1.d, p2.z + p2.d) - Math.max(p1.z, p2.z) > 0.05) return null; }
     return out;
@@ -1648,7 +1734,7 @@ function addRoom(type, side) {
   for (var ai = 0; ai < anchors.length && !pick; ai++) { var got = tryAnchor(anchors[ai]); if (got) { pick = got; q = anchors[ai]; } }
   if (!pick) return 'There is no free space on that side of the plan. Try another side, or make a room smaller first.';
   var key = 'x' + Date.now().toString(36).slice(-6) + (HOUSE.rooms.length % 36).toString(36);
-  var rec = { key: key, name: R[2] + (n ? ' ' + (n + 1) : ''), type: type, x: pick[0], z: pick[1], w: w, d: d, h: q.h, col: TCOL[type] || '#efe6d6', floor: null, frate: null, prate: null, links: [[key, q.key]], S: null };
+  var rec = { key: key, name: R[2] + (n ? ' ' + (n + 1) : ''), type: type, x: pick[0], z: pick[1], w: w, d: d, h: q.h, col: TCOL[type] || '#efe6d6', floor: null, fsz: 0, frate: null, prate: null, links: [[key, q.key]], S: null };
   HOUSE.rooms.push(rec); var idx = HOUSE.rooms.length - 1; rec.S = freshState(rec);
   withRoom(idx, function () { buildRoom(); buildRoomItems(); });
   rebuildWalls(); buildRoomLabels(); activate(idx); var v = curViewName(); if (v !== 'inside') setView(v); else setView('inside');
@@ -1670,9 +1756,18 @@ function resetLayout() {
   try { var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'), tk = {}; LAYOUTS[HOUSE.layout].rooms.forEach(function (t) { tk[t[0]] = 1; }); HOUSE.rooms.forEach(function (r) { if (!tk[r.key]) localStorage.removeItem('nz_hi_' + r.key); }); if (o && o.by) { delete o.by[HOUSE.layout]; localStorage.setItem('nz_house_v1', JSON.stringify(o)); } } catch (e) {}
   var n = HOUSE.layout; setLayout(n); return 'Layout reset.';
 }
+function setFloor(q, id, sz) { q.floor = id; q.fsz = sz || 0; q.frate = MATS[id].rate; buildRoom(); lightDirty = true; saveHouse(); syncFinish(); updateTags(); }
+function fillFloorUI(q) {
+  var fl = floorOf(q), cs = $('fl-cat'), ts = $('fl-type'), ss = $('fl-size');
+  if (!cs.options.length) Object.keys(MCATS).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = MCATS[k]; cs.appendChild(o); });
+  cs.value = fl.m.cat; ts.textContent = ''; Object.keys(MATS).filter(function (k) { return MATS[k].cat === fl.m.cat; }).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = MATS[k].label; ts.appendChild(o); }); ts.value = fl.id;
+  ss.textContent = ''; $('fl-size-w').hidden = !fl.m.sizes; if (fl.m.sizes) { fl.m.sizes.forEach(function (z, i) { var o = document.createElement('option'); o.value = i; o.textContent = sizeLabel(z); ss.appendChild(o); }); ss.value = fl.sz; }
+  $('fl-rate').value = q.frate || ''; $('fl-rate').placeholder = 'typical ' + fl.m.rate;
+  $('fl-note').textContent = 'The rate fills in with a typical Indian market price for ' + fl.m.label.toLowerCase() + '. Change it to your own supplier quote. Cost = room area × rate.';
+}
 function syncFinish() {
   var house = HOUSE.layout !== '1'; $('houseSec').hidden = !house; $('finSec').hidden = !house; if (!house) return;
-  var q = HOUSE.rooms[HOUSE.active]; $('fl-type').value = q.floor || FLOORDEF[q.type] || 'wood'; $('fl-rate').value = q.frate || ''; $('pt-rate').value = q.prate || '';
+  var q = HOUSE.rooms[HOUSE.active]; fillFloorUI(q); $('pt-rate').value = q.prate || '';
   var f = withRoom(HOUSE.active, function () { return finishOf(q); }), t = [];
   t.push('Floor: ' + Math.round(q.w * q.d * 10) / 10 + ' sq ft' + (f.floor ? ' × ' + money(f.floor.rate, 'INR') + ' = ' + money(f.floor.cost, 'INR') : ' (type a rate to add the cost)'));
   t.push('Wall paint: ' + (f.paint ? Math.round(f.paint.area) + ' sq ft × ' + money(f.paint.rate, 'INR') + ' = ' + money(f.paint.cost, 'INR') + ' (doorways, windows and wallpaper taken out)' : 'type a rate to add the cost'));
@@ -1684,7 +1779,10 @@ function wireHouse() {
   $('ar-add').addEventListener('click', function () { say(addRoom($('ar-type').value, $('ar-side').value)); });
   $('ar-del').addEventListener('click', function () { say(deleteRoom()); });
   $('ar-reset').addEventListener('click', function () { say(resetLayout()); });
-  $('fl-type').addEventListener('change', function () { var q = HOUSE.rooms[HOUSE.active]; q.floor = this.value; buildRoom(); saveHouse(); syncFinish(); updateTags(); });
+  $('fl-cat').addEventListener('change', function () { var q = HOUSE.rooms[HOUSE.active], ids = Object.keys(MATS).filter(function (k) { return MATS[k].cat === $('fl-cat').value; }); setFloor(q, ids[0], 0); });
+  $('fl-type').addEventListener('change', function () { setFloor(HOUSE.rooms[HOUSE.active], this.value, 0); });
+  $('fl-size').addEventListener('change', function () { var q = HOUSE.rooms[HOUSE.active]; q.fsz = +this.value; buildRoom(); saveHouse(); syncFinish(); });
+  $('fl-all').addEventListener('click', function () { var q = HOUSE.rooms[HOUSE.active]; HOUSE.rooms.forEach(function (r, i) { r.floor = q.floor; r.fsz = q.fsz; r.frate = q.frate; withRoom(i, buildRoom); }); lightDirty = true; saveHouse(); syncFinish(); updateTags(); $('ar-msg').textContent = 'Applied ' + MATS[matId(q.floor, q.type)].label + ' to all ' + HOUSE.rooms.length + ' rooms on this floor.'; });
   function rate(id, f) { $(id).addEventListener('change', function () { var q = HOUSE.rooms[HOUSE.active], v = parseFloat(this.value); q[f] = v > 0 && v <= 100000 ? v : null; if (this.value !== '' && !q[f]) { this.value = ''; toast('Type a rate above 0 (up to 100000).'); } saveHouse(); syncFinish(); updateTags(); }); }
   rate('fl-rate', 'frate'); rate('pt-rate', 'prate');
 }
@@ -1713,7 +1811,7 @@ $('layout').addEventListener('change', function () { setLayout(this.value); });
 $('rn').addEventListener('change', function () { var q = HOUSE.rooms[HOUSE.active], v = this.value.trim().slice(0, 30); if (!v) { this.value = q.name; return; } q.name = v; syncSizeUI(); markRooms(); updateTags(); saveHouse(); });
 syncSizeUI(); (function () { var sl = savedLayout(); if (sl !== '1') setLayout(sl); })();
 function setEve(v) { evening = v; document.querySelectorAll('[data-light]').forEach(function (x) { x.setAttribute('aria-pressed', String((x.dataset.light === 'eve') === v)); }); }
-window.__room = { cam: cam, get ITEMS() { return ITEMS; }, addRoom: addRoom, deleteRoom: deleteRoom, HOUSE: HOUSE, setLayout: setLayout, selectRoom: selectRoom, focusRoom: focusRoom, withRoom: withRoom, openingsFor: openingsFor, get W() { return W; }, get D() { return D; }, get H() { return H; }, setView: function (n) { setView(n); goal && Object.keys(goal).forEach(function (k) { if (k === 't') cam.t = goal.t.slice(); else cam[k] = goal[k]; }); goal = null; }, setEve: setEve, set: function (p) { Object.keys(p).forEach(function (k) { cam[k] = p[k]; }); goal = null; }, tidy: tidy, spin: function (v) { spinOn = v; } };
+window.__room = { cam: cam, get ITEMS() { return ITEMS; }, addRoom: addRoom, MATS: MATS, deleteRoom: deleteRoom, HOUSE: HOUSE, setLayout: setLayout, selectRoom: selectRoom, focusRoom: focusRoom, withRoom: withRoom, openingsFor: openingsFor, get W() { return W; }, get D() { return D; }, get H() { return H; }, setView: function (n) { setView(n); goal && Object.keys(goal).forEach(function (k) { if (k === 't') cam.t = goal.t.slice(); else cam[k] = goal[k]; }); goal = null; }, setEve: setEve, set: function (p) { Object.keys(p).forEach(function (k) { cam[k] = p[k]; }); goal = null; }, tidy: tidy, spin: function (v) { spinOn = v; } };
 requestAnimationFrame(render);
 })();
 

@@ -1548,4 +1548,7 @@ window.NZ_HI={
 "Anti-skid tiles":"एंटी-स्किड टाइल",
 "Floor rate (₹ per sq ft)":"फर्श की दर (₹ प्रति वर्ग फुट)",
 "Wall paint rate (₹ per sq ft of wall)":"दीवार पेंट दर (₹ प्रति वर्ग फुट)",
+"Flooring group":"फर्श का समूह",
+"Tile size":"टाइल का आकार",
+"Apply this flooring to the entire floor":"यह फर्श पूरी मंज़िल पर लगाएँ",
 };
