@@ -1586,4 +1586,13 @@ window.NZ_HI={
 "Study":"स्टडी",
 "Utility":"यूटिलिटी",
 "Parking / garage":"पार्किंग / गैराज",
+"TV / monitor (on wall)":"टीवी / मॉनिटर (दीवार पर)",
+"Refrigerator":"रेफ्रिजरेटर",
+"Washing machine":"वॉशिंग मशीन",
+"Air conditioner (split)":"एयर कंडीशनर (स्प्लिट)",
+"Microwave / oven":"माइक्रोवेव / ओवन",
+"Ceiling fan":"सीलिंग फैन",
+"Kitchen chimney":"किचन चिमनी",
+"Gas stove / hob":"गैस स्टोव / हॉब",
+"Other (shows the photo if you add one)":"अन्य (फोटो जोड़ने पर फोटो दिखेगा)",
 };
