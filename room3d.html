@@ -65,7 +65,7 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
 .hud select{font:600 12px var(--f-body);color:var(--fg);background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-height:34px}
 #rooms{position:absolute;inset:0;pointer-events:none;overflow:hidden}#rooms[hidden]{display:none}
 .rlab{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;font:600 11px/1.2 var(--f-body);color:var(--fg);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:7px;padding:2px 7px;text-align:center;white-space:nowrap}
-.rlab[hidden]{display:none}.rlab span{display:block;font-weight:500;color:var(--mute)}.rlab.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.rlab.on span{color:inherit}
+@media (max-width:560px){.rlab{font-size:10px;padding:1px 5px}.rlab:not(.on) span{display:none}}.rlab[hidden]{display:none}.rlab span{display:block;font-weight:500;color:var(--mute)}.rlab.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.rlab.on span{color:inherit}
 #rn-wrap{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);margin-bottom:8px}#rn-wrap[hidden],.size label[hidden]{display:none}
 #tagbox .rl{display:block;font-size:12px;color:var(--mute)}
 </style>
@@ -109,7 +109,8 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
    <label for="mp-w" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);margin-top:8px">Total building width in feet (optional, makes the sizes more exact)<input type="number" id="mp-w" min="10" max="300" step="any" inputmode="decimal" placeholder="for example 40"></label>
    <button type="button" class="primary" id="mp-go" style="margin-top:8px;width:100%" disabled>Build 3D house</button>
    <div class="bar" id="mp-bar" hidden style="margin-top:8px"><i id="mp-pb"></i></div>
-   <p class="msg" id="mp-status" role="status">PNG, JPG or WEBP. If the plan looks like a mirror image, tick Flip Horizontal before building.</p></section>
+   <p class="msg" id="mp-status" role="status">PNG, JPG or WEBP. If the plan looks like a mirror image, tick Flip Horizontal before building.</p>
+   <button type="button" id="mp-retry" hidden>Try the online reader again</button></section>
   <section id="floorSec" hidden><h2>Floors</h2>
    <p class="note" id="fl-now"></p>
    <div class="size" style="grid-template-columns:1fr 1fr"><label for="nf-kind">New level is<select id="nf-kind"><option value="floor">A normal floor</option><option value="terrace">Terrace / Roof</option></select></label><label for="nf-start">Start with<select id="nf-start"><option value="dup">A copy of this floor's rooms</option><option value="blank">One empty hall</option></select></label></div>
@@ -2162,25 +2163,51 @@ function applyPlan(plan, widthFt, src) {
   clearUploadKeys(); try { var o = JSON.parse(localStorage.getItem('nz_house_v1') || '{}'); if (o && o.by) { delete o.by.U; localStorage.setItem('nz_house_v1', JSON.stringify(o)); } } catch (e) {}
   setLayout('U', made); try { if (src !== 'saved') localStorage.setItem('nz_plan_u', JSON.stringify(plan)); } catch (e) {} return made;
 }
+function splitW(total, fr, min) { var out = [], used = 0, i; for (i = 0; i < fr.length; i++) { var v = i === fr.length - 1 ? total - used : Math.max(min, Math.round(total * fr[i] * 2) / 2); out.push(v); used += v; } return out; }
+function starterPlan(widthFt, aspect) {
+  var W = widthFt > 0 ? Math.max(18, Math.min(120, widthFt)) : 40, D = Math.max(18, Math.round(Math.max(0.55, Math.min(1.1, aspect || 0.7)) * W * 2) / 2), b1 = Math.round(D * 0.55 * 2) / 2, b2 = D - b1, rooms = [], furn = [], n = 0, x;
+  function add(name, cat, x0, z0, w, d, f) { n++; var id = 'r' + n; rooms.push({ id: id, name: name, category: cat, xFt: x0, zFt: z0, widthFt: w, depthFt: d }); if (f) furn.push({ kind: f, roomId: id, xFt: x0 + w / 2, zFt: z0 + d / 2 }); }
+  var top = splitW(W, [0.45, 0.25, 0.30], 6); x = 0; add('Living Room', 'living', x, 0, top[0], b1, 'sofa'); x += top[0]; add('Kitchen', 'kitchen', x, 0, top[1], b1, top[1] >= 9 && b1 >= 9 ? 'kitchen_island' : ''); x += top[1]; add('Dining', 'dining', x, 0, top[2], b1, 'dining_table');
+  var bot = W >= 28 ? splitW(W, [0.32, 0.16, 0.32, 0.20], 5) : splitW(W, [0.45, 0.2, 0.35], 5), names = W >= 28 ? [['Bedroom', 'bedroom', 'bed'], ['Bathroom', 'bathroom', ''], ['Bedroom 2', 'bedroom', 'bed'], ['Entrance', 'lobby', '']] : [['Bedroom', 'bedroom', 'bed'], ['Bathroom', 'bathroom', ''], ['Bedroom 2', 'bedroom', 'bed']];
+  x = 0; bot.forEach(function (w, i) { add(names[i][0], names[i][1], x, b1, w, b2, names[i][2]); x += w; });
+  return { widthFt: W, depthFt: D, wallHeightFt: 10, rooms: rooms, doors: [], staircases: [], furniture: furn };
+}
+function fallbackPlan(cv, wf) {
+  var p = null; try { p = localParse(cv, wf); } catch (e) {}
+  if (p && p.rooms.length >= 3) return { plan: p, src: 'local' };
+  var asp = p && p.widthFt > 0 ? p.depthFt / p.widthFt : cv.height / cv.width;
+  return { plan: starterPlan(wf, asp), src: 'starter' };
+}
+function onlineTry(data, wf, n, why) {
+  return api('parse_floorplan', { imageData: data, widthFt: wf }).then(function (r) { return { plan: r.plan, src: 'online' }; }).catch(function (e) {
+    var c = e && e.code, transient = c === 'busy' || c === 'network' || c === 'server_error' || /^vision_(429|5\d\d)$/.test(c || '');
+    if (transient && n < 3) { mpSay('Model busy, retrying (' + (n + 1) + ' of 3)...', 25 + n * 8); return new Promise(function (res) { setTimeout(res, 2500 * n); }).then(function () { return onlineTry(data, wf, n + 1, why); }); }
+    why.t = errText(e); return null;
+  });
+}
 function buildFromMap() {
   if (!MP.img || MP.busy) { if (!MP.img) mpSay('Choose a floor plan picture first.', null, true); return; }
   MP.busy = true; $('mp-go').disabled = true; mpSay('Reading map layout & walls...', 12);
-  var cv = mpCanvas(1600), wf = parseFloat($('mp-w').value) || 0, why = '';
+  var cv = mpCanvas(1600), wf = parseFloat($('mp-w').value) || 0, why = { t: '' }; $('mp-retry').hidden = true;
   var data = ''; try { data = cv.toDataURL('image/jpeg', 0.85); } catch (e) {}
   var online = !!apiUrl() && !!authToken();
-  var first = online ? api('parse_floorplan', { imageData: data, widthFt: wf }).then(function (r) { return { plan: r.plan, src: 'online' }; }).catch(function (e) { why = errText(e); return null; }) : Promise.resolve(null);
-  if (!online) why = !apiUrl() ? 'The online map reader is not set up on this site.' : 'Log in to use the online map reader.';
+  var first = online ? onlineTry(data, wf, 1, why) : Promise.resolve(null);
+  if (!online) why.t = !apiUrl() ? 'The online map reader is not set up on this site.' : 'Log in to use the online map reader.';
   var t0 = Date.now();
   first.then(function (r) { return new Promise(function (res) { setTimeout(function () { res(r); }, Math.max(0, 500 - (Date.now() - t0))); }); }).then(function (r) {
     mpSay('Detecting rooms, doors & stairs...', 45);
-    return new Promise(function (res) { setTimeout(function () { try { res(r || { plan: localParse(cv, wf), src: 'local' }); } catch (e) { res({ err: e }); } }, 450); });
+    return new Promise(function (res) { setTimeout(function () { try { res(r || fallbackPlan(cv, wf)); } catch (e) { res({ err: e }); } }, 450); });
   }).then(function (r) {
     if (r.err) throw r.err; mpSay('Building 3D house...', 80);
     return new Promise(function (res, rej) { setTimeout(function () { try { res({ made: applyPlan(r.plan, wf, r.src), src: r.src }); } catch (e) { rej(e); } }, 400); });
   }).then(function (o) {
-    var n = o.made.recs.length;
-    mpSay('Done: ' + n + ' room' + (n === 1 ? '' : 's') + ' built' + (o.src === 'local' ? ' with the basic built-in reader (' + why + ' Room names are guesses, so rename them in the room panel.)' : ' by the online reader') + '. Tap any room to change its size, floor and items.' + (o.made.dropped ? ' (' + o.made.dropped + ' overlapping room' + (o.made.dropped > 1 ? 's were' : ' was') + ' merged.)' : ''), 100);
-    if (o.src === 'local') { toast('Built with the basic reader. For accurate rooms use the online reader (see the message in the Tools panel).'); } else openTools(false);
+    var n = o.made.recs.length, nm = n + ' room' + (n === 1 ? '' : 's');
+    var msg = o.src === 'online' ? 'Done: ' + nm + ' built by the online reader. Tap any room to change its size, floor and items.'
+      : o.src === 'starter' ? 'The map could not be read (' + why.t + '), so a starter layout of ' + nm + ' was made to your building size. Rename, resize or delete the rooms to match your plan, or press Try the online reader again.'
+      : 'Done: ' + nm + ' built with the basic reader (' + why.t + ') Room names are guesses, so rename them in the room panel. Press Try the online reader again for a better result.';
+    if (o.made.dropped) msg += ' (' + o.made.dropped + ' overlapping room' + (o.made.dropped > 1 ? 's were' : ' was') + ' merged.)';
+    mpSay(msg, 100); $('mp-retry').hidden = o.src === 'online' || !(apiUrl() && authToken());
+    if (o.src !== 'online') { toast('The online reader was not used. See the message in the Tools panel.'); } else openTools(false);
   }).catch(function (e) { mpSay(e && e.code === 'no_rooms' ? 'No rooms could be found in this picture. Try a clearer plan with solid wall lines, or set up the online reader.' : 'Could not build from this picture. ' + ((e && e.message) || ''), null, true); })
     .then(function () { MP.busy = false; $('mp-go').disabled = !MP.img; });
 }
@@ -2196,7 +2223,7 @@ function wireMap() {
   });
   $('mp-flip').addEventListener('change', function () { MP.flip = this.checked; mpPreview(); });
   $('mp-rot').addEventListener('click', function () { MP.rot = (MP.rot + 90) % 360; mpPreview(); });
-  $('mp-go').addEventListener('click', buildFromMap);
+  $('mp-go').addEventListener('click', buildFromMap); $('mp-retry').addEventListener('click', buildFromMap);
   $('mp-sample').addEventListener('click', function () { setLayout('S'); openTools(false); });
   $('st-add').addEventListener('click', function () { var m = addStairs($('st-type').value); if (m) $('ar-msg').textContent = m; });
   $('st-del').addEventListener('click', function () { var m = delStairs(); if (m) $('ar-msg').textContent = m; });
