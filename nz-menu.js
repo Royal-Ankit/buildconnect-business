@@ -47,8 +47,6 @@
 
   var menu = null;
   function loggedIn() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)) return true; } } catch (e) { } return false; }
-  function setTheme(t) { var o = document.querySelector('#nzTheme .opt[data-t="' + t + '"]'); if (o) o.click(); else { try { localStorage.setItem('nz_theme', t); } catch (e) { } location.reload(); } }
-  function curTheme() { try { return localStorage.getItem('nz_theme') || 'fresh'; } catch (e) { return 'fresh'; } }
   function chatUrl() { var w = (window.NZ && NZ.CONTACT && NZ.CONTACT.whatsapp || '').replace(/\D/g, ''); return w ? 'https://wa.me/' + w : 'contact.html'; }
   /* ---- swipe deck: pos is a decimal card index; cards are positioned from it on every frame ---- */
   var D = { pos: 0, idx: 0, W: 200, H: 300, spread: 1, raf: 0, drag: null, moved: false, lock: false, wl: false }, cards = [], dots = [];
@@ -139,16 +137,15 @@
       if (t.closest('[data-c]')) { location.href = 'contact.html'; return; }
       if (t.closest('[data-chat]')) { var u = chatUrl(); if (u.indexOf('http') === 0) window.open(u, '_blank', 'noopener'); else location.href = u; return; }
       var lg = t.closest('[data-lg]'); if (lg && window.NZ_I18N) { NZ_I18N.set(lg.getAttribute('data-lg')); return; }
-      var th = t.closest('[data-th]'); if (th) { setTheme(th.getAttribute('data-th')); close(); return; }
       if (t.closest('[data-out]')) { var b = document.getElementById('logoutBtn') || document.getElementById('logoutLink'); if (b) { b.click(); close(); } else { try { Object.keys(localStorage).forEach(function (k) { if (/^sb-/.test(k)) localStorage.removeItem(k); }); } catch (er) { } location.href = 'index.html'; } return; }
     });
     document.addEventListener('keydown', function (e) { if (!menu.classList.contains('open')) return; if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') go(D.idx - 1); else if (e.key === 'ArrowRight') go(D.idx + 1); else if (e.key === 'Home') go(0); else if (e.key === 'End') go(cards.length - 1); });
     window.addEventListener('resize', function () { if (menu) { sizes(); render(); } });
   }
   function settings() {
-    var s = document.getElementById('nzSt'), th = curTheme();
+    var s = document.getElementById('nzSt');
     if (s.classList.contains('on')) { s.classList.remove('on'); return; }
-    s.innerHTML = '<h4>Settings</h4><div class="row"><button type="button" data-th="fresh" class="' + (th === 'fresh' ? 'on' : '') + '">Fresh Light</button><button type="button" data-th="sand" class="' + (th === 'sand' ? 'on' : '') + '">Warm Sand</button></div>' +
+    s.innerHTML = '<h4>Settings</h4>' +
       '<h4>Language</h4><div class="row" data-noi18n>' + Object.keys((window.NZ_I18N && NZ_I18N.langs) || { en: 'English' }).map(function (k) { return '<button type="button" data-lg="' + k + '" class="' + (((window.NZ_I18N && NZ_I18N.lang) || 'en') === k ? 'on' : '') + '">' + NZ_I18N.langs[k] + '</button>'; }).join('') + '</div>' +
       '<div class="row">' + (loggedIn() ? '<button type="button" data-out>Logout</button>' : '<a href="login.html">Login</a><a href="signup.html">Sign up</a>') + '</div>';
     s.classList.add('on');
