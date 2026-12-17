@@ -103,9 +103,19 @@ body{overscroll-behavior:none}
 @media (min-width:900px) and (pointer:fine){#scrim{display:none!important}}
 @media (prefers-reduced-motion:reduce){.panel,.stagefull{transition:none}}
 .pad{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pad button{min-height:40px;padding:4px 10px}
-#start{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(10,25,27,.8)}
-.startbox{background:var(--card);color:var(--ink);padding:20px;border-radius:8px;max-width:380px;margin:16px}
-.startbox h2{margin:0 0 6px;font-size:1.2rem}
+#start{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(6,12,15,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.startbox{background:rgba(17,28,34,.94);color:#e7eeee;border:1px solid rgba(20,184,166,.45);box-shadow:0 18px 48px rgba(0,0,0,.45);padding:26px 24px 16px;border-radius:18px;width:min(440px,calc(100vw - 32px));margin:16px;text-align:center}
+.startbox .ico{width:48px;height:48px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(20,184,166,.14);border:1px solid rgba(20,184,166,.4);color:#5eead4}
+.startbox h2{margin:0 0 8px;font-size:1.25rem;color:#fff}
+.startbox p{margin:0 0 18px;color:#a9bec1;font-size:.95rem;line-height:1.5}
+.startbox .acts{display:flex;gap:10px}.startbox .acts button{flex:1;min-height:46px;border-radius:12px;font-weight:700;font-size:.95rem;cursor:pointer;padding:8px 12px}
+.startbox .acts .go{background:#0b7f70;color:#fff;border:1px solid #14b8a6}.startbox .acts .go:hover{background:#0d8c7c}
+.startbox .acts .no{background:transparent;color:#cfe0e2;border:1px solid rgba(255,255,255,.22)}.startbox .acts .no:hover{background:rgba(255,255,255,.07)}
+.startbox .rem{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0 0;font-size:.85rem;color:#c3d3d5;cursor:pointer;min-height:32px}.startbox .rem input{width:18px;height:18px;accent-color:#14b8a6}
+.startbox .foot{margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:.76rem;color:#8ea4a8;line-height:1.5}.startbox .foot a{display:inline;color:#9fd8d0;text-decoration:underline;margin-left:4px;padding:0;min-height:0;background:none;border:0}@media (min-width:481px){.startbox .acts button{white-space:nowrap}}
+.startbox button:focus-visible,.startbox a:focus-visible,.startbox input:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
+@media (max-width:480px){.startbox .acts{flex-direction:column}}
+body:has(#start:not([hidden])) #exBanner{display:none!important}
 .ilist{list-style:none;margin:6px 0;padding:0}
 .irow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .irow .chip{flex:1 1 150px;display:flex;gap:8px;align-items:center;text-align:left;min-width:0;padding:4px 8px}
@@ -117,7 +127,7 @@ body{overscroll-behavior:none}
 <style>html.embed #exitLink{display:none!important}#exitLink{text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center}</style><style>html.embed #nzMb,html.embed #nzTheme,html.embed .nz-top{display:none!important}</style><script>if(/[?&]embed=1/.test(location.search))document.documentElement.className+=" embed"</script>
 </head>
 <body>
-<div id="start" role="dialog" aria-modal="true" aria-labelledby="startT"><div class="startbox"><h2 id="startT">Open the design workspace</h2><p>The studio works best full screen, so your room gets the whole display. Press Esc to leave full screen at any time.</p><div class="seg"><button type="button" class="primary" id="startFull">Open full screen</button><button type="button" id="startNo">Continue in this window</button><a class="btn" id="exitLink" href="studio.html">Back to Studio</a></div></div></div>
+<div id="start" role="dialog" aria-modal="true" aria-labelledby="startT" aria-describedby="startD"><div class="startbox"><div class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div><h2 id="startT">Open the design workspace</h2><p id="startD">The studio works best full screen, so your room gets the whole display.</p><div class="acts"><button type="button" class="go" id="startFull">Open Full Screen</button><button type="button" class="no" id="startNo">Continue in Window</button></div><label class="rem"><input type="checkbox" id="startRem"> Remember my choice</label><p class="foot">Press Esc anytime to exit full screen. <a id="exitLink" href="studio.html">Back to Studio</a></p></div></div>
 <div class="ws" id="ws">
   <h1 class="sr-only">Add things to your room</h1>
   <div id="exBanner" class="banner" role="note" hidden>Example rates, not real prices. The owner must replace them before this goes live.</div>
@@ -1015,9 +1025,13 @@ window.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) &
 ['size', 'rot', 'shadow', 'light', 'turn'].forEach(function (id) { $(id).addEventListener('pointerdown', function () { pushUndo(true); }); $(id).addEventListener('keydown', function () { pushUndo(false); }); });
 window.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); undo(); } });
 window.addEventListener('beforeunload', function (e) { if (items.length) { e.preventDefault(); e.returnValue = ''; } });   /* photos are not saved, so warn before a refresh loses the work */
-$('startFull').onclick = function () { fullTried = true; try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {} $('start').hidden = true; };
-$('startNo').onclick = function () { fullTried = true; $('start').hidden = true; };
-$('startFull').focus();
+function rememberChoice(c) { if ($('startRem').checked) { try { localStorage.setItem('nz_placer_open', c); } catch (e) {} } }
+$('startFull').onclick = function () { rememberChoice('full'); fullTried = true; try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {} $('start').hidden = true; };
+$('startNo').onclick = function () { rememberChoice('window'); fullTried = true; $('start').hidden = true; };
+var savedOpen = ''; try { savedOpen = localStorage.getItem('nz_placer_open') || ''; } catch (e) {}
+if (savedOpen === 'window') { fullTried = true; $('start').hidden = true; }
+else if (savedOpen === 'full') { try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {} $('start').hidden = true; }   /* a browser may refuse without a tap, so the first photo button tap asks again */
+else $('startFull').focus();
 window.nzItemCentre = function (i) { return items[i] ? { x: items[i].P.x, y: items[i].P.y } : null; };
 window.nzMemoryBytes = function () { var t = 0; items.forEach(function (it) { t += it.lab.byteLength + it.px.byteLength + it.auto.byteLength + it.manual.byteLength + (it.cut ? it.cut.width * it.cut.height * 4 : 0) + (it.adj ? it.adj.width * it.adj.height * 4 : 0); }); return t; };
 ['dl', 'dw', 'dh'].forEach(function (id) { $(id).placeholder = 'typical ' + TYP[id.charAt(1).toUpperCase()]; $(id).addEventListener('input', function () { dimsTouched = true; var b = dimRead(id).bad; $(id).setAttribute('aria-invalid', b); say('photoMsg', b ? 'Could not read that size. Try 12, 12.5, 12 ft or 3.6 m.' : ''); }); });
