@@ -69,6 +69,16 @@
   .ds-sw { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
   .ds-sw[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--primary); }
   .ds-opt { font: inherit; font-size: 13px; font-weight: 700; border: 1px solid var(--line); background: var(--light); color: var(--text); padding: 8px 12px; border-radius: 12px; cursor: pointer; text-align: left; line-height: 1.25; }
+  .ds-rsub { color: var(--muted); font-size: 11px; }
+  .ds-rlink { text-decoration: underline; text-decoration-style: dotted; cursor: pointer; }
+  .ds-edr { justify-self: start; margin-top: 6px; }
+  .ds-rp { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--light); display: grid; gap: 8px; }
+  .ds-rl { display: grid; gap: 3px; font-size: 12px; font-weight: 700; flex: 1 1 120px; } .ds-rl .ds-num { width: 100%; }
+  .ds-mo .ds-opt[aria-pressed="true"] { background: var(--navy, #0d3b7d); color: #fff; border-color: transparent; }
+  .ds-mo .ds-opt[aria-pressed="true"] small { color: #fff; }
+  .ds-rt { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); display: grid; gap: 8px; }
+  .ds-rt .rr { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; font-size: 12.5px; } .ds-rt .ds-num { width: 78px; }
+  .ds-rt h4 { margin: 0; font-size: 12.5px; }
   .ds-opt small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; }
   .ds-opt[aria-pressed="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: #fff; }
   .ds-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
@@ -204,10 +214,10 @@ var NZ_RATES = {
   roundTo: 500,
   typicalRoom: { L: 14, W: 12, H: 9 },   // feet. Used when a customer gives no room size; areas below match it (walls 420, floor and ceiling about 170 sq ft)
   areas: { wall: 420, ceil: 170, floor: 170 },   // sq ft, used until the user enters room size
-  wall:  { plain:{mat:7,lab:11}, wallpaper:{mat:38,lab:17}, jaali:{mat:105,lab:35}, slat:{mat:140,lab:50} },
+  wall:  { plain:{mat:12,lab:13}, silk:{mat:18,lab:14}, stucco:{mat:55,lab:45}, dune:{mat:40,lab:35}, concrete:{mat:45,lab:35}, wallpaper:{mat:38,lab:17}, jaali:{mat:95,lab:45}, slat:{mat:135,lab:55} },   // all-in per sq ft, primer and putty included
   ceil:  { plain:{mat:8,lab:12}, cove:{mat:55,lab:40}, wood:{mat:105,lab:45} },
   floor: { wood:{mat:120,lab:40}, marble:{mat:160,lab:60}, tile:{mat:55,lab:30}, chequered:{mat:75,lab:35} },
-  prepWall:     { mat:3, lab:4 },        // primer + putty, charged whenever walls are repainted
+  prepWall:     { mat:0, lab:0 },        // primer + putty is now inside each wall finish rate above; keep 0 unless you want a separate line
   removalFloor: { mat:0, lab:25 },       // lifting the old floor
   items: {                                // things the customer adds from photos; installation included
     sofa:    { mat:26000, lab:2000 }, fan:     { mat:2800,  lab:1200 }, window:  { mat:12000, lab:3500 },
@@ -468,6 +478,10 @@ var NZ_EST = (function () {
     if (tex === 'wallpaper') return { defs: '<pattern id="' + pid + '" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="' + W + '"/><rect width="5" height="10" fill="' + sh(W, -.13) + '"/></pattern>', fill: 'url(#' + pid + ')' };
     if (tex === 'jaali') return { defs: '<pattern id="' + pid + '" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="' + W + '"/><path d="M9 0L18 9L9 18L0 9Z" fill="none" stroke="' + sh(W, -.24) + '" stroke-width="1.3"/><circle cx="9" cy="9" r="2" fill="' + sh(W, -.24) + '"/></pattern>', fill: 'url(#' + pid + ')' };
     if (tex === 'slat') return { defs: '<pattern id="' + pid + '" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#b98a5b"/><rect width="2.4" height="10" fill="#8c6139"/><rect x="2.4" width="1" height="10" fill="rgba(255,255,255,.12)"/></pattern>', fill: 'url(#' + pid + ')' };
+    if (tex === 'silk') return { defs: '<linearGradient id="' + pid + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + W + '"/><stop offset=".5" stop-color="' + sh(W, .12) + '"/><stop offset="1" stop-color="' + W + '"/></linearGradient>', fill: 'url(#' + pid + ')' };
+    if (tex === 'stucco') return { defs: '<pattern id="' + pid + '" width="30" height="24" patternUnits="userSpaceOnUse"><rect width="30" height="24" fill="' + W + '"/><path d="M0 6Q8 2 16 7T30 5M0 17Q9 12 18 18T30 16" fill="none" stroke="' + sh(W, -.1) + '" stroke-width="1.6" opacity=".7"/><path d="M4 22Q12 19 22 23" fill="none" stroke="' + sh(W, .22) + '" stroke-width="1.2"/></pattern>', fill: 'url(#' + pid + ')' };
+    if (tex === 'dune') return { defs: '<pattern id="' + pid + '" width="40" height="16" patternUnits="userSpaceOnUse"><rect width="40" height="16" fill="' + W + '"/><path d="M0 8Q10 2 20 8T40 8" fill="none" stroke="' + sh(W, .3) + '" stroke-width="2.2" opacity=".8"/><path d="M0 14Q10 9 20 14T40 14" fill="none" stroke="' + sh(W, -.14) + '" stroke-width="1.4"/></pattern>', fill: 'url(#' + pid + ')' };
+    if (tex === 'concrete') return { defs: '<pattern id="' + pid + '" width="36" height="28" patternUnits="userSpaceOnUse"><rect width="36" height="28" fill="' + sh(W, -.1) + '"/><circle cx="6" cy="6" r="1.1" fill="' + sh(W, -.28) + '"/><circle cx="24" cy="12" r="1.4" fill="' + sh(W, -.28) + '"/><circle cx="14" cy="22" r="1" fill="' + sh(W, -.28) + '"/><circle cx="31" cy="24" r="1.2" fill="' + sh(W, -.28) + '"/><path d="M0 14H36M18 0V28" stroke="' + sh(W, -.24) + '" stroke-width=".6" opacity=".6"/></pattern>', fill: 'url(#' + pid + ')' };
     return { defs: '', fill: W };
   }
   var LBL = { window: 'Window and curtains', frameA: 'Picture one', frameB: 'Picture two', rug: 'Rug', sofa: 'Sofa', table: 'Table', plant: 'Plant', light: 'Ceiling light' };
@@ -530,7 +544,7 @@ var NZ_EST = (function () {
   /* ---------- state ---------- */
   var ORIG = { wall: '#e9dfcf', wallTex: 'plain', accent: null, ceil: '#f4f1ea', ceilKind: 'plain', floor: 'wood', curtain: '#7a8fb8', sheer: false, light: 'none', sofa: '#6b7f6a', rug: false, plant: true, pos: {} };
   var P = null, tol = 38, S = cl(ORIG), cat = 'walls', cmpOn = false, sugI = 0, uidN = 0, msgT = 0, moveOn = false, hist = [], gstOn = true, size = { l: '', w: '', h: '' };
-  var WN = { plain: 'Wall paint', wallpaper: 'Wallpaper', jaali: 'Jaali wall panels', slat: 'Wooden slat panelling' };
+  var WN = { plain: 'Matte emulsion', silk: 'Silk / soft sheen', stucco: 'Stucco / marble finish', dune: 'Dune / metallic', concrete: 'Archi concrete', wallpaper: 'Wallpaper', jaali: 'Jaali wall panels', slat: 'Wooden slat panelling' };
   var CN = { cove: 'False ceiling with cove light', wood: 'Wooden ceiling', plain: 'Ceiling paint' };
   var FN = { wood: 'Wooden flooring', marble: 'Marble flooring', tile: 'Grey tile flooring', chequered: 'Chequered tile flooring' };
   var LN = { chandelier: 'Chandelier', pendants: 'Pendant lights', 'ring light': 'Ring light' };
@@ -544,6 +558,34 @@ var NZ_EST = (function () {
   function hexRgb(h) { return rgb(h); }
   function say(t) { var m = $('dsMsg'); m.textContent = tr(t); clearTimeout(msgT); msgT = setTimeout(function () { m.textContent = tr('The room is an illustration. Prices are indicative and real quotes come from businesses.'); }, 6000); }
 
+  /* ---------- editable rates: your own material / labour rates, kept on this device ---------- */
+  var RT = { ov: {}, mo: false };
+  var FIN = { wall: 1, ceil: 1, floor: 1 };
+  function cleanRT(x) {
+    var o = { ov: {}, mo: false };
+    if (x && typeof x === 'object') {
+      o.mo = x.mo === true;
+      if (x.ov && typeof x.ov === 'object') Object.keys(x.ov).forEach(function (k) {
+        var p = k.split('.'), v = x.ov[k];
+        if (p.length === 2 && FIN[p[0]] && Object.prototype.hasOwnProperty.call(R[p[0]], p[1]) && v && +v.mat >= 0 && +v.lab >= 0 && +v.mat <= 5000 && +v.lab <= 5000) o.ov[k] = { mat: +v.mat, lab: +v.lab };
+      });
+    }
+    return o;
+  }
+  function RE(rt) {                // the rates actually used: starter rates + your edits, labour removed when Material Only is on
+    rt = cleanRT(rt || RT);
+    var c = JSON.parse(JSON.stringify(R));
+    Object.keys(rt.ov).forEach(function (k) { var p = k.split('.'); c[p[0]][p[1]] = { mat: rt.ov[k].mat, lab: rt.ov[k].lab }; });
+    if (rt.mo) {
+      ['wall', 'ceil', 'floor', 'items', 'flat'].forEach(function (g) { Object.keys(c[g]).forEach(function (k) { c[g][k].lab = 0; }); });
+      c.prepWall.lab = 0; c.removalFloor.lab = 0;
+    }
+    return c;
+  }
+  function baseRate(g, k) { var o = RT.ov[g + '.' + k]; return o ? { mat: o.mat, lab: o.lab } : { mat: R[g][k].mat, lab: R[g][k].lab }; }
+  function saveRT() { try { localStorage.setItem('nz_studio_rates', JSON.stringify(RT)); } catch (e) {} }
+  try { RT = cleanRT(JSON.parse(localStorage.getItem('nz_studio_rates') || 'null')); } catch (e) { RT = cleanRT(null); }
+
   /* ---------- storage (try/catch, in-memory fallback) ---------- */
   var memLooks = [], memSize = null;
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -556,10 +598,10 @@ var NZ_EST = (function () {
       var s = Object.assign(cl(ORIG), l.s); if (!s.pos || typeof s.pos !== 'object') s.pos = {};
       var tm = { stripe: 'wallpaper' }, fm = { check: 'chequered' }, lm = { chand: 'chandelier', pendant: 'pendants', ring: 'ring light' };
       if (tm[s.wallTex]) s.wallTex = tm[s.wallTex]; if (fm[s.floor]) s.floor = fm[s.floor]; if (lm[s.light]) s.light = lm[s.light];
-      return { s: s };
+      return { s: s, rt: cleanRT(l.rt) };
     });
   }
-  function saveLooks(l) { memLooks = l.slice(); if (!lsSet('nz_studio_looks', JSON.stringify(l.map(function (x) { return { s: x.s }; })))) say('Could not save on this device. The look is kept until you close the page.'); }
+  function saveLooks(l) { memLooks = l.slice(); if (!lsSet('nz_studio_looks', JSON.stringify(l.map(function (x) { return { s: x.s, rt: x.rt }; })))) say('Could not save on this device. The look is kept until you close the page.'); }
   var looks = loadLooks();
   try { var sz = JSON.parse(lsGet('nz_studio_size') || 'null'); if (sz && typeof sz === 'object') size = { l: sz.l || '', w: sz.w || '', h: sz.h || '' }; } catch (e) {}
 
@@ -580,8 +622,8 @@ var NZ_EST = (function () {
   function calc(s) {
     var o = { areas: areasFromSize(), gst: gstOn };
     try {
-      if (P) return E.est({ photoWalls: P.regions.map(function (r) { return { painted: true, area: r.area || 0 }; }) }, ORIG, R, o);
-      return E.est(s || S, ORIG, R, o);
+      if (P) return E.est({ photoWalls: P.regions.map(function (r) { return { painted: true, area: r.area || 0 }; }) }, ORIG, RE(), o);
+      return E.est(s || S, ORIG, RE(), o);
     } catch (er) { return { error: 'error', empty: true, lines: [], needsInput: false, needsPrice: [], needsType: [], badPrice: [], partial: false, low: 0, high: 0, total: 0, gst: 0, subtotal: 0, fixedTotal: 0 }; }
   }
   function range(r) { return r.low === r.high ? inr(r.low) : inr(r.low) + ' – ' + inr(r.high); }
@@ -626,8 +668,43 @@ var NZ_EST = (function () {
   var TRADE_MAP = { painter: 'painter', flooring: 'flooring', electrician: 'electrician', 'interior-designer': 'interior-designer' };
   function pickSlug(trades) { return trades.length === 1 ? TRADE_MAP[trades[0]] : 'interior-designer'; }
 
+  var rtBox = null, rtSig = '';
+  function rtBoxFill(bk) {
+    var items = [], seen = {};
+    function addI(g, k, nm) { var id = g + '.' + k; if (seen[id] || !Object.prototype.hasOwnProperty.call(R[g], k)) return; seen[id] = 1; items.push([g, k, nm]); }
+    var keys = {}; calc().lines.forEach(function (l) { keys[l.key] = 1; });
+    if (keys.wall) addI('wall', S.wallTex, WN[S.wallTex]);
+    if (keys.accent && S.accent) addI('wall', S.accent.tex || 'plain', WN[S.accent.tex || 'plain']);
+    if (keys.ceil) addI('ceil', S.ceilKind, CN[S.ceilKind]);
+    if (keys.floor) addI('floor', S.floor, FN[S.floor]);
+    var sig = items.map(function (x) { return x[0] + x[1]; }).join(',') + '|' + RT.mo;
+    var keep = rtKeep;
+    if (!rtBox) { rtBox = document.createElement('div'); rtBox.className = 'ds-rt'; rtBox.id = 'dsRt'; }
+    if (sig !== rtSig || !keep) {
+      if (sig !== rtSig) {
+        rtSig = sig; rtBox.innerHTML = '';
+        var h = document.createElement('h4'); h.textContent = tr('Rates (₹ per sq ft). You can change them here.'); rtBox.appendChild(h);
+        items.forEach(function (x) {
+          var b = baseRate(x[0], x[1]), row = document.createElement('div'); row.className = 'rr'; row.dataset.k = x[0] + '.' + x[1];
+          var nm = document.createElement('span'); nm.textContent = tr(x[2] || x[1]); row.appendChild(nm);
+          var im = numIn(b.mat, tr(x[2] || x[1]) + ' ' + tr('Material') + ' ₹/sq ft', function (v) { var c = baseRate(x[0], x[1]); RT.ov[x[0] + '.' + x[1]] = { mat: v, lab: c.lab }; saveRT(); renderEst(); renderLooks(); renderOpts(); });
+          var il = numIn(b.lab, tr(x[2] || x[1]) + ' ' + tr('Labour') + ' ₹/sq ft', function (v) { var c = baseRate(x[0], x[1]); RT.ov[x[0] + '.' + x[1]] = { mat: c.mat, lab: v }; saveRT(); renderEst(); renderLooks(); renderOpts(); });
+          im.dataset.f = 'mat'; il.dataset.f = 'lab'; il.disabled = RT.mo; il.title = RT.mo ? tr('Labour is switched off') : '';
+          row.appendChild(im); row.appendChild(il); rtBox.appendChild(row);
+        });
+        var hd = document.createElement('div'); hd.className = 'rr'; hd.style.fontSize = '11px'; hd.style.color = 'var(--muted)';
+        hd.innerHTML = '<span></span><span></span><span></span>'; hd.children[1].textContent = tr('Material'); hd.children[2].textContent = tr('Labour'); rtBox.insertBefore(hd, rtBox.children[1] || null);
+        rtBox.appendChild(moToggle(function () { rtSig = ''; renderEst(); renderLooks(); renderOpts(); }));
+      } else {
+        items.forEach(function (x) { var row = rtBox.querySelector('[data-k="' + x[0] + '.' + x[1] + '"]'); if (!row) return; var b = baseRate(x[0], x[1]); row.querySelector('[data-f=mat]').value = fmtN(b.mat); row.querySelector('[data-f=lab]').value = fmtN(b.lab); });
+      }
+    }
+    bk.appendChild(rtBox);
+    if (keep && document.activeElement !== keep) { try { keep.focus(); } catch (e) {} }
+  }
+  var rtKeep = null;
   function renderEst() {
-    var r = calc(), v = $('dsEv'), bk = $('dsBk');
+    var r = calc(), v = $('dsEv'), bk = $('dsBk'); var ae0 = document.activeElement; rtKeep = rtBox && ae0 && rtBox.contains(ae0) ? ae0 : null;
     $('dsEx').hidden = !r.isExample && !R._isExample; $('dsEx').textContent = tr(EXN); $('dsDisc').textContent = tr(DISC);
     if (r.error) { v.textContent = tr('Could not work out a price'); bk.innerHTML = ''; bk.appendChild(document.createTextNode(r.error)); $('dsQuote').disabled = true; return; }
     var RS = { 'area-too-big': 'That size looks too big. Please check it.', rates: 'Prices are not set up correctly.', 'total-too-big': 'The total looks too big. Please check the sizes and prices.', state: 'Could not work out a price' };
@@ -643,14 +720,17 @@ var NZ_EST = (function () {
     });
     if (r.lines.length) {
       function trow(t, val, strong) { var q = document.createElement('div'); q.innerHTML = '<span></span><b></b>'; q.firstChild.textContent = t; q.lastChild.textContent = val; if (strong) { q.style.fontWeight = '800'; q.style.borderTop = '1px solid var(--line)'; q.style.paddingTop = '6px'; } bk.appendChild(q); }
+      var mS = 0, lS = 0; r.lines.forEach(function (l) { mS += l.mat; lS += l.lab; });
+      trow(tr('Material Subtotal'), inr(mS)); trow(RT.mo ? tr('Labour Subtotal') + ' (' + tr('switched off') + ')' : tr('Labour Subtotal'), inr(lS));
       if (r.gst) { trow(tr('Subtotal (before GST)'), inr(r.subtotal)); trow('GST ' + r.gstPct + '%', inr(r.gst)); }
-      trow(r.gst ? tr('Total with GST') : tr('Total (GST not included)'), inr(r.total), true);
+      trow(r.gst ? tr('Grand Total with GST') : tr('Grand Total (GST not included)'), inr(r.total), true);
       if (AR.floor && r.total > 0) trow(tr('About per sq ft of floor'), inr(Math.round(r.total / AR.floor)));
       var miss = (r.needsPrice || []).concat(r.needsType || [], r.badPrice || []);
       if (miss.length) { var mw = document.createElement('small'); mw.style.color = '#b45a00'; mw.textContent = tr('Not included yet (no price)') + ': ' + miss.slice(0, 6).join(', '); bk.appendChild(mw); }
       if (!r.gst) { var ng = document.createElement('small'); ng.textContent = tr('GST is not included in this estimate.'); bk.appendChild(ng); }
       var n = document.createElement('small'); n.textContent = tr('Compared with your current room. Choosing what is already there costs nothing. Range is plus or minus') + ' ' + Math.round(R.spread * 100) + '%.'; bk.appendChild(n);
     }
+    if (!P && r.lines.length) rtBoxFill(bk);
     $('dsQuote').disabled = r.empty || r.needsInput;
     $('dsFsv').textContent = v.textContent;
     var a2 = areasFromSize(), es = $('dsEs'); es.textContent = (a2.floor && !r.empty && !r.needsInput) ? tr('Floor area') + ' ' + a2.floor + ' ' + tr('sq ft') + ' · ' + (r.gst ? tr('GST included') : tr('GST not included')) : '';
@@ -732,6 +812,54 @@ var NZ_EST = (function () {
     return d;
   }
   function rateTxt(r) { return '₹' + (r.mat + r.lab) + '/sq ft'; }
+  var rateEd = false;
+  function fmtN(n) { return String(Math.round(n * 100) / 100); }
+  function effRate(g, k) { return RE()[g][k]; }
+  function subTxt(g, k) { var b = baseRate(g, k); return RT.mo ? tr('Material only') + ' ₹' + fmtN(b.mat) : tr('Mat') + ' ₹' + fmtN(b.mat) + ' + ' + tr('Lab') + ' ₹' + fmtN(b.lab); }
+  function numIn(val, label, onChange) {
+    var x = document.createElement('input'); x.type = 'number'; x.inputMode = 'decimal'; x.min = 0; x.max = 5000; x.step = '0.5'; x.className = 'ds-num'; x.value = fmtN(val); x.setAttribute('aria-label', label);
+    x.addEventListener('change', function () { var v = parseFloat(x.value); if (!(v >= 0 && v <= 5000)) { x.value = fmtN(val); say('Please type a rate between 0 and 5000.'); return; } val = v; onChange(v); });
+    x.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); x.blur(); } e.stopPropagation(); });
+    return x;
+  }
+  function moToggle(after) {
+    var w = document.createElement('div'); w.className = 'ds-row ds-mo'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', tr('Labour cost'));
+    [[false, 'With Labour'], [true, 'Material Only']].forEach(function (c) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-opt'; b.textContent = tr(c[1]); b.setAttribute('aria-pressed', RT.mo === c[0]);
+      b.addEventListener('click', function () { RT.mo = c[0]; saveRT(); after(); }); w.appendChild(b);
+    });
+    return w;
+  }
+  function finishChips(g, items, get, set, editable) {
+    var wrap = document.createElement('div'), d = chips(items.map(function (c) { return [c[0], c[1], rateTxt(effRate(g, c[0]))]; }), get, set), btns = d.querySelectorAll('button'), selBtn = null, selKey = null;
+    wrap.appendChild(d);
+    items.forEach(function (c, i) {
+      if (!get(c[0])) return; selBtn = btns[i]; selKey = c[0];
+      var rt = selBtn.querySelector('small'), sub = document.createElement('small'); sub.className = 'ds-rsub'; sub.textContent = subTxt(g, c[0]); selBtn.appendChild(sub);
+      if (editable && rt) { rt.setAttribute('role', 'button'); rt.setAttribute('tabindex', '0'); rt.className = 'ds-rlink'; rt.title = tr('Edit rates');
+        var go = function (e) { e.stopPropagation(); e.preventDefault(); rateEd = !rateEd; renderOpts(); }; rt.addEventListener('click', go); rt.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') go(e); }); rt.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); }
+    });
+    if (editable && selKey) {
+      var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'ds-opt ds-edr'; eb.id = 'dsEr'; eb.setAttribute('aria-expanded', rateEd); eb.textContent = tr('Edit rates');
+      eb.addEventListener('click', function () { rateEd = !rateEd; renderOpts(); }); wrap.appendChild(eb);
+      if (rateEd) {
+        var pn = document.createElement('div'); pn.className = 'ds-rp'; pn.id = 'dsRp';
+        var h = document.createElement('b'); h.textContent = tr(items.filter(function (c) { return c[0] === selKey; })[0][1]) + ' · ' + tr('₹ per sq ft'); pn.appendChild(h);
+        var b0 = baseRate(g, selKey), tot = document.createElement('small'), r1 = document.createElement('div'); r1.className = 'ds-row';
+        function upd() { var b = baseRate(g, selKey); tot.textContent = tr('Total') + ' ' + rateTxt(effRate(g, selKey)) + ' · ' + subTxt(g, selKey); if (rt0) rt0.textContent = rateTxt(effRate(g, selKey)); if (sub0) sub0.textContent = subTxt(g, selKey); renderEst(); }
+        var rt0 = selBtn.querySelector('small'), sub0 = selBtn.querySelector('.ds-rsub');
+        function lw(t, inp) { var l = document.createElement('label'); l.className = 'ds-rl'; var sp = document.createElement('span'); sp.textContent = tr(t); l.appendChild(sp); l.appendChild(inp); return l; }
+        var im = numIn(b0.mat, tr('Material') + ' ₹/sq ft', function (v) { var b = baseRate(g, selKey); RT.ov[g + '.' + selKey] = { mat: v, lab: b.lab }; saveRT(); upd(); });
+        var il = numIn(b0.lab, tr('Application Labour') + ' ₹/sq ft', function (v) { var b = baseRate(g, selKey); RT.ov[g + '.' + selKey] = { mat: b.mat, lab: v }; saveRT(); upd(); });
+        r1.appendChild(lw('Material ₹/sq ft', im)); r1.appendChild(lw('Labour ₹/sq ft', il)); pn.appendChild(r1);
+        pn.appendChild(moToggle(function () { renderOpts(); renderEst(); renderLooks(); }));
+        upd(); pn.appendChild(tot);
+        var rs = document.createElement('button'); rs.type = 'button'; rs.className = 'ds-opt'; rs.textContent = tr('Use starter rate'); rs.addEventListener('click', function () { delete RT.ov[g + '.' + selKey]; saveRT(); renderOpts(); renderEst(); renderLooks(); }); pn.appendChild(rs);
+        wrap.appendChild(pn);
+      }
+    }
+    return wrap;
+  }
   var WCOL = [['#e9dfcf', 'Sand'], ['#cfe3d4', 'Sage'], ['#f0c9b8', 'Blush'], ['#c9d6ec', 'Sky'], ['#f2e4a8', 'Butter'], ['#d9c8ea', 'Lilac']];
   var TABKEYS = { curtains: ['window'], lights: ['light'], furniture: ['sofa', 'table', 'rug', 'plant', 'frameA', 'frameB'] };
   function renderOpts() {
@@ -754,16 +882,16 @@ var NZ_EST = (function () {
     }
     if (cat === 'walls') {
       o.appendChild(lab('Colour')); o.appendChild(sw(WCOL, function () { return S.wall; }, function (c) { S.wall = c; }));
-      o.appendChild(lab('Finish')); o.appendChild(chips([['plain', 'Plain paint', rateTxt({ mat: R.wall.plain.mat + R.prepWall.mat, lab: R.wall.plain.lab + R.prepWall.lab })], ['wallpaper', 'Wallpaper', rateTxt(R.wall.wallpaper)], ['jaali', 'Jaali panel', rateTxt(R.wall.jaali)], ['slat', 'Wood slats', rateTxt(R.wall.slat)]], function (k) { return S.wallTex === k; }, function (k) { S.wallTex = k; }));
+      o.appendChild(lab('Finish')); o.appendChild(finishChips('wall', [['plain', 'Matte emulsion'], ['silk', 'Silk / soft sheen'], ['stucco', 'Stucco / marble'], ['dune', 'Dune / metallic'], ['concrete', 'Archi concrete'], ['wallpaper', 'Wallpaper'], ['jaali', 'Jaali panel'], ['slat', 'Wood slats / fluted']], function (k) { return S.wallTex === k; }, function (k) { S.wallTex = k; }, true));
       o.appendChild(chips([['acc', S.accent ? 'Accent wall: on' : 'Add an accent wall', 'left wall']], function () { return !!S.accent; }, function () { S.accent = S.accent ? null : { colour: '#2f4b7c', tex: 'plain' }; }));
       if (S.accent) {
         o.appendChild(lab('Accent wall colour')); o.appendChild(sw([['#2f4b7c', 'Navy'], ['#b45a3c', 'Rust'], ['#4e7d6b', 'Forest'], ['#c0636b', 'Rose'], ['#3a3f55', 'Midnight']], function () { return S.accent.colour; }, function (c) { S.accent.colour = c; }));
-        o.appendChild(lab('Accent wall finish')); o.appendChild(chips([['plain', 'Plain paint'], ['wallpaper', 'Wallpaper'], ['jaali', 'Jaali panel'], ['slat', 'Wood slats']], function (k) { return S.accent.tex === k; }, function (k) { S.accent.tex = k; }));
+        o.appendChild(lab('Accent wall finish')); o.appendChild(finishChips('wall', [['plain', 'Matte emulsion'], ['silk', 'Silk / soft sheen'], ['stucco', 'Stucco / marble'], ['dune', 'Dune / metallic'], ['concrete', 'Archi concrete'], ['wallpaper', 'Wallpaper'], ['jaali', 'Jaali panel'], ['slat', 'Wood slats / fluted']], function (k) { return S.accent.tex === k; }, function (k) { S.accent.tex = k; }, false));
       }
     } else if (cat === 'ceiling') {
-      o.appendChild(lab('Ceiling design')); o.appendChild(chips([['plain', 'Plain', rateTxt(R.ceil.plain)], ['cove', 'False ceiling, cove light', rateTxt(R.ceil.cove)], ['wood', 'Wooden', rateTxt(R.ceil.wood)]], function (k) { return S.ceilKind === k; }, function (k) { S.ceilKind = k; }));
+      o.appendChild(lab('Ceiling design')); o.appendChild(finishChips('ceil', [['plain', 'Plain'], ['cove', 'False ceiling, cove light'], ['wood', 'Wooden']], function (k) { return S.ceilKind === k; }, function (k) { S.ceilKind = k; }, true));
     } else if (cat === 'floor') {
-      o.appendChild(lab('Flooring')); o.appendChild(chips([['wood', 'Wood', rateTxt(R.floor.wood)], ['marble', 'Marble', rateTxt(R.floor.marble)], ['tile', 'Grey tile', rateTxt(R.floor.tile)], ['chequered', 'Chequered tile', rateTxt(R.floor.chequered)]], function (k) { return S.floor === k; }, function (k) { S.floor = k; }));
+      o.appendChild(lab('Flooring')); o.appendChild(finishChips('floor', [['wood', 'Wood'], ['marble', 'Marble'], ['tile', 'Grey tile'], ['chequered', 'Chequered tile']], function (k) { return S.floor === k; }, function (k) { S.floor = k; }, true));
     } else if (cat === 'curtains') {
       o.appendChild(lab('Curtain colour')); o.appendChild(sw([['#7a8fb8', 'Slate blue'], ['#c0636b', 'Rose'], ['#e7d8a8', 'Straw'], ['#4e7d6b', 'Forest'], ['#3a3f55', 'Midnight']], function () { return S.curtain; }, function (c) { S.curtain = c; }));
       o.appendChild(chips([['sheer', 'Add a sheer layer', inr(R.flat.sheer.mat + R.flat.sheer.lab)]], function () { return S.sheer; }, function () { S.sheer = !S.sheer; }));
@@ -786,8 +914,8 @@ var NZ_EST = (function () {
           var w = document.createElement('div'); w.className = 'ds-lw';
           var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-look'; b.setAttribute('aria-label', tr('Open saved look') + ' ' + (i + 1));
           var th = document.createElement('div'); th.className = 'th'; th.innerHTML = room(l.s, 't' + (++uidN)); b.appendChild(th);
-          var bb = document.createElement('b'), r = E.est(l.s, ORIG, R, { areas: areasFromSize(), gst: gstOn }); bb.textContent = tr('Look') + ' ' + (i + 1) + ' · ' + (r.empty ? tr('Original') : inr(r.total)); b.appendChild(bb);
-          b.addEventListener('click', function () { if (P) { P = null; mode(); } snap(); S = cl(l.s); redraw(); });
+          var bb = document.createElement('b'), r = E.est(l.s, ORIG, RE(l.rt), { areas: areasFromSize(), gst: gstOn }); bb.textContent = tr('Look') + ' ' + (i + 1) + ' · ' + (r.empty ? tr('Original') : inr(r.total)); b.appendChild(bb);
+          b.addEventListener('click', function () { if (P) { P = null; mode(); } snap(); S = cl(l.s); if (l.rt) { RT = cleanRT(l.rt); saveRT(); } redraw(); });
           var x = document.createElement('button'); x.type = 'button'; x.className = 'ds-x'; x.textContent = '×'; x.setAttribute('aria-label', tr('Delete saved look') + ' ' + (i + 1));
           x.addEventListener('click', function () { looks.splice(i, 1); saveLooks(looks); renderLooks(); say('Look deleted.'); });
           w.appendChild(b); w.appendChild(x); lk.appendChild(w);
@@ -959,7 +1087,7 @@ var NZ_EST = (function () {
   $('dsEb').addEventListener('click', function () { var h = $('dsBk').hidden; $('dsBk').hidden = !h; this.setAttribute('aria-expanded', h); if (h) $('dsBk').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   $('dsSv').addEventListener('click', function () {
     if (looks.length >= 3) { looks.pop(); say('Three looks are saved, so the oldest was replaced.'); } else say('Look saved. You can keep up to three.');
-    looks.unshift({ s: cl(S) }); looks = looks.slice(0, 3); saveLooks(looks); renderLooks();
+    looks.unshift({ s: cl(S), rt: cleanRT(RT) }); looks = looks.slice(0, 3); saveLooks(looks); renderLooks();
   });
   $('dsMv').addEventListener('click', function () { moveOn = !moveOn; this.setAttribute('aria-pressed', moveOn); $('dsMain').classList.toggle('moveon', moveOn); say(moveOn ? 'Move items is on. Drag an item to move it. Tap again to scroll the page.' : 'Move items is off.'); });
   var SUG = [

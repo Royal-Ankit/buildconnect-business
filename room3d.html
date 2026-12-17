@@ -178,7 +178,7 @@ html.embed #nzMb,html.embed #nzTheme,html.embed .backlink,html.embed #fsb{displa
    <button type="button" data-view="corner" aria-pressed="true">Corner</button><button type="button" data-view="front">Front</button><button type="button" data-view="top">Top</button><button type="button" data-view="inside">Inside</button></div>
   <div class="hud bot"><button type="button" data-light="day" aria-pressed="true">Day</button><button type="button" data-light="eve" aria-pressed="false">Evening lights</button>
    <label class="tg" for="auto"><input type="checkbox" id="auto"> Auto-rotate</label><button type="button" id="fsb" aria-label="Full screen">&#9974; Full screen</button><button type="button" id="rotbtn" aria-label="Rotate screen">&#10227; Rotate screen</button><span class="hint">Drag to rotate · scroll or pinch to zoom · drag furniture to move it</span></div>
-  <button type="button" id="costchip" hidden></button>
+  <button type="button" id="costchip" aria-label="Open cost summary" hidden></button>
   <div id="toast" role="status" aria-live="polite" hidden></div>
   <div id="nogl" hidden><p>This device could not start 3D graphics. Try another browser, or update this one.</p></div>
  </main>
@@ -710,8 +710,8 @@ function buildCards() {
 }
 function placeLabel(it) { return it.kind === 'wall' ? ((it.spec && it.spec.type === 'door' ? 'Door on ' : '') + WALLS[it.wall]) : it.kind === 'ceiling' ? 'Ceiling' : 'On the floor'; }
 function syncCards() {
-  ORDER.forEach(function (k) { var it = ITEMS[k]; if ($('show-' + k)) $('show-' + k).checked = it.show; if (it.kind === 'wall' && $('wall-' + k)) $('wall-' + k).value = it.wall; if ($('pl-' + k)) $('pl-' + k).textContent = (it.show ? '' : 'Hidden · ') + placeLabel(it); });
-  var ntab = $('tab-items'); if (ntab) ntab.textContent = 'Your Items (' + ORDER.filter(function (n) { return ITEMS[n].show; }).length + ')';
+  ORDER.forEach(function (k) { var it = ITEMS[k]; if ($('show-' + k)) $('show-' + k).checked = it.show; if (it.kind === 'wall' && $('wall-' + k)) $('wall-' + k).value = it.wall; var pl = $('pl-' + k); if (pl) { var key = (it.show ? '' : 'H') + placeLabel(it); if (pl.dataset.k !== key) { pl.dataset.k = key; pl.textContent = ''; if (!it.show) { var hs = document.createElement('span'); hs.textContent = 'Hidden · '; pl.appendChild(hs); } var ps = document.createElement('span'); ps.textContent = placeLabel(it); pl.appendChild(ps); } } });
+  var ntab = $('tab-items'); if (ntab) { var nn = ORDER.filter(function (n) { return ITEMS[n].show; }).length; if (ntab.dataset.n !== String(nn)) { ntab.dataset.n = String(nn); ntab.textContent = ''; ntab.appendChild(document.createTextNode('Your Items')); var sp = document.createElement('span'); sp.textContent = ' (' + nn + ')'; ntab.appendChild(sp); } }
   $('fy-fan').max = Math.max(8, H - 1.5); $('fy-fan').value = ITEMS.fan.fy; $('fyo-fan').textContent = ITEMS.fan.fy + ' ft';
   var rod = Math.max(0, H - ITEMS.fan.fy - 0.5); $('rodnote').textContent = 'Fan hangs ' + ITEMS.fan.fy + ' ft above the floor on a ' + rod.toFixed(1) + ' ft rod (' + H + ' ft ceiling).';
   syncCustom();
