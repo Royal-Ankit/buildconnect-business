@@ -20,11 +20,34 @@
   }
   .ds-view { position: relative; background: #dfe5ee; overflow: hidden; line-height: 0; }
   .ds-view svg { display: block; width: 100%; height: auto; }
+  .ds-z { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; --z: 1; }
+  #dsL0 { position: absolute; inset: 0; } #dsL0 > svg, #dsL0 > canvas, #dsL1 > svg, #dsL1 > canvas { width: 100% !important; height: 100% !important; display: block; }
+  .ds-view { user-select: none; -webkit-user-select: none; }
+  .ds-view.zoomed { cursor: grab; } .ds-view.panning { cursor: grabbing; }
+  .ds-zt { position: absolute; right: 8px; bottom: 8px; z-index: 4; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: calc(100% - 16px); line-height: 1.2; }
+  .ds-zt button, .ds-fst button, .ds-fsb .ds-fo { font: inherit; font-size: 13px; font-weight: 700; min-width: 40px; min-height: 40px; padding: 0 11px; border: 0; border-radius: 11px; background: rgba(15,27,61,.86); color: #fff; cursor: pointer; }
+  .ds-zt button:disabled { opacity: .4; cursor: default; } .ds-zt .pc { align-self: center; font-size: 11.5px; font-weight: 700; color: #fff; background: rgba(15,27,61,.6); padding: 4px 8px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+  .ds-zt button:focus-visible, .ds-fst button:focus-visible, .ds-fsb .ds-fo:focus-visible { outline: 3px solid #ffd36b; outline-offset: 2px; }
+  .ds-fst, .ds-fsb { display: none; }
+  html.ds-full { overflow: hidden; }
+  .ds-stage.fs { position: fixed; inset: 0; z-index: 2147483000; border-radius: 0; border: 0; display: flex; flex-direction: column; background: #0b1226; box-shadow: none; }
+  .ds-stage.fs .ds-view { flex: 1; min-height: 0; background: #0b1226; } .ds-stage.fs .ds-est, .ds-stage.fs .ds-disc, .ds-stage.fs .ds-ex { display: none; }
+  .ds-stage.fs .ds-zt { top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column; flex-wrap: nowrap; align-items: flex-end; max-width: none; right: calc(env(safe-area-inset-right, 0px) + 8px); }
+  .ds-stage.fs #dsFs { display: none; }
+  .ds-stage.fs .ds-fst { display: flex; position: absolute; z-index: 5; left: calc(env(safe-area-inset-left, 0px) + 8px); right: calc(env(safe-area-inset-right, 0px) + 8px); top: calc(env(safe-area-inset-top, 0px) + 8px); gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 10px; border-radius: 14px; background: rgba(15,27,61,.88); color: #fff; line-height: 1.2; }
+  .ds-fst .k { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .75; display: block; } .ds-fst .v { font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; } .ds-fst .b { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ds-fst .b button { background: rgba(255,255,255,.16); } .ds-fst .b #dsFx { background: #fff; color: #0f1b3d; }
+  .ds-stage.fs .ds-fsb { display: block; position: absolute; z-index: 5; left: calc(env(safe-area-inset-left, 0px) + 8px); right: calc(env(safe-area-inset-right, 0px) + 8px); bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); padding: 8px 10px; border-radius: 14px; background: rgba(15,27,61,.9); color: #fff; line-height: 1.3; }
+  .ds-fsb .row1 { display: flex; gap: 8px; align-items: center; } .ds-fsb .row1 .ds-cats { flex: 1; min-width: 0; padding-bottom: 0; }
+  .ds-fsb .ds-fo { flex: none; background: rgba(255,255,255,.16); }
+  .ds-fsb .ds-opts { max-height: min(38vh, 320px); overflow: auto; padding: 10px 0 2px; min-height: 0; } .ds-fsb .ds-lab { color: #c8d3ea; } .ds-fsb .ds-note { color: #c8d3ea; margin-top: 4px; }
+  .ds-fsb .ds-opts[hidden] { display: none; }
+  .ds-est .s { font-size: 11.5px; opacity: .8; margin-top: 1px; }
   .ds-l1 { position: absolute; inset: 0; }
-  .ds-dv { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2); pointer-events: none; }
-  .ds-dv:after { content: "\2194"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #0f1b3d; font-size: 15px; line-height: 30px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
-  .ds-cw { position: absolute; inset: 0; }
-  .ds-cw input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .ds-dv { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2); pointer-events: auto; cursor: ew-resize; touch-action: none; z-index: 2; } .ds-dv .hit { position: absolute; top: 0; bottom: 0; left: -22px; right: -22px; } #dsZ:has(#dsCmp:focus-visible) .ds-dv { box-shadow: 0 0 0 3px var(--primary); }
+  .ds-dv:after { content: "\2194"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(calc(1 / var(--z, 1))); width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #0f1b3d; font-size: 15px; line-height: 30px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  .ds-cw { position: absolute; inset: 0; pointer-events: none; }
+  .ds-cw input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; pointer-events: none; }
   .ds-badge { position: absolute; left: 8px; top: 8px; background: rgba(15,27,61,.82); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; pointer-events: none; line-height: 1.3; }
   .ds-badge.r { left: auto; right: 8px; }
   .ds-est { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--dark); color: #fff; }
@@ -102,17 +125,25 @@
     <div class="ds-modes" role="tablist" aria-label="Studio view"><button type="button" role="tab" id="dsM2" aria-selected="true">Room Designer</button><button type="button" role="tab" id="dsMI" aria-selected="false">Add items to my room</button><button type="button" role="tab" id="dsM3" aria-selected="false">3D Room</button></div>
   </div>
 
-  <section class="ds-stage" aria-label="Room preview">
+  <section class="ds-stage" id="dsStage" aria-label="Room preview">
     <div class="ds-view" id="dsView">
-      <div id="dsL0"></div>
-      <div class="ds-l1" id="dsL1" hidden></div>
-      <div class="ds-dv" id="dsDv" hidden></div>
-      <div class="ds-cw" id="dsCw" hidden><input id="dsCmp" type="range" min="2" max="98" value="50" aria-label="Compare the original room and your design"></div>
+      <div class="ds-z" id="dsZ">
+        <div id="dsL0"></div>
+        <div class="ds-l1" id="dsL1" hidden></div>
+        <div class="ds-dv" id="dsDv" hidden><i class="hit"></i></div>
+        <div class="ds-cw" id="dsCw" hidden><input id="dsCmp" type="range" min="2" max="98" value="50" aria-label="Compare the original room and your design. Use the arrow keys or drag the white line."></div>
+      </div>
       <div class="ds-badge" id="dsBd">Sample room</div>
       <div class="ds-badge r" id="dsBd2" hidden>Original</div>
+      <div class="ds-zt" id="dsZt" role="group" aria-label="Zoom and view">
+        <button type="button" id="dsZi" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="dsZo" aria-label="Zoom out" title="Zoom out" disabled>&minus;</button><span class="pc" id="dsZp" aria-live="off">100%</span>
+        <button type="button" id="dsZr" title="Back to the whole room">Reset view</button><button type="button" id="dsZf" aria-pressed="false">Fill frame</button><button type="button" id="dsFs">Full screen</button>
+      </div>
     </div>
+    <div class="ds-fst" id="dsFst"><div><span class="k">Estimated cost</span><span class="v" id="dsFsv" aria-live="polite"></span></div><div class="b"><button type="button" id="dsFcm" aria-pressed="false">Compare</button><button type="button" id="dsFrs">Reset view</button><button type="button" id="dsFx">Exit Full Screen</button></div></div>
+    <div class="ds-fsb" id="dsFsb"><div class="row1"><div id="dsFsCats"></div><button type="button" class="ds-fo" id="dsFo" aria-expanded="false">Options</button></div><div id="dsFsOpts"></div></div>
     <div class="ds-ex" id="dsEx" hidden>Example rates, not real prices</div>
-    <div class="ds-est"><div><div class="k">Estimated cost</div><div class="v" id="dsEv" aria-live="polite">No changes yet</div></div><button id="dsEb" type="button" aria-expanded="false">Details</button></div>
+    <div class="ds-est"><div><div class="k">Estimated cost</div><div class="v" id="dsEv" aria-live="polite">No changes yet</div><div class="s" id="dsEs"></div></div><button id="dsEb" type="button" aria-expanded="false">Details</button></div>
     <p class="ds-disc" id="dsDisc">Indicative estimate only, not a quote. Actual price depends on site visit, materials and the business you choose.</p>
   </section>
   <section class="ds-break" id="dsBk" hidden aria-label="Cost details"></section>
@@ -133,6 +164,8 @@
       <button class="btn ghost" id="dsSug" type="button">Suggest a look</button>
       <button class="btn ghost" id="dsCm" type="button" aria-pressed="false">Compare</button>
       <button class="btn ghost" id="dsSv" type="button">Save this look</button>
+      <button class="btn ghost" id="dsDl" type="button">Download PNG</button>
+      <button class="btn ghost" id="dsShare" type="button" hidden>Share picture</button>
       <button class="btn ghost" id="dsUn" type="button" disabled>Undo</button>
       <button class="btn ghost" id="dsRs" type="button">Reset</button>
       <button class="btn ghost" id="dsUp" type="button">Use my photo</button>
@@ -146,7 +179,7 @@
     <p class="ds-note" id="dsCmpNote"></p>
     <p class="ds-note"><b>Tip:</b> on a computer drag any item to move it. On a phone, tap Move items first, then drag. With a keyboard, Tab to an item and use the arrow keys.</p>
     <p class="ds-note" id="dsMsg" role="status">The room is an illustration. Prices are indicative and real quotes come from businesses.</p>
-    <p class="ds-note" id="dsPaint">Want to try colours on your own wall photo? Use the <a href="paint-visualizer.html">Virtual Wall Painter</a>.</p>
+    <p class="ds-note" id="dsPaint" hidden></p>
   </section>
 
   <section class="ds-3d" id="ds3d" hidden aria-label="3D room"><iframe id="ds3f" title="3D Room" allow="fullscreen"></iframe><button type="button" id="ds3x" aria-label="Close full screen and go back to the Studio" title="Back to Studio">&#10005;</button></section>
@@ -542,7 +575,7 @@ var NZ_EST = (function () {
   }
   function sizeNote() {
     var a = areasFromSize(), typed = !!(String(size.l).trim() || String(size.w).trim() || String(size.h).trim());
-    $('dsSn').textContent = tr((a.floor && a.wall) ? 'Areas worked out from your room size.' : typed ? 'Could not read the room size, so a typical 12 by 14 ft room is used. Try numbers like 12, 14 and 9.' : 'Based on a typical 12 by 14 ft room.');
+    $('dsSn').textContent = (a.floor && a.wall ? tr('Floor') + ' ' + a.floor + ' ' + tr('sq ft') + ', ' + tr('walls') + ' ' + a.wall + ' ' + tr('sq ft') + '. ' : a.floor ? tr('Floor') + ' ' + a.floor + ' ' + tr('sq ft') + '. ' : '') + tr((a.floor && a.wall) ? 'Areas worked out from your room size.' : typed ? 'Could not read the room size, so a typical 12 by 14 ft room is used. Try numbers like 12, 14 and 9.' : 'Based on a typical 12 by 14 ft room.');
   }
   function calc(s) {
     var o = { areas: areasFromSize(), gst: gstOn };
@@ -602,18 +635,25 @@ var NZ_EST = (function () {
     else v.textContent = r.empty ? tr('No changes yet') : range(r);
     bk.innerHTML = '';
     if (!r.lines.length) { var s0 = document.createElement('small'); s0.textContent = tr(P ? 'Tap a wall in your photo, then enter its size.' : 'Change anything in the room to see its cost here.'); bk.appendChild(s0); }
+    var AR = areasFromSize();
+    if (r.lines.length && AR.floor) { var ah = document.createElement('div'), as1 = document.createElement('span'), ab = document.createElement('b'); as1.textContent = tr('Room area'); ab.textContent = tr('Floor') + ' ' + AR.floor + ' ' + tr('sq ft') + (AR.wall ? ' · ' + tr('Walls') + ' ' + AR.wall + ' ' + tr('sq ft') : ''); ah.appendChild(as1); ah.appendChild(ab); bk.appendChild(ah); }
     r.lines.forEach(function (l) {
       var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
       a.textContent = lineLabel(l); a.appendChild(document.createElement('br')); sm.textContent = tr('Material') + ' ' + inr(l.mat) + ' · ' + tr('Labour') + ' ' + inr(l.lab); a.appendChild(sm); b.textContent = inr(l.total); d.appendChild(a); d.appendChild(b); bk.appendChild(d);
     });
     if (r.lines.length) {
-      if (r.gst) { var g = document.createElement('div'); g.innerHTML = '<span></span><b></b>'; g.firstChild.textContent = 'GST ' + r.gstPct + '%'; g.lastChild.textContent = inr(r.gst); bk.appendChild(g); }
+      function trow(t, val, strong) { var q = document.createElement('div'); q.innerHTML = '<span></span><b></b>'; q.firstChild.textContent = t; q.lastChild.textContent = val; if (strong) { q.style.fontWeight = '800'; q.style.borderTop = '1px solid var(--line)'; q.style.paddingTop = '6px'; } bk.appendChild(q); }
+      if (r.gst) { trow(tr('Subtotal (before GST)'), inr(r.subtotal)); trow('GST ' + r.gstPct + '%', inr(r.gst)); }
+      trow(r.gst ? tr('Total with GST') : tr('Total (GST not included)'), inr(r.total), true);
+      if (AR.floor && r.total > 0) trow(tr('About per sq ft of floor'), inr(Math.round(r.total / AR.floor)));
       var miss = (r.needsPrice || []).concat(r.needsType || [], r.badPrice || []);
       if (miss.length) { var mw = document.createElement('small'); mw.style.color = '#b45a00'; mw.textContent = tr('Not included yet (no price)') + ': ' + miss.slice(0, 6).join(', '); bk.appendChild(mw); }
       if (!r.gst) { var ng = document.createElement('small'); ng.textContent = tr('GST is not included in this estimate.'); bk.appendChild(ng); }
       var n = document.createElement('small'); n.textContent = tr('Compared with your current room. Choosing what is already there costs nothing. Range is plus or minus') + ' ' + Math.round(R.spread * 100) + '%.'; bk.appendChild(n);
     }
     $('dsQuote').disabled = r.empty || r.needsInput;
+    $('dsFsv').textContent = v.textContent;
+    var a2 = areasFromSize(), es = $('dsEs'); es.textContent = (a2.floor && !r.empty && !r.needsInput) ? tr('Floor area') + ' ' + a2.floor + ' ' + tr('sq ft') + ' · ' + (r.gst ? tr('GST included') : tr('GST not included')) : '';
   }
 
   /* ---------- undo ---------- */
@@ -800,16 +840,116 @@ var NZ_EST = (function () {
   function mode() {
     $('dsUp').textContent = P ? 'Use sample room' : 'Use my photo'; $('dsBd').textContent = P ? 'Your photo' : 'Sample room';
     ['dsSug', 'dsSv', 'dsMv'].forEach(function (i) { $(i).disabled = !!P; }); $('dsSize').hidden = false;
-    renderCats(); redraw(true);
+    renderCats(); redraw(true); if (typeof layoutView === 'function') layoutView(false);
   }
   function applyCmp() {
     $('dsL1').hidden = !cmpOn; $('dsDv').hidden = !cmpOn; $('dsCw').hidden = !cmpOn; $('dsBd2').hidden = !cmpOn;
     $('dsCm').setAttribute('aria-pressed', cmpOn); $('dsCm').textContent = cmpOn ? 'Hide compare' : 'Compare';
+    $('dsFcm').setAttribute('aria-pressed', cmpOn); $('dsFcm').textContent = tr(cmpOn ? 'Hide compare' : 'Compare');
     var p = +$('dsCmp').value; $('dsL1').style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)'; $('dsDv').style.left = 'calc(' + p + '% - 1.5px)';
     $('dsCmpNote').textContent = cmpOn && !P ? tr('The Original side shows the room with everything in its starting place.') : '';
   }
   function redraw(nf) { renderStage(); renderOpts(); renderEst(); updUn(); if (nf !== true) flash(); }
   function setCat(c) { cat = c; renderCats(); renderOpts(); flash(); }
+
+
+  /* ---------- zoom, pan, fit / fill, full screen ---------- */
+  var V = { z: 1, tx: 0, ty: 0, fill: false, fs: false, bw: 0, bh: 0 }, ZMAX = 6, ptrs = {}, panS = null, pinchS = null, panMoved = false, cmpDrag = null, fsOpen = false, home = null;
+  function aspect() { return P ? P.w / P.h : 360 / 300; }
+  function vbox() { var v = $('dsView'); return { w: v.clientWidth, h: v.clientHeight }; }
+  function clampV() {
+    var b = vbox(), sw = V.bw * V.z, sh = V.bh * V.z;
+    V.tx = sw <= b.w + .5 ? (b.w - sw) / 2 : Math.min(0, Math.max(b.w - sw, V.tx));
+    V.ty = sh <= b.h + .5 ? (b.h - sh) / 2 : Math.min(0, Math.max(b.h - sh, V.ty));
+  }
+  function applyV() {
+    clampV(); var Z = $('dsZ'), v = $('dsView'), b = vbox(); if (!b.w) return;
+    Z.style.transform = 'translate(' + V.tx.toFixed(1) + 'px,' + V.ty.toFixed(1) + 'px) scale(' + V.z.toFixed(4) + ')'; Z.style.setProperty('--z', V.z.toFixed(3));
+    var big = V.bw * V.z > b.w + 1 || V.bh * V.z > b.h + 1;
+    v.style.touchAction = (big || V.fs) ? 'none' : 'pan-y'; v.classList.toggle('zoomed', big);
+    $('dsZp').textContent = Math.round(V.z * 100) + '%'; $('dsZi').disabled = V.z >= ZMAX - .001; $('dsZo').disabled = V.z <= 1.001;
+  }
+  function layoutView(keep) {
+    var v = $('dsView'); if (!v.parentNode.clientWidth) return;
+    var ar = aspect(), W = v.parentNode.clientWidth;
+    if (V.fs) v.style.height = ''; else v.style.height = Math.round(Math.min(W / ar, Math.max(260, window.innerHeight * .8))) + 'px';
+    var b = vbox(); if (!b.w || !b.h) return;
+    var bw = V.fill ? Math.max(b.w, b.h * ar) : Math.min(b.w, b.h * ar), bh = bw / ar;
+    V.bw = bw; V.bh = bh; var Z = $('dsZ'); Z.style.width = bw.toFixed(1) + 'px'; Z.style.height = bh.toFixed(1) + 'px';
+    if (!keep) { V.z = 1; V.tx = 0; V.ty = 0; }
+    applyV();
+  }
+  function resetView() { V.z = 1; V.tx = 0; V.ty = 0; layoutView(true); }
+  function zoomAt(f, cx, cy) {
+    var nz = Math.max(1, Math.min(ZMAX, V.z * f)); if (Math.abs(nz - V.z) < 1e-4) return; var k = nz / V.z;
+    V.tx = cx - (cx - V.tx) * k; V.ty = cy - (cy - V.ty) * k; V.z = nz; applyV();
+  }
+  function zoomBtn(f) { var b = vbox(); zoomAt(f, b.w / 2, b.h / 2); }
+  function setFill(on) { V.fill = on; $('dsZf').setAttribute('aria-pressed', on); $('dsZf').textContent = tr(on ? 'Fit to frame' : 'Fill frame'); layoutView(false); say(on ? 'Filling the frame. Drag the picture to look around.' : 'Fitting the whole room in the frame.'); }
+  function pcl(e) { var r = $('dsView').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  var vw = $('dsView');
+  vw.addEventListener('wheel', function (e) { e.preventDefault(); var d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 100 : e.deltaY, c = pcl(e); zoomAt(Math.exp(-Math.max(-120, Math.min(120, d)) * 0.0018), c.x, c.y); }, { passive: false });
+  vw.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.ds-zt, #dsDv')) return;
+    if (e.target.closest('[data-m]') && (e.pointerType !== 'touch' || moveOn)) return;
+    ptrs[e.pointerId] = pcl(e); var ids = Object.keys(ptrs), b = vbox();
+    if (ids.length === 2) { var a = ptrs[ids[0]], c2 = ptrs[ids[1]]; pinchS = { d: Math.hypot(a.x - c2.x, a.y - c2.y) || 1, z: V.z, cx: (a.x + c2.x) / 2, cy: (a.y + c2.y) / 2, tx: V.tx, ty: V.ty }; panS = null; }
+    else if (ids.length === 1 && (V.bw * V.z > b.w + 1 || V.bh * V.z > b.h + 1)) panS = { id: e.pointerId, x: ptrs[e.pointerId].x, y: ptrs[e.pointerId].y, tx: V.tx, ty: V.ty, moved: false };
+  });
+  vw.addEventListener('pointermove', function (e) {
+    if (!ptrs[e.pointerId]) return; ptrs[e.pointerId] = pcl(e); var ids = Object.keys(ptrs);
+    if (pinchS && ids.length >= 2) {
+      var a = ptrs[ids[0]], c2 = ptrs[ids[1]], d = Math.hypot(a.x - c2.x, a.y - c2.y) || 1, nz = Math.max(1, Math.min(ZMAX, pinchS.z * d / pinchS.d)), k = nz / pinchS.z, mx = (a.x + c2.x) / 2, my = (a.y + c2.y) / 2;
+      V.z = nz; V.tx = mx - (pinchS.cx - pinchS.tx) * k; V.ty = my - (pinchS.cy - pinchS.ty) * k; panMoved = true; applyV(); return;
+    }
+    if (panS && e.pointerId === panS.id) {
+      var q = ptrs[e.pointerId], dx = q.x - panS.x, dy = q.y - panS.y;
+      if (!panS.moved) { if (Math.hypot(dx, dy) < 6) return; panS.moved = true; panMoved = true; vw.classList.add('panning'); try { vw.setPointerCapture(e.pointerId); } catch (er) {} }
+      V.tx = panS.tx + dx; V.ty = panS.ty + dy; applyV();
+    }
+  });
+  function pend(e) { delete ptrs[e.pointerId]; if (panS && e.pointerId === panS.id) panS = null; if (Object.keys(ptrs).length < 2) pinchS = null; if (!Object.keys(ptrs).length) { vw.classList.remove('panning'); setTimeout(function () { panMoved = false; }, 0); } }
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { vw.addEventListener(n, pend); });
+  vw.addEventListener('click', function (e) { if (panMoved) { e.stopPropagation(); e.preventDefault(); } }, true);
+  vw.addEventListener('dblclick', function (e) { if (e.target.closest('.ds-zt, #dsDv') || e.target.closest('[data-m]')) return; if (V.z > 1.05) resetView(); else { var c = pcl(e); zoomAt(2.2, c.x, c.y); } });
+  $('dsZi').addEventListener('click', function () { zoomBtn(1.4); }); $('dsZo').addEventListener('click', function () { zoomBtn(1 / 1.4); });
+  $('dsZr').addEventListener('click', resetView); $('dsFrs').addEventListener('click', resetView); $('dsZf').addEventListener('click', function () { setFill(!V.fill); });
+  vw.addEventListener('keydown', function (e) { if (e.target.closest && e.target.closest('[data-m]')) return; if (e.key === '+' || e.key === '=') zoomBtn(1.4); else if (e.key === '-') zoomBtn(1 / 1.4); else if (e.key === '0') resetView(); });
+  /* compare: drag the white line */
+  function setSplit(e) { var r = $('dsZ').getBoundingClientRect(), p = Math.max(2, Math.min(98, Math.round((e.clientX - r.left) / r.width * 100))); $('dsCmp').value = p; applyCmp(); }
+  $('dsDv').addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); cmpDrag = e.pointerId; try { this.setPointerCapture(e.pointerId); } catch (er) {} setSplit(e); });
+  $('dsDv').addEventListener('pointermove', function (e) { if (cmpDrag === e.pointerId) setSplit(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { $('dsDv').addEventListener(n, function (e) { if (cmpDrag === e.pointerId) cmpDrag = null; }); });
+  /* full screen (real full screen where the device allows it, otherwise the whole window) */
+  function showFsOpts() { $('dsFsOpts').hidden = !fsOpen; $('dsOpts').hidden = !fsOpen; $('dsFo').setAttribute('aria-expanded', fsOpen); }
+  function setFs(on) {
+    if (on === V.fs) return; V.fs = on; var st = $('dsStage'); st.classList.toggle('fs', on); document.documentElement.classList.toggle('ds-full', on);
+    if (on) {
+      home = { cats: [$('dsCats').parentNode, $('dsCats').nextSibling], opts: [$('dsOpts').parentNode, $('dsOpts').nextSibling] };
+      $('dsFsCats').appendChild($('dsCats')); $('dsFsOpts').appendChild($('dsOpts')); fsOpen = !!P; showFsOpts();
+      try { if (st.requestFullscreen) { var pr = st.requestFullscreen(); if (pr && pr.catch) pr.catch(function () {}); } } catch (er) {}
+      setTimeout(function () { try { $('dsFx').focus(); } catch (er) {} }, 30);
+    } else {
+      if (home) { home.cats[0].insertBefore($('dsCats'), home.cats[1]); home.opts[0].insertBefore($('dsOpts'), home.opts[1]); home = null; }
+      $('dsOpts').hidden = false; $('dsFsOpts').hidden = false;
+      try { if (document.fullscreenElement && document.exitFullscreen) { var p2 = document.exitFullscreen(); if (p2 && p2.catch) p2.catch(function () {}); } } catch (er) {}
+      setTimeout(function () { try { $('dsFs').focus(); } catch (er) {} }, 30);
+    }
+    V.z = 1; V.tx = 0; V.ty = 0; layoutView(false); setTimeout(function () { layoutView(false); }, 120);
+  }
+  $('dsFs').addEventListener('click', function () { setFs(true); }); $('dsFx').addEventListener('click', function () { setFs(false); });
+  $('dsFcm').addEventListener('click', function () { cmpOn = !cmpOn; applyCmp(); });
+  $('dsFo').addEventListener('click', function () { fsOpen = !fsOpen; showFsOpts(); });
+  var fsWas = false;
+  $('dsCats').addEventListener('click', function (e) { if (!V.fs) return; var b = e.target.closest && e.target.closest('button'); if (!b) return; fsOpen = fsWas ? !fsOpen : true; showFsOpts(); }, false);
+  $('dsCats').addEventListener('pointerdown', function (e) { var b = e.target.closest && e.target.closest('button'); fsWas = !!(V.fs && b && b.getAttribute('aria-selected') === 'true'); }, true);
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && V.fs) setFs(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && V.fs) { e.preventDefault(); setFs(false); } });
+  var lastW = 0, lastH = 0;
+  function onSize() { var b = vbox(), pw = $('dsView').parentNode.clientWidth; if (pw === lastW && b.h === lastH) return; lastW = pw; lastH = b.h; layoutView(true); }
+  if (window.ResizeObserver) new ResizeObserver(onSize).observe($('dsStage')); else window.addEventListener('resize', onSize);
+  window.addEventListener('orientationchange', function () { setTimeout(function () { layoutView(true); }, 200); });
+  setTimeout(function () { layoutView(false); }, 0);
 
   /* ---------- buttons ---------- */
   $('dsCmp').addEventListener('input', applyCmp);
@@ -836,7 +976,7 @@ var NZ_EST = (function () {
   sizeNote();
 
   function wrapText(x, text, maxW) { var words = String(text).split(' '), lines = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }); if (cur) lines.push(cur); return lines; }
-  function savePicture() {
+  function savePicture(share) {
     var r = calc(), svg = P ? '' : room(S, 'p' + (++uidN)), img = new Image(), url = P ? '' : URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
     function build() {
       var W = 1080, H = P ? Math.round(1080 * P.h / P.w) : 900, c = document.createElement('canvas'), x = c.getContext('2d');
@@ -848,12 +988,14 @@ var NZ_EST = (function () {
       if (r.isExample) { y += 34; x.fillStyle = '#ffd36b'; x.font = '700 22px sans-serif'; x.fillText(tr(EXN), 28, y); }
       x.fillStyle = '#c8d3ea'; x.font = '500 22px sans-serif'; dl.forEach(function (t) { y += 28; x.fillText(t, 28, y); });
       if (url) URL.revokeObjectURL(url);
-      c.toBlob(function (b) { if (!b) { say('Could not save the picture on this device.'); return; } var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'nirmaza-design.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); say('Picture saved to your downloads.'); }, 'image/png');
+      c.toBlob(function (b) { if (!b) { say('Could not save the picture on this device.'); return; } if (share === true) { try { navigator.share({ files: [new File([b], 'nirmaza-design.png', { type: 'image/png' })], title: 'NIRMAZA Design Studio' }).then(function () { say('Picture shared.'); }, function (er) { if (!er || er.name !== 'AbortError') say('Could not share. Use Download PNG instead.'); }); } catch (er2) { say('Could not share. Use Download PNG instead.'); } return; } var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'nirmaza-design.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); say('Picture saved to your downloads.'); }, 'image/png');
     }
     var go = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(build, build); };
     if (P) go(); else { img.onload = go; img.onerror = function () { say('Could not save the picture on this device.'); }; img.src = url; }
   }
-  $('dsPic').addEventListener('click', savePicture);
+  $('dsPic').addEventListener('click', function () { savePicture(); }); $('dsDl').addEventListener('click', function () { savePicture(); });
+  try { var tf = new File([new Blob(['x'])], 'a.png', { type: 'image/png' }); if (navigator.canShare && navigator.share && navigator.canShare({ files: [tf] })) $('dsShare').hidden = false; } catch (e) {}
+  $('dsShare').addEventListener('click', function () { savePicture(true); });
 
   /* app mode fails closed: show neither button unless NZ_APP says which app this is */
   $('dsQuote').hidden = true; $('dsCopy').hidden = true;
