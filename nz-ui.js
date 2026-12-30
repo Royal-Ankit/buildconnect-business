@@ -47,6 +47,20 @@
       '<div class="nzbarL"><i style="width:' + s + '%"></i></div>' +
       '<p class="sub" style="margin:8px 0 0">Complete profiles appear higher in customer lists and win more requirements.</p></div></div>' +
       (tips ? '<ul class="nzsl">' + tips + '</ul><button type="button" class="btn ghost" id="nzGoEdit" style="margin-top:8px">Complete my profile</button>' : '<p class="sub" style="margin:10px 0 0">&#10003; Your profile is complete. Keep it up to date.</p>');
+    try {
+      var items = [
+        ['Profile is at least 70% complete', s >= 70],
+        ['Add at least 3 photos of your work (Portfolio)', portfolioCount >= 3],
+        ['Business description written', has(biz.description) || interiorPct != null],
+        ['Service areas chosen', has(biz.service_district_ids) || has(biz.district_id)],
+        ['Starting price added', biz.price_min != null || biz.min_order_value != null || biz.price_max != null || interiorPct != null],
+        ['Approved by NIRMAZA (we check your ID / GST documents)', biz.status === 'approved']
+      ], done = items.filter(function (i) { return i[1]; }).length;
+      var cl = document.createElement('div'); cl.className = 'nzvc'; cl.style.cssText = 'margin-top:14px;padding-top:12px;border-top:1px solid #e3e9f0';
+      cl.innerHTML = '<h3 style="margin:0 0 4px;font-size:16px">Get your Verified &#10003; tick</h3><p class="sub" style="margin:0 0 8px">' + done + ' of ' + items.length + ' steps done</p><ul style="list-style:none;margin:0;padding:0">' +
+        items.map(function (i) { return '<li style="padding:5px 0;font-size:14px;color:' + (i[1] ? '#0e7c6b' : '#4b5b73') + '">' + (i[1] ? '&#10003; ' : '&#9675; ') + esc(i[0]) + '</li>'; }).join('') + '</ul>';
+      box.appendChild(cl);
+    } catch (e) { }
     var b = box.querySelector('#nzGoEdit');
     if (b) b.onclick = function () { var t = document.getElementById('tabInt') && document.getElementById('tabInt').style.display !== 'none' && interiorPct != null ? document.getElementById('tabInt') : document.querySelector('.tab[data-t="listing"]'); if (t) t.click(); };
   };
