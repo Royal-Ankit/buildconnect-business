@@ -302,6 +302,50 @@
   }
   function startAlerts() { alertSeen = reqm.filter(function (x) { return x.status === 'new'; }).length; alertTitle(); alertButton(); setInterval(alertPoll, 45000); }
 
+  /* ---------- quote templates (saved on this device, per business) ---------- */
+  function qtKey() { return 'nz_qt_' + (biz && biz.id); }
+  function qtGet() { try { var a = JSON.parse(localStorage.getItem(qtKey()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function qtSet(a) { try { localStorage.setItem(qtKey(), JSON.stringify(a.slice(0, 10))); return true; } catch (e) { return false; } }
+  function quoteTemplates(f) {
+    var host = f.querySelector('.qtpl'); if (!host) return; var P = f.querySelector('.qp'), T = f.querySelector('.qt');
+    function draw() {
+      var a = qtGet();
+      host.innerHTML = (a.length ? '<label class="l">Saved quote templates</label><select class="qtsel"><option value="">Choose a template to fill this quote</option>' + a.map(function (t, i) { return '<option value="' + i + '">' + esc(t.name) + (t.price ? ' - ' + inr(t.price) : '') + '</option>'; }).join('') + '</select> <button type="button" class="btn ghost qtdel" style="display:none">Delete template</button><br>' : '') +
+        '<button type="button" class="btn ghost qtsave" style="margin-top:6px">Save this as a template</button>';
+      var sel = host.querySelector('.qtsel'), del = host.querySelector('.qtdel');
+      if (sel) sel.onchange = function () { var t = a[Number(sel.value)]; del.style.display = t ? '' : 'none'; if (!t) return; T.value = t.terms || ''; if (t.price) { P.value = t.price; P.dispatchEvent(new Event('input')); } };
+      if (del) del.onclick = function () { var i = Number(sel.value); if (isNaN(i) || !a[i] || !confirm('Delete this template?')) return; a.splice(i, 1); qtSet(a); draw(); };
+      host.querySelector('.qtsave').onclick = function () {
+        var terms = T.value.trim(), price = Number(P.value) || null;
+        if (!terms && !price) { toast('Fill in the price or the "What is included" box first.'); return; }
+        var name = prompt('Give this template a short name (for example: Standard 2BHK interior)'); if (!name || !name.trim()) return;
+        a.unshift({ name: name.trim().slice(0, 40), price: price, terms: terms }); if (qtSet(a)) toast('Template saved'); else toast('Could not save on this device'); draw();
+      };
+    }
+    draw();
+  }
+
+  /* ---------- your numbers ---------- */
+  async function renderNumbers() {
+    var host = $('nzStrength'); if (!host || !host.parentNode || !biz) return;
+    var box = $('nzNumbers');
+    if (!box) { box = document.createElement('div'); box.className = 'card'; box.id = 'nzNumbers'; host.parentNode.insertBefore(box, host); }
+    var views30 = null, viewsAll = null;
+    try {
+      var sb = getClient(), since = new Date(Date.now() - 30 * 864e5).toISOString();
+      var a = await sb.from('provider_views').select('id', { count: 'exact', head: true }).eq('provider_id', biz.id).gte('created_at', since);
+      var b = await sb.from('provider_views').select('id', { count: 'exact', head: true }).eq('provider_id', biz.id);
+      if (!a.error) views30 = a.count || 0; if (!b.error) viewsAll = b.count || 0;
+    } catch (e) { }
+    var got = reqm.length, sent = quotes.filter(function (q) { return q.status !== 'withdrawn'; }).length;
+    var won = quotes.filter(function (q) { return q.status === 'accepted'; }).length + reqm.filter(function (x) { return ['accepted', 'contact_shared', 'in_progress', 'completed'].indexOf(x.status) !== -1; }).length;
+    var total = got + sent, rate = total ? Math.round(won * 100 / total) : null;
+    function cell(n, l) { return '<div style="flex:1 1 120px;background:#f4f8fd;border-radius:12px;padding:12px;text-align:center"><b style="display:block;font-size:24px;color:#0b2a5b">' + n + '</b><small style="color:#4b5b73">' + l + '</small></div>'; }
+    box.innerHTML = '<h3 style="margin:0 0 10px">Your numbers</h3><div style="display:flex;gap:10px;flex-wrap:wrap">' +
+      cell(views30 == null ? '-' : views30, 'Profile views (30 days)') + cell(got, 'Requirements received') + cell(sent, 'Quotes sent') + cell(won, 'Projects won') + cell(rate == null ? '-' : rate + '%', 'Win rate') + '</div>' +
+      (views30 == null ? '<p class="sub" style="margin:8px 0 0">Profile views will start counting once the site owner runs step3.sql.</p>' : viewsAll != null ? '<p class="sub" style="margin:8px 0 0">' + viewsAll + ' profile views since you joined.</p>' : '');
+  }
+
   async function reload() {
     var sb = getClient();
     var r = await Promise.all([
@@ -361,10 +405,11 @@
     }
     wrap.innerHTML = '<form class="qform" novalidate><div class="two"><div><label class="l">Your price (&#8377;)</label><input type="number" min="1" step="any" class="qp" placeholder="Total price for this work" value="' + (q ? esc(q.price) : '') + '"><div class="conv"></div></div>' +
       '<div><label class="l">What is included? (optional)</label><textarea class="qt" maxlength="500" placeholder="e.g. Labour and material, 6 months, GST extra">' + (q ? esc(q.terms || '') : '') + '</textarea></div></div>' +
-      '<div class="err"></div><button class="btn" type="submit">' + (q ? 'Update quote' : 'Send quote') + '</button>' + (q ? ' <button class="btn ghost" data-a="cancel" type="button">Cancel</button>' : '') + '</form>';
+      '<div class="qtpl" style="margin:8px 0"></div><div class="err"></div><button class="btn" type="submit">' + (q ? 'Update quote' : 'Send quote') + '</button>' + (q ? ' <button class="btn ghost" data-a="cancel" type="button">Cancel</button>' : '') + '</form>';
     var f = wrap.querySelector('form'), p = f.querySelector('.qp'), cv = f.querySelector('.conv'), er = f.querySelector('.err');
     function lakh(n) { return n >= 1e7 ? inr(n / 1e7).replace(/[\d,.]+$/, '') : ''; }
     p.addEventListener('input', function () { var v = Number(p.value); cv.textContent = v >= 1e5 ? '= ₹' + r2(v >= 1e7 ? v / 1e7 : v / 1e5) + (v >= 1e7 ? ' crore' : ' lakh') : ''; });
+    try { quoteTemplates(f); } catch (x) { }
     var cn = f.querySelector('[data-a=cancel]'); if (cn) cn.onclick = function () { drawQuoteArea(wrap, e, q, false); };
     f.addEventListener('submit', async function (ev) {
       ev.preventDefault(); er.textContent = '';
@@ -614,6 +659,7 @@
     $('msg').style.display = 'none'; $('app').style.display = 'block'; tab('overview');
     await reload();
     try { if (window.NZ) NZ.renderStrength($('nzStrength'), biz, portfolio.length, (isInterior() && window.INT) ? INT.completion(biz, portfolio).pct : null); } catch (e) { }
+    try { renderNumbers(); } catch (e) { }
     try { startAlerts(); } catch (e) { }
     if (new URLSearchParams(location.search).get('tab')) tab(new URLSearchParams(location.search).get('tab'));
   }
