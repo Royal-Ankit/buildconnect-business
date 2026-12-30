@@ -81,6 +81,7 @@
       <button class="tab" data-t="requests" type="button">Quote requests<span class="dot" id="dotReq" style="display:none"></span></button>
       <button class="tab" data-t="quotes" type="button">My quotes</button>
       <button class="tab" data-t="portfolio" type="button">Portfolio &amp; products</button>
+      <button class="tab" data-t="catalog" id="tabCat" type="button" style="display:none">My Materials Catalog</button>
       <button class="tab" data-t="interior" id="tabInt" type="button" style="display:none">Interior profile</button>
       <button class="tab" data-t="listing" type="button">My listing</button>
     </div>
@@ -109,6 +110,7 @@
       <div id="rqList"></div>
     </section>
 
+    <section id="t-catalog" class="state"></section>
     <section id="t-portfolio" class="state">
       <form class="card" id="pfForm" novalidate>
         <h3>Add a past project</h3><p class="sub">Customers see these on your public profile. Photos are shrunk automatically.</p>
@@ -186,6 +188,8 @@
 
 <script src="config.js"></script>
 <script src="interior-common.js"></script>
+<script src="nz-materials.js"></script>
+<script src="nz-matdash.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function () {
@@ -231,8 +235,9 @@
 
   /* ---- tabs ---- */
   function tab(name) {
-    ['overview', 'requirements', 'requests', 'quotes', 'portfolio', 'interior', 'listing'].forEach(function (t) { $('t-' + t).style.display = t === name ? 'block' : 'none'; });
+    ['overview', 'requirements', 'requests', 'quotes', 'portfolio', 'catalog', 'interior', 'listing'].forEach(function (t) { $('t-' + t).style.display = t === name ? 'block' : 'none'; });
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === name); });
+    if (name === 'catalog') startCatalog();
   }
   document.querySelectorAll('.tab').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-t')); }); });
   document.querySelectorAll('.stat').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-go')); }); });
@@ -344,6 +349,14 @@
     box.innerHTML = '<h3 style="margin:0 0 10px">Your numbers</h3><div style="display:flex;gap:10px;flex-wrap:wrap">' +
       cell(views30 == null ? '-' : views30, 'Profile views (30 days)') + cell(got, 'Requirements received') + cell(sent, 'Quotes sent') + cell(won, 'Projects won') + cell(rate == null ? '-' : rate + '%', 'Win rate') + '</div>' +
       (views30 == null ? '<p class="sub" style="margin:8px 0 0">Profile views will start counting once the site owner runs step3.sql.</p>' : viewsAll != null ? '<p class="sub" style="margin:8px 0 0">' + viewsAll + ' profile views since you joined.</p>' : '');
+  }
+
+  /* ---------- Building Materials catalog (only for the Building Materials category) ---------- */
+  var catStarted = false;
+  function isMaterials() { var c = categories.filter(function (x) { return x.id === biz.category_id; })[0]; return !!c && c.slug === 'materials'; }
+  function startCatalog() {
+    if (catStarted || !window.NZMD || !biz) return; catStarted = true;
+    NZMD.init({ host: $('t-catalog'), biz: biz, session: session, cfg: cfg, getClient: getClient, compress: compress, toast: toast }).catch(function (e) { $('t-catalog').innerHTML = '<div class="card"><p class="sub">Could not open the catalog: ' + esc(e && e.message || e) + '</p></div>'; });
   }
 
   async function reload() {
@@ -612,6 +625,7 @@
     $('bizName').textContent = biz.business_name;
     $('bizMeta').textContent = nameOf(categories, biz.category_id) + ' · ' + nameOf(districts, biz.district_id);
     var cc = categories.filter(function (c) { return c.id === biz.category_id; })[0]; if (cc && cc.slug === 'elevator' && !document.getElementById('elevLink')) $('bizMeta').insertAdjacentHTML('afterend', '<p id="elevLink" style="margin:8px 0 0"><a href="elevator-products.html" style="color:#fff;text-decoration:underline;font-weight:700">My Elevator Products: add and manage your lift models &rarr;</a></p>');
+    try { $('tabCat').style.display = isMaterials() ? '' : 'none'; } catch (e) { }
     $('bizStatus').textContent = biz.status === 'approved' ? 'Live' : biz.status; $('bizStatus').className = 'pill p-' + biz.status;
     $('lstInfo').innerHTML = [['Business', biz.business_name], ['Category', nameOf(categories, biz.category_id)], ['Main district', nameOf(districts, biz.district_id)], ['Phone', '+91 ' + ((contact && contact.phone) || '')], ['Experience', (biz.experience_years || 0) + ' years']].map(function (x) { return '<div><span>' + esc(x[0]) + '</span>' + esc(x[1]) + '</div>'; }).join('');
     $('lAccept').checked = biz.accepting_new_projects !== false; $('lRun').value = biz.projects_running || 0; $('lDone').value = biz.projects_completed || 0;
